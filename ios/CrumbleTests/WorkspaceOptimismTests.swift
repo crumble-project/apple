@@ -169,9 +169,52 @@ extension APIClientTests {
     #expect(model.pendingMutations.isEmpty)
   }
 
+  @MainActor @Test func changingServersAuthenticatesBeforeSendingAnyBearerToken() async throws {
+    let client = StubProtocol.client(token: "old-server-token") { _ in (401, "") }
+    var authenticatedURL: String?
+    let model = AppModel(client: client, browserSignIn: { url, _ in
+      authenticatedURL = url
+      return "new-server-token"
+    })
+    model.token = client.token
+    model.serverURL = " https://new-server.test/// "
+
+    model.saveSettings()
+    while model.savingConnection { try await Task.sleep(for: .milliseconds(5)) }
+
+    #expect(authenticatedURL == "https://new-server.test")
+    let request = try #require(StubProtocol.requests.first)
+    #expect(StubProtocol.requests.count == 1)
+    #expect(request.url?.absoluteString == "https://new-server.test/v1/agents")
+    #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer new-server-token")
+    #expect(model.client?.baseURL == client.baseURL)
+    #expect(model.client?.token == client.token)
+    #expect(model.token == client.token)
+  }
+
+  @MainActor @Test func reconnectingToTheNormalizedCurrentServerReusesItsToken() async throws {
+    let client = StubProtocol.client(token: "current-server-token") { _ in (401, "") }
+    let model = AppModel(client: client, browserSignIn: { _, _ in
+      Issue.record("Same-server reconnect must not open browser sign-in")
+      throw CancellationError()
+    })
+    model.token = client.token
+    model.serverURL = " " + client.baseURL + "/// "
+
+    model.saveSettings()
+    while model.savingConnection { try await Task.sleep(for: .milliseconds(5)) }
+
+    let request = try #require(StubProtocol.requests.first)
+    #expect(StubProtocol.requests.count == 1)
+    #expect(request.url?.absoluteString == client.baseURL + "/v1/agents")
+    #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer current-server-token")
+    #expect(model.client?.token == client.token)
+  }
+
   @MainActor @Test func aConnectionFinishingAfterSignOutIsDropped() async throws {
     let (client, controller) = ControlledDeliveryProtocol.client()
-    let model = AppModel(client: client)
+    let model = AppModel(client: APIClient(
+      baseURL: client.baseURL, token: "made-up-token", session: client.session))
     model.serverURL = client.baseURL
     model.token = "made-up-token"
     await controller.hold("/v1/agents")

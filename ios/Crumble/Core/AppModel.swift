@@ -101,6 +101,9 @@ final class AppModel {
   var notice = ""
   var streamStatus = ""
   private(set) var savingConnection = false
+  private var connectionAttempt = 0
+  private let nativeSignIn = NativeSignIn()
+  private var browserSignIn: (@MainActor (String, String) async throws -> String)?
   var streamTask: Task<Void, Never>?
   var activityTask: Task<Void, Never>?
   /// Prevents a chat request that was already in flight when the app backgrounded from
@@ -145,8 +148,9 @@ final class AppModel {
     client = APIClient(baseURL: serverURL, token: token)
   }
 
-  init(client: APIClient) {
+  init(client: APIClient, browserSignIn: (@MainActor (String, String) async throws -> String)? = nil) {
     self.client = client
+    self.browserSignIn = browserSignIn
   }
 
   var isSignedIn: Bool { client?.token.isEmpty == false && !serverAccountBoard.sessionEnded }
@@ -270,6 +274,8 @@ extension AppModel {
   // MARK: Settings
 
   func applyConnection(_ candidate: APIClient) {
+    connectionAttempt += 1
+    savingConnection = false
     cancelStream()
     generation += 1
     pendingMutations.removeAll()
@@ -328,33 +334,30 @@ extension AppModel {
   }
 
   func saveSettings() {
-    guard !savingConnection else { return }
+    guard !savingConnection, !accountBoard.isSigningOut else { return }
     let rawURL = serverURL.trimmingCharacters(in: .whitespaces).trimmingTrailingSlashes
     let token = token.trimmingCharacters(in: .whitespaces)
     guard let url = URL(string: rawURL), url.host() != nil, ["http", "https"].contains(url.scheme ?? "") else {
       errorText = "Enter a valid server URL."
       return
     }
-    let hasCredentials = !accountBoard.password.isEmpty
-    guard hasCredentials ? accountBoard.isComplete : !token.isEmpty else {
-      errorText = accountBoard.incompleteMessage
-      return
-    }
-    guard InviteLink(rawURL) == nil else {
-      errorText = "Sign out before you use an invite link."
-      return
-    }
+    let needsSignIn = !isSignedIn || rawURL != client?.baseURL
     savingConnection = true
     errorText = ""
     let generation = generation
+    connectionAttempt += 1
+    let attempt = connectionAttempt
     Task {
-      defer { savingConnection = false }
+      defer { if connectionAttempt == attempt { savingConnection = false } }
       do {
-        let token = hasCredentials ? try await accountBoard.createSession(baseURL: rawURL) : token
+        guard self.generation == generation, connectionAttempt == attempt else { return }
+        let token = needsSignIn
+          ? try await (browserSignIn ?? nativeSignIn.signIn)(rawURL, "ng.crumbli.ios") : token
+        guard self.generation == generation, connectionAttempt == attempt else { return }
         let candidate = APIClient(baseURL: rawURL, token: token, session: client?.session ?? .shared)
         _ = try await candidate.agents()
-        // A sign-out that finished meanwhile must not bring this session back.
-        guard self.generation == generation else { return }
+        // A replaced connection or sign-out must not resurrect this session.
+        guard self.generation == generation, connectionAttempt == attempt else { return }
         try Keychain.write("server-token", value: token)
         try Keychain.write("server-url", value: rawURL)
         self.token = token
@@ -363,8 +366,10 @@ extension AppModel {
         showNotice("Connected")
         refresh()
         followActivity()
+      } catch is CancellationError {
+        // Closing the browser leaves the installed connection untouched.
       } catch {
-        guard self.generation == generation else { return }
+        guard self.generation == generation, connectionAttempt == attempt else { return }
         errorText = friendlyError(error)
       }
     }
@@ -372,11 +377,16 @@ extension AppModel {
 
   func signOut() {
     guard let client, !accountBoard.isSigningOut else { return }
+    connectionAttempt += 1
+    let attempt = connectionAttempt
+    nativeSignIn.cancel()
+    savingConnection = false
     Task {
       let outcome = await accountBoard.signOut(client: client) {
         await self.chatAttention.disconnect(client)
         await Notifier.shared.releaseConnection()
       }
+      guard connectionAttempt == attempt else { return }
       Keychain.delete("server-token")
       token = ""
       applyConnection(APIClient(baseURL: client.baseURL, token: ""))

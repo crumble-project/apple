@@ -12,14 +12,10 @@ struct ConnectionSettingsView: View {
             themeSection
             notificationsSection
             serverSection
-            if model.isSignedIn {
-                PasskeysSection(board: model.passkeyBoard, client: model.client)
-            }
         }
         .formStyle(.grouped)
         .frame(maxWidth: 620)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .task(id: model.client?.token) { model.loadPasskeys() }
     }
 
     private var themeSection: some View {
@@ -105,45 +101,24 @@ struct ConnectionSettingsView: View {
 
     private var signInSection: some View {
         @Bindable var model = model
-        @Bindable var board = model.accountBoard
-        let signingUp = board.mode == .signUp
         return Section {
             TextField("Server URL", text: $model.serverURL, prompt: Text("http://127.0.0.1:7337"))
-                .onChange(of: model.serverURL) { board.takeInvite(from: &model.serverURL) }
-            if board.invite != nil {
-                LabeledContent("Invite") {
-                    HStack {
-                        Text("Link added")
-                        Button("Remove") { board.removeInvite() }
-                    }
-                }
-            }
-            if signingUp {
-                TextField("Name", text: $board.name, prompt: Text("Required"))
-                    .textContentType(.name)
-            }
-            TextField("Email", text: $board.email, prompt: Text("Required"))
-                .textContentType(.username)
-            SecureField("Password", text: $board.password, prompt: Text("Required"))
-                .textContentType(signingUp ? .newPassword : .password)
+                .disabled(model.savingConnection)
             HStack {
-                Button(signingUp ? "Create Account" : "Sign In") { model.saveSettings() }
-                    .disabled(model.savingConnection)
+                Button("Sign in with Authentik") { model.saveSettings() }
+                    .disabled(model.savingConnection || model.accountBoard.isSigningOut)
                 if model.savingConnection {
                     ProgressView().controlSize(.small)
-                    Text(signingUp ? "Creating account…" : "Signing in…").foregroundStyle(.secondary)
+                    Text("Signing in…").foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button(signingUp ? "Already have an account? Sign In" : "Create an Account") { board.switchMode() }
-                    .buttonStyle(.link)
-                    .disabled(model.savingConnection)
             }
         } header: {
             Text("Server")
         } footer: {
             Text(
                 """
-                To join with an invite link, paste it into Server URL. Your session stays in the macOS Keychain; it is \
+                Your session stays in the macOS Keychain; it is \
                 never written to the project.
                 """
             ).foregroundStyle(.secondary)

@@ -98,6 +98,19 @@ public struct APIClient: Sendable {
       headers: invite.map { [inviteHeader: $0] } ?? [:], baseURL: baseURL, session: session)
   }
 
+  /// Exchanges Crumble's single-use native authorization code, never Authentik credentials.
+  public static func exchangeNativeCode(
+    baseURL: String, code: String, codeVerifier: String,
+    session: URLSession = URLSession(configuration: .ephemeral)
+  ) async throws -> String {
+    struct Exchange: Encodable { let code, codeVerifier: String }
+    struct Session: Decodable { let token: String }
+    let result: Session = try await APIClient(baseURL: baseURL, token: "", session: session).call(
+      "POST", "/api/auth/native/exchange", body: Exchange(code: code, codeVerifier: codeVerifier))
+    guard !result.token.isEmpty else { throw AccountSignInError.noSession }
+    return result.token
+  }
+
   private static let inviteHeader = "x-crumble-invite"
 
   private static func accountSession(
