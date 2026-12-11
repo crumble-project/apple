@@ -11,7 +11,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 TOOLS = json.loads((ROOT / "Generation" / "tools.json").read_text())
 VERSION = TOOLS["generator"]["version"]
 GENERATOR_COMMIT = TOOLS["generator"]["revision"]
-ASSETS = {"openapi.json", "chat-snapshot.schema.json", "group-chat-snapshot.schema.json", "activity-event.schema.json", "heartbeat.schema.json", "desktop-control.schema.json"}
+EVENTS = {
+    "EventChatSnapshot": "chat-snapshot.schema.json",
+    "EventBotStatus": "bot-status-event.schema.json",
+    "EventPins": "pins-event.schema.json",
+    "EventActivity": "activity-event.schema.json",
+    "EventHeartbeat": "heartbeat.schema.json",
+    "EventDesktopControl": "desktop-control.schema.json",
+}
+ASSETS = {"openapi.json", *EVENTS.values()}
 
 
 def run(*args, **kwargs):
@@ -84,7 +92,7 @@ def generate(directory):
     run("swift", "build", "--package-path", str(cache), "--force-resolved-versions", "-c", "release", "--product", "swift-openapi-generator")
     binary_dir = subprocess.check_output(["swift", "build", "--package-path", str(cache), "-c", "release", "--show-bin-path"], text=True).strip()
     document = json.loads((ROOT / "Contract" / "openapi.json").read_text())
-    for name, asset in [("EventChatSnapshot", "chat-snapshot.schema.json"), ("EventGroupChatSnapshot", "group-chat-snapshot.schema.json"), ("EventActivity", "activity-event.schema.json"), ("EventHeartbeat", "heartbeat.schema.json"), ("EventDesktopControl", "desktop-control.schema.json")]:
+    for name, asset in EVENTS.items():
         event = share_definitions(json.loads((ROOT / "Contract" / asset).read_text()), document["components"]["schemas"])
         document["components"]["schemas"][name] = project(event)
     document = project(document, document["components"]["schemas"])

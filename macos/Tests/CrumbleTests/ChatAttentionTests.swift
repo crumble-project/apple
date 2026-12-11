@@ -40,7 +40,7 @@ extension APIClientTests {
         #expect(presence().isEmpty)
 
         // The chat's view mounts once its transcript shows.
-        model.chatAttention.mount(.bot("a1"))
+        model.chatAttention.mount("a1")
         #expect(await eventually { presence().count == 1 })
         #expect(attentionChat(presence()[0]) == reportedChat("bot", "a1"))
 
@@ -49,9 +49,9 @@ extension APIClientTests {
         #expect(attentionChat(presence()[1]) == .null)
 
         model.attentionActive = true
-        model.route = .group("g1")
-        model.chatAttention.mount(.group("g1"))
-        #expect(await eventually { presence().last.flatMap(attentionChat) == reportedChat("group", "g1") })
+        model.route = .agent("a2")
+        model.chatAttention.mount("a2")
+        #expect(await eventually { presence().last.flatMap(attentionChat) == reportedChat("bot", "a2") })
         #expect(!StubProtocol.requests.contains { $0.url?.path.hasPrefix("/v1/push") == true })
 
         model.signOut()

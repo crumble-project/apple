@@ -29,16 +29,12 @@ struct BotSkillsSection: View {
         Text(note).foregroundStyle(.secondary)
       }
       ForEach(shown) { skill in
-        BotSkillRow(skill: skill, agentName: agentName, selectable: catalog != nil)
+        BotSkillRow(skill: skill, agentName: agentName)
       }
-      Button("New Skill", systemImage: "plus") { model.openPersonalSkillForm(agentID: agentID) }
     } header: {
       HStack {
         Text(title)
         Spacer()
-        if catalog != nil {
-          SkillSelectBox(ids: shown.map(\.id), label: "Select all \(agentName) skills", title: "Select all")
-        }
       }
     } footer: {
       Text("Only \(agentName) has these.").foregroundStyle(.secondary)
@@ -61,7 +57,6 @@ private struct BotSkillRow: View {
   @Environment(AppModel.self) private var model
   let skill: BotSkill
   let agentName: String
-  let selectable: Bool
   @State private var deleting = false
 
   var body: some View {
@@ -71,7 +66,6 @@ private struct BotSkillRow: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     } label: {
       HStack {
-        if selectable { SkillSelectBox(ids: [skill.id], label: "Select \(skill.name) (\(agentName))") }
         VStack(alignment: .leading, spacing: 2) {
           HStack(spacing: 6) {
             Text(skill.name).fontWeight(.semibold)
@@ -81,7 +75,6 @@ private struct BotSkillRow: View {
         }
         Spacer()
         Menu {
-          Button("Edit") { model.openPersonalSkillForm(agentID: skill.agentID, skillID: skill.id) }
           Button(skill.pinned ? "Unpin" : "Pin") {
             model.setBotSkillPinned(skill, pinned: !skill.pinned)
           }

@@ -87,12 +87,11 @@ struct APIClientTests {
   @Test func updateAgentCanClearCapabilities() async throws {
     let client = StubProtocol.client { _ in (200, ContractFixtures.json(ContractFixtures.agent("a1").value1)) }
     _ = try await client.updateAgent(
-      "a1", patch: ["tools": .array([]), "skills": try JSONValue(encoding: [Skill]())])
+      "a1", patch: ["tools": .array([])])
     let body = try JSONDecoder().decode(
       Operations.UpdateAgent.Input.Body.JsonPayload.self,
       from: try #require(StubProtocol.requests.first?.httpBody))
     #expect(body.tools == [])
-    #expect(body.skills == [])
   }
 
   @Test func sharedCatalogIncludesDefaultsAndOptionalSkills() async throws {
@@ -115,32 +114,16 @@ struct APIClientTests {
     #expect(skills.first?.path == "tasks/SKILL.md")
   }
 
-  @MainActor @Test func memoryOverviewLoadsEveryBotWithoutSelectingOne() async throws {
-    let client = StubProtocol.client { request in
-      switch request.url?.path {
-      case "/v1/agents":
-        (200, ContractFixtures.json([ContractFixtures.agent("a1"), ContractFixtures.agent("a2", name: "Beacon")]))
-      case "/v1/memories":
-        (200, ContractFixtures.json([ContractFixtures.memory("shared", content: "For every bot")]))
-      case "/v1/agents/a1/memories":
-        (200, ContractFixtures.json([ContractFixtures.memory("personal-1", content: "Only Atlas", agentID: "a1")]))
-      case "/v1/agents/a2/memories":
-        (200, ContractFixtures.json([ContractFixtures.memory("personal-2", content: "Only Beacon", agentID: "a2")]))
-      default: (404, "")
-      }
-    }
-    let model = AppModel(client: client)
+  @MainActor @Test func restoredMemoryNavigationDoesNotRequestRetiredEndpoints() {
+    let model = AppModel(client: StubProtocol.client { _ in
+      Issue.record("Restored memory navigation must not send requests")
+      return (404, "")
+    })
     model.openPanel(.memory)
-    for _ in 0..<100 where model.loading { try await Task.sleep(for: .milliseconds(10)) }
-    #expect(!model.loading)
     #expect(model.route == .memory)
-    #expect(model.selectedAgentID.isEmpty)
-    #expect(model.agents.map(\.id) == ["a1", "a2"])
-    #expect(model.agentMemories["a1"]?.map(\.id) == ["personal-1"])
-    #expect(model.agentMemories["a2"]?.map(\.id) == ["personal-2"])
-    #expect(model.sharedMemories.map(\.id) == ["shared"])
+    #expect(!model.loading)
     #expect(model.errorText.isEmpty)
-    #expect(StubProtocol.requests.allSatisfy { $0.url?.path.contains("/chat") == false })
+    #expect(StubProtocol.requests.isEmpty)
   }
 
   @MainActor @Test func failedSendsKeepTheirAttachments() async throws {

@@ -37,8 +37,8 @@ public final class ChatAttention {
   /// A connection signed out through `disconnect`, refused until a different one arrives.
   private var disconnected: ConnectionKey?
   private var active = false
-  private var route: ChatAttentionChat?
-  private var mounted: ChatAttentionChat?
+  private var route: String?
+  private var mounted: String?
   private var surfaces = ReplySurfaces()
 
   public init(timing: Timing = Timing()) {
@@ -46,13 +46,13 @@ public final class ChatAttention {
   }
 
   /// The chat that has the owner's attention, if any.
-  public var shown: ChatAttentionChat? {
+  public var shown: String? {
     guard active, let route, route == mounted else { return nil }
     return route
   }
 
   /// The signed-in connection, whether the app or window is active, and the chat its route shows.
-  public func update(client: APIClient?, active: Bool, route: ChatAttentionChat?) {
+  public func update(client: APIClient?, active: Bool, route: String?) {
     let key = client.flatMap(ConnectionKey.init)
     let next = key == disconnected ? nil : key
     if connection?.key != next {
@@ -67,7 +67,7 @@ public final class ChatAttention {
   // MARK: The chat's view
 
   /// The chat's view is on screen and showing its transcript.
-  public func mount(_ chat: ChatAttentionChat) {
+  public func mount(_ chat: String) {
     if mounted != chat { surfaces.keep(only: chat) }
     mounted = chat
     refresh()
@@ -75,7 +75,7 @@ public final class ChatAttention {
 
   /// A view that goes away clears only its own chat, since the next one can mount first. Its rows take their
   /// surfaces with them.
-  public func unmount(_ chat: ChatAttentionChat) {
+  public func unmount(_ chat: String) {
     guard mounted == chat else { return }
     mounted = nil
     refresh()
@@ -90,13 +90,13 @@ public final class ChatAttention {
   /// A reply surface's frame and its scroll view's size, both in the scroll view's coordinates, the events it
   /// shows, and whether its content is ready.
   public func setSurface(
-    _ key: String, of chat: ChatAttentionChat, frame: CGRect, container: CGSize, eventIDs: [String], ready: Bool
+    _ key: String, of chat: String, frame: CGRect, container: CGSize, eventIDs: [String], ready: Bool
   ) {
     surfaces.set(key, of: chat, frame: frame, container: container, eventIDs: eventIDs, ready: ready)
     acknowledgeVisible()
   }
 
-  public func removeSurface(_ key: String, of chat: ChatAttentionChat) {
+  public func removeSurface(_ key: String, of chat: String) {
     surfaces.remove(key, of: chat)
   }
 
@@ -161,8 +161,8 @@ private final class Connection {
   let reporter: ViewReporter
   private let timing: ChatAttention.Timing
   /// Every event queued so far, so a surface that stays on screen is acknowledged once.
-  private var known: [ChatAttentionChat: Set<String>] = [:]
-  private var pending: [(chat: ChatAttentionChat, eventIDs: [String])] = []
+  private var known: [String: Set<String>] = [:]
+  private var pending: [(chat: String, eventIDs: [String])] = []
   private var worker: Task<Void, Never>?
   private var stopped = false
   private var unauthorized = false
@@ -182,7 +182,7 @@ private final class Connection {
     known = [:]
   }
 
-  func displayed(_ eventIDs: [String], in chat: ChatAttentionChat) {
+  func displayed(_ eventIDs: [String], in chat: String) {
     guard !stopped, !unauthorized else { return }
     var known = self.known[chat, default: []]
     let earned = eventIDs.filter { !$0.isEmpty && known.insert($0).inserted }
@@ -211,7 +211,7 @@ private final class Connection {
 
   /// The server accepts a batch whole or not at all, so a refused batch is sent again one event at a time and only
   /// the refused events are dropped.
-  private func submit(_ eventIDs: [String], in chat: ChatAttentionChat) async {
+  private func submit(_ eventIDs: [String], in chat: String) async {
     var delay = timing.retry
     while !stopped, !unauthorized, !Task.isCancelled {
       do {
@@ -238,7 +238,7 @@ private final class ViewReporter {
   private let client: APIClient
   private let viewID: String
   private let timing: ChatAttention.Timing
-  private var desired: ChatAttentionChat?
+  private var desired: String?
   private var revision = 0
   private var sent = 0
   private var worker: Task<Void, Never>?
@@ -260,7 +260,7 @@ private final class ViewReporter {
     }
   }
 
-  func set(_ chat: ChatAttentionChat?, force: Bool = false) {
+  func set(_ chat: String?, force: Bool = false) {
     guard !stopped, force || chat != desired else { return }
     desired = chat
     revision += 1

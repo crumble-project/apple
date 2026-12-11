@@ -26,8 +26,7 @@ public struct BotRequest: Identifiable, Hashable, Sendable {
   public init?(message: Message) {
     guard message.role == "toolResult", message.toolName == Self.toolName, message.isError != true,
       let details = message.toolDetails,
-      let wire: Components.Schemas.BotRequest = try? details.decoded(),
-      let request = try? Self(wire: wire)
+      let request = try? Self(document: details)
     else { return nil }
     self = request
   }
@@ -52,13 +51,10 @@ public struct BotRequest: Identifiable, Hashable, Sendable {
     edited["description"] = .string(bot.description ?? "")
     edited["instructions"] = .string(bot.instructions ?? "")
     edited["avatar"] = try JSONValue(encoding: bot.avatar)
-    edited["enabled"] = .bool(bot.enabled)
     edited["provider"] = bot.provider.map(JSONValue.string)
     edited["model"] = bot.model.map(JSONValue.string)
     edited["tools"] = try JSONValue(encoding: bot.tools ?? [])
     edited["webSearchProvider"] = bot.webSearchProvider.map { .string($0.rawValue) }
-    edited["skills"] = try JSONValue(encoding: bot.skills ?? [])
-    edited["sharedMemory"] = bot.sharedMemory.map(JSONValue.bool)
     edited["mcpServers"] = try JSONValue(encoding: bot.mcpServers ?? [])
     edited["delegates"] = try JSONValue(encoding: bot.delegates ?? [])
     edited["inference"] = try bot.inference.map { try JSONValue(encoding: $0) }
@@ -68,8 +64,14 @@ public struct BotRequest: Identifiable, Hashable, Sendable {
 }
 
 extension BotRequest {
-  init(wire: Components.Schemas.BotRequest) throws {
-    guard case .object(var saved) = try JSONValue(encoding: wire.proposal) else {
+  /// Keep the original proposal: the server can add fields that the pinned generated model omits.
+  init(document: JSONValue) throws {
+    let wire: Components.Schemas.BotRequest = try document.decoded()
+    try self.init(wire: wire, proposal: document["proposal"])
+  }
+
+  init(wire: Components.Schemas.BotRequest, proposal: JSONValue? = nil) throws {
+    guard case .object(var saved) = try proposal ?? JSONValue(encoding: wire.proposal) else {
       throw DecodingError.valueNotFound(
         [String: JSONValue].self, .init(codingPath: [], debugDescription: "Expected a proposal object"))
     }
@@ -79,7 +81,7 @@ extension BotRequest {
     saved["avatar"] = try JSONValue(encoding: avatar)
     id = wire.id
     agentID = wire.agentId
-    proposal = try JSONValue.object(saved).decoded()
+    self.proposal = try JSONValue.object(saved).decoded()
     reason = wire.reason
     status = switch wire.status {
     case .pending: .pending

@@ -12,7 +12,7 @@ struct ContractTransport: ClientTransport {
 
   /// Server-sent event operations, whose responses never finish; every other response is read whole.
   static let streamingOperations: Set<String> = [
-    Operations.StreamChatEvents.id, Operations.StreamGroupChatEvents.id, Operations.StreamActivityEvents.id,
+    Operations.StreamChatEvents.id, Operations.StreamActivityEvents.id,
     Operations.StreamDesktopEvents.id
   ]
 
@@ -63,8 +63,6 @@ struct ContractTransport: ClientTransport {
     guard !nullFields.isEmpty else { return }
     let allowed: Set<String>
     switch operationID {
-    case Operations.UpdateSchedule.id, Operations.CreateSchedule.id:
-      allowed = ["cron", "runAt", "eventSourceId", "command"]
     case Operations.CreateMcpServer.id: allowed = ["agentId"]
     case Operations.UpdateMcpServer.id: allowed = ["oauthClientId", "oauthClientSecret"]
     case Operations.UpdateAgent.id: allowed = ["desktopModel", "webSearchProvider"]
@@ -72,8 +70,6 @@ struct ContractTransport: ClientTransport {
     case Operations.UpdateServerSettings.id: allowed = ["codingImage"]
     case Operations.UpdateMessageGateway.id: allowed = ["defaultBotId", "ownerId"]
     case Operations.UpdateEventRelay.id: allowed = ["url"]
-    case Operations.UpdateJudgeModel.id: allowed = ["judgeModel"]
-    case Operations.UpdateVisionModel.id: allowed = ["visionModel"]
     case Operations.PutChatAttentionView.id: allowed = ["chat"]
     default: allowed = []
     }

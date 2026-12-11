@@ -10,7 +10,7 @@ struct CommandPaletteButton: View {
     /// A palette opened under one of these sheets couldn't be seen or typed in.
     private var mainWindowHasSheet: Bool {
         let secrets = model.botSecretBoard
-        return model.agentDraft != nil || model.groupDraft != nil || model.jobSheet != nil
+        return model.agentDraft != nil || model.jobSheet != nil
             || secrets.draft != nil || secrets.useLog != nil
     }
 
@@ -131,12 +131,11 @@ struct CommandPaletteView: View {
         switch item.command {
         case .open(let route):
             switch route {
-            case .agent, .group: model.navigate(to: route)
+            case .agent: model.navigate(to: route)
             default: openSettings(.page(route))
             }
         case .settings: openSettings(.general)
         case .newBot: model.createAgent()
-        case .newGroupChat: model.createGroup()
         case .theme(let theme): model.chooseTheme(theme)
         }
     }

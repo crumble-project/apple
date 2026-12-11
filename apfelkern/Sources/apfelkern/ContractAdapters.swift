@@ -5,13 +5,12 @@ extension Agent {
   init(wire: Components.Schemas.Agent) {
     self.init(
       id: wire.id, name: wire.name, description: wire.description, instructions: wire.instructions,
-      avatar: BotAvatarDefinition(wire: wire.avatar, botID: wire.id), enabled: wire.enabled,
+      avatar: BotAvatarDefinition(wire: wire.avatar, botID: wire.id),
       provider: wire.provider, model: wire.model,
       tools: wire.tools,
       webSearchProvider: wire.webSearchProvider.flatMap { WebSearchProvider(rawValue: $0.rawValue) },
       delegates: wire.delegates,
-      skills: wire.skills.map { Skill(name: $0.name, instructions: $0.instructions) },
-      sharedSkills: wire.sharedSkills, sharedMemory: wire.sharedMemory, mcpServers: wire.mcpServers,
+      mcpServers: wire.mcpServers,
       inference: wire.inference.map {
         Inference(thinkingLevel: $0.thinkingLevel?.rawValue ?? "off", temperature: $0.temperature,
                   maxOutputTokens: $0.maxOutputTokens.flatMap(Int.init(exactly:)))
@@ -45,10 +44,6 @@ extension Message {
                          fromName: $0.fromName, toAgentId: $0.toAgentId, toName: $0.toName,
                          status: $0.status.rawValue)
       }, jobQuestion: wire.jobQuestion.map { JobQuestionEvent(id: $0.id, kind: $0.kind, job: $0.job) },
-      heldAction: wire.heldAction.map { HeldActionEvent(id: $0.id, job: $0.job) },
-      call: wire.call.map {
-        CallEvent(callId: $0.callId, direction: CallEvent.Direction(wire: $0.direction), callee: $0.callee)
-      },
       timestamp: wire.timestamp.flatMap(Int64.init(exactly:)),
       attachments: wire.files?.compactMap(AttachmentInfo.init(wire:)), toolName: wire.toolName,
       toolCallId: wire.toolCallId, isError: wire.isError,
@@ -65,15 +60,6 @@ extension AttachmentInfo {
       self = .deleted(file.id)
     } else {
       return nil
-    }
-  }
-}
-
-extension CallEvent.Direction {
-  init(wire: Components.Schemas.TranscriptMessage.CallPayload.DirectionPayload) {
-    switch wire {
-    case .inbound: self = .inbound
-    case .outbound: self = .outbound
     }
   }
 }
@@ -103,33 +89,10 @@ extension JobHistoryPage {
   }
 }
 
-extension Memory {
-  init(wire: Components.Schemas.Memory) {
-    self.init(
-      id: wire.id, content: wire.content, createdAt: wire.createdAt, updatedAt: wire.updatedAt,
-      source: wire.source.map {
-        MemorySource(kind: $0.kind.rawValue, name: $0.name, scheduleId: $0.scheduleId,
-                     agentId: $0.agentId, groupId: $0.groupId)
-      })
-  }
-}
-
 extension SharedSkill {
-  init(wire: Components.Schemas.Skill) {
-    self.init(id: wire.id, name: wire.name, instructions: wire.instructions, source: "shared")
-  }
-
   init(wire: Components.Schemas.ListedSkill) {
-    switch wire {
-    case .case1(let value):
-      self.init(wire: value.value1)
-      description = value.value2.description ?? ""
-      origin = value.value2.origin.map(SkillOrigin.init(wire:))
-      update = value.value2.update.map(SkillUpdate.init(wire:))
-    case .case2(let value):
-      self.init(id: value.id, name: value.name, instructions: value.instructions,
-                source: value.source.rawValue, path: value.path, description: value.description ?? "")
-    }
+    self.init(id: wire.id, name: wire.name, instructions: wire.instructions,
+              source: wire.source.rawValue, path: wire.path, description: wire.description ?? "")
   }
 }
 

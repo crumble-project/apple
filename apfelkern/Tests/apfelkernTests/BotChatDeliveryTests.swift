@@ -101,11 +101,11 @@ struct BotChatDeliveryTests {
         let file = PendingAttachment(name: "notes.txt", mimeType: "text/plain", data: Data("notes".utf8))
         let send = BotChatDelivery.Send(content: "read", replyTo: "", attachments: [file])
         _ = delivery.stage(send, botID: "a1", requestID: "request")
-        _ = delivery.stage(send, botID: "group:trip", requestID: "other")
+        _ = delivery.stage(send, botID: "other-bot", requestID: "other")
         let recorded = delivery.recordUpload("f1", for: file.id, botID: "a1", requestID: "request")
         #expect(recorded)
         #expect(delivery.uploadedFile(file.id, botID: "a1", requestID: "request") == "f1")
-        #expect(delivery.uploadedFile(file.id, botID: "group:trip", requestID: "other") == nil)
+        #expect(delivery.uploadedFile(file.id, botID: "other-bot", requestID: "other") == nil)
 
         let busy = APIError(method: "POST", path: "/v1/agents/a1/messages", statusCode: 503, body: #"{"error":"busy"}"#)
         _ = delivery.fail(botID: "a1", requestID: "request", error: busy)

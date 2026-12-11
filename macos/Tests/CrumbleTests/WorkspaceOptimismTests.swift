@@ -5,7 +5,7 @@ import Testing
 @testable import Crumble
 
 extension APIClientTests {
-    @MainActor @Test func memoryCreateAppearsBeforeServerResponseAndReconciles() async throws {
+    @MainActor @Test func retiredMemoryCreationRestoresItsDraft() async throws {
         let client = StubProtocol.client { request in
             if request.httpMethod == "POST", request.url?.path == "/v1/memories" {
                 return (201, memoryFixture(#"{"id":"m1","content":"Remember this"}"#))
@@ -24,9 +24,10 @@ extension APIClientTests {
         #expect(model.sharedMemories.count == 1)
         #expect(model.sharedMemories[0].id.hasPrefix("pending-memory-"))
         while model.loading { try await Task.sleep(for: .milliseconds(5)) }
-        #expect(model.sharedMemories.map(\.id) == ["m1"])
+        #expect(model.sharedMemories.isEmpty)
+        #expect(model.memoryDraft?.content == "Remember this")
         #expect(model.workspaceRoute == .memory)
-        #expect(model.errorText.isEmpty)
+        #expect(model.errorText.contains("no longer supported"))
     }
 
     @MainActor @Test func failedMemoryDeleteRestoresOnlyDeletedRecord() async throws {
@@ -42,7 +43,7 @@ extension APIClientTests {
         while model.loading { try await Task.sleep(for: .milliseconds(5)) }
         #expect(model.sharedMemories.map(\.id) == ["m1", "m2"])
         #expect(model.sharedMemories.map(\.content) == ["First", "Second"])
-        #expect(model.errorText.contains("busy"))
+        #expect(model.errorText.contains("no longer supported"))
     }
 
     @MainActor @Test func failedMemorySaveDoesNotReplaceNewerDraft() async throws {
@@ -61,7 +62,7 @@ extension APIClientTests {
 
         #expect(model.memoryDraft?.content == "Newer draft")
         #expect(model.sharedMemories.isEmpty)
-        #expect(model.errorText.contains("busy"))
+        #expect(model.errorText.contains("no longer supported"))
     }
 
     @MainActor @Test func aLateBotListKeepsASavedAvatar() async throws {

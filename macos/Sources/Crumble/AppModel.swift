@@ -7,7 +7,7 @@ import Observation
 /// The window's state and the actions that change it. Network work runs in tasks that report back
 /// on the main actor; results from a replaced connection or a previous agent are dropped.
 @MainActor @Observable
-final class AppModel {
+final class AppModel: BotChatHost {
     var serverURL = "http://127.0.0.1:7337"
     var token = ""
     private(set) var client: APIClient?
@@ -27,21 +27,7 @@ final class AppModel {
     var selectionVersion = 0
 
     var snapshot: ChatSnapshot?
-    var groupChats: [GroupChat] = [] {
-        // The server's list replaces the whole list while no change is pending; optimistic edits happen
-        // only while one is.
-        didSet { if pendingMutations.isEmpty { groupChatsLoaded = true } }
-    }
-    /// Whether this connection's group list has loaded, for the same reason as `agentsLoaded`.
-    var groupChatsLoaded = false
-    /// The open group chat; empty while a bot chat or nothing is open.
-    var selectedGroupID = ""
-    /// The open group's chat and members' activity, without its messages, which live in `messages`.
-    var groupSnapshot: GroupChatSnapshot?
-    var groupDraft: GroupDraft?
-    var groupStreamTask: Task<Void, Never>?
     var composerDrafts = ComposerDrafts()
-    var groupArrivals = 0
     var runningAgentIDs: Set<String> = []
     @ObservationIgnored var backgroundChats: [String: (id: UUID, task: Task<Void, Never>)] = [:]
     var messages: [Message] = []
@@ -89,7 +75,7 @@ final class AppModel {
 
     var draft = "" {
         didSet {
-            composerDrafts[selectedGroupID.isEmpty ? selectedAgentID : GroupChat.deliveryKey(selectedGroupID)] = draft
+            composerDrafts[selectedAgentID] = draft
         }
     }
     var attachments: [PendingAttachment] = []
@@ -164,7 +150,6 @@ final class AppModel {
     var isSignedIn: Bool { client?.token.isEmpty == false && !serverAccountBoard.sessionEnded }
 
     var selectedAgent: Agent? { agents.first { $0.id == selectedAgentID } }
-    var selectedGroup: GroupChat? { groupChats.first { $0.id == selectedGroupID } }
 
     /// Runs once per launch; reopening the main window must not reload the chat or restart streams.
     func start() {
@@ -363,14 +348,9 @@ extension AppModel {
         automationBoard.reset()
         skillDraft = nil
         snapshot = nil
-        leaveGroup()
-    composerDrafts.removeAll()
-        groupChats = []
-        // After `groupChats = []`, whose reset would otherwise count as the list loading.
-        groupChatsLoaded = false
+        composerDrafts.removeAll()
         agentsLoaded = false
         pinBoard.reset()
-        groupDraft = nil
         messages = []
         chatCache = [:]
         client = candidate

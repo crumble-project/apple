@@ -2,14 +2,14 @@ import Foundation
 
 /// A bot's proposal to phone someone other than the owner, waiting for the owner or decided.
 public struct CallRequest: Identifiable, Hashable, Sendable {
-  public enum Status: Hashable, Sendable {
+  public enum Status: String, Codable, Hashable, Sendable {
     case pending
     case declined
     case calling
     case ended
   }
 
-  public enum Outcome: Hashable, Sendable {
+  public enum Outcome: String, Codable, Hashable, Sendable {
     case answered
     case unanswered
     case busy
@@ -42,35 +42,42 @@ public struct CallRequest: Identifiable, Hashable, Sendable {
   public init?(message: Message) {
     guard message.role == "toolResult", message.toolName == Self.toolName, message.isError != true,
       let details = message.toolDetails,
-      let wire: Components.Schemas.CallRequest = try? details.decoded()
+      let wire: LegacyCallRequest = try? details.decoded()
     else { return nil }
     self.init(wire: wire)
   }
 }
 
+/// Historical transcript details only; this is not a supported request resource.
+private struct LegacyCallRequest: Decodable {
+  var id: String
+  var agentId: String
+  var number: String
+  var callee: String
+  var goal: String
+  var opening: String
+  var status: CallRequest.Status
+  var callId: String?
+  var conversationId: String?
+  var outcome: CallRequest.Outcome?
+  var error: String?
+  var requestedAt: String
+  var decidedAt: String?
+  var endedAt: String?
+}
+
 extension CallRequest {
-  init(wire: Components.Schemas.CallRequest) {
+  fileprivate init(wire: LegacyCallRequest) {
     id = wire.id
     agentID = wire.agentId
     number = wire.number
     callee = wire.callee
     goal = wire.goal
     opening = wire.opening
-    status = switch wire.status {
-    case .pending: .pending
-    case .declined: .declined
-    case .calling: .calling
-    case .ended: .ended
-    }
+    status = wire.status
     callID = wire.callId
     conversationID = wire.conversationId
-    outcome = switch wire.outcome {
-    case .answered: .answered
-    case .unanswered: .unanswered
-    case .busy: .busy
-    case .failed: .failed
-    case ._empty_, nil: nil
-    }
+    outcome = wire.outcome
     error = wire.error?.nilIfEmpty
     requestedAt = wire.requestedAt
     decidedAt = wire.decidedAt

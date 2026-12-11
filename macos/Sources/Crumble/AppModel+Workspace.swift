@@ -17,24 +17,16 @@ extension AppModel {
         case .automations: loadAutomationsPanel()
         case .activity: loadActivityPanel()
         case .avatars: break
-        case .agent, .group:
+        case .agent:
             break
         }
     }
 
-    /// Automations and memories for the details panel beside a bot's chat.
+    /// Automations for the details panel beside a bot's chat.
     func loadAgentDetails(_ agentID: String) {
         if let client {
             automationBoard.refresh(client: client)
             connectedServices.eventSources.refresh(client: client)
-        }
-        let mutationVersion = mutationRevision
-        request { client in
-            let loadedMemories = try await client.memories(agentID)
-            return { [self] in
-                guard mutationRevision == mutationVersion, pendingMutations.isEmpty else { return }
-                agentMemories[agentID] = loadedMemories
-            }
         }
     }
 
@@ -91,7 +83,6 @@ extension AppModel {
         guard let client else { return }
         changeBoard.revert(change, client: client) { [weak self] in
             self?.loadActivityFeed()
-            self?.loadMemoryPanel()
             self?.reloadSkills()
         }
     }

@@ -71,7 +71,6 @@ extension AgentEditorView {
         TextField("Agent name", text: $draft.name, prompt: Text("Agent name"))
           .accessibilityLabel("Agent name")
         TextField("Description", text: $draft.description, prompt: Text("What it helps with"))
-        Toggle("Enabled", isOn: $draft.enabled)
       }
       modelSection
       inferenceSection
@@ -84,17 +83,17 @@ extension AgentEditorView {
       } footer: {
         Text("How the agent should behave in every chat.").foregroundStyle(.secondary)
       }
-      capabilitiesSection
+      if model.offersDesktop(for: draft) {
+        Section("Bot desktop") { desktopModelFields }
+      }
+      Section("Web search") { webSearchProviderPicker }
       integrationsSection
       if !draft.isNew {
         BotSecretsSection(kind: .credential, agentID: draft.agentID)
         BotSecretsSection(kind: .login, agentID: draft.agentID)
       }
-      if draft.isNew {
-        skillsSection
-      } else {
+      if !draft.isNew {
         BotSkillsSection(title: "Skills", agentID: draft.agentID, agentName: draft.name)
-        SharedSkillToggles(agentID: draft.agentID)
       }
       if !draft.isNew {
         Section {
@@ -247,101 +246,6 @@ extension AgentEditorView {
     } label: {
       Text("Web search provider")
       Text("Manage the default and Exa key in Settings → Web search on the web.")
-    }
-  }
-
-  private var capabilitiesSection: some View {
-    Section {
-      Toggle("Memory", isOn: $draft.toolsMemory)
-      if draft.toolsMemory {
-        Toggle("Use shared memory", isOn: $draft.sharedMemory).padding(.leading, 16)
-      }
-      Toggle(isOn: $draft.toolsWeb) {
-        Text("Web search")
-        Text("Searches the web and reads pages.")
-      }
-      if draft.toolsWeb { webSearchProviderPicker.padding(.leading, 16) }
-      Toggle("Schedule automations", isOn: $draft.toolsSchedule)
-      Toggle("Message other bots", isOn: $draft.toolsDelegate)
-      if draft.toolsDelegate {
-        ForEach(model.agents.filter { $0.id != draft.agentID }) { agent in
-          Toggle(agent.name, isOn: membership(\.delegates, agent.id)).padding(.leading, 16)
-        }
-      }
-      Toggle("Code mode", isOn: $draft.toolsCodemode)
-      if model.offersCoding(for: draft) {
-        Toggle(isOn: $draft.toolsCoding) {
-          Text("Coding")
-          Text("Starts coding jobs that read, write, and run code in its workspace.")
-        }
-      }
-      if model.offersDesktop(for: draft) {
-        Toggle(isOn: $draft.toolsDesktop) {
-          Text("Bot desktop")
-          Text("Its own desktop with a browser, operated by desktop jobs. You can watch and take control.")
-        }
-        if draft.toolsDesktop { desktopModelFields.padding(.leading, 16) }
-      }
-      Toggle(isOn: $draft.toolsCreateBots) {
-        Text("Create bots")
-        Text("Asks you to approve new bots.")
-      }
-    } header: {
-      Text("Capabilities")
-    } footer: {
-      Text(
-        """
-        Memory lets the agent keep notes between chats; with shared memory it also recalls and keeps \
-        notes every bot using \
-        shared memory sees. Schedule automations lets it save one-time and recurring automations for itself, or for \
-        a bot it is allowed \
-        to message. Each automation runs in that bot’s chat. When Message other bots is enabled, it can ask \
-        the permitted bots \
-        you select and relay their answers; bounded task delegation remains supported. Code mode has the agent write a \
-        short script that calls its tools, so many tool calls take one step. Enabled tools run directly using the \
-        integrations permitted in this profile.
-        """
-      )
-      .foregroundStyle(.secondary)
-    }
-  }
-
-  private var skillsSection: some View {
-    Section {
-      ForEach($draft.skills) { $skill in
-        VStack(alignment: .leading, spacing: 4) {
-          HStack {
-            TextField("Skill name", text: $skill.name, prompt: Text("Skill name"))
-              .labelsHidden()
-              .fontWeight(.semibold)
-              .limited($skill.name, by: SkillLimits.name)
-            Button("Remove Skill", systemImage: "xmark") {
-              draft.skills.removeAll { $0.id == skill.id }
-            }
-            .labelStyle(.iconOnly)
-            .buttonStyle(.borderless)
-          }
-          TextField(
-            "Skill instructions", text: $skill.instructions,
-            prompt: Text("What the agent should do"), axis: .vertical
-          )
-          .labelsHidden()
-          .lineLimit(2...10)
-          .foregroundStyle(.secondary)
-          .limited($skill.instructions, by: SkillLimits.instructions)
-        }
-      }
-      Button("Add Skill…") { draft.skills.append(Skill()) }
-    } header: {
-      Text("Skills")
-    } footer: {
-      Text(
-        """
-        Every bot follows the shared defaults, along with its personal skills. Manage shared skills and \
-        bot assignments under Skills.
-        """
-      )
-      .foregroundStyle(.secondary)
     }
   }
 

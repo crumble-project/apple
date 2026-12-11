@@ -6,7 +6,7 @@ import Foundation
 public struct PinnedConversations: Equatable, Sendable {
   /// Messages allows nine pins: three rows of three. The server refuses more.
   public static let limit = 9
-  /// `agent:<id>` and `group:<id>`, first pin first.
+  /// `agent:<id>`, first pin first.
   public private(set) var keys: [String]
 
   public init(keys: [String] = []) {
@@ -68,18 +68,16 @@ public struct PinnedConversations: Equatable, Sendable {
   /// A chat route as text, for the account and for dragging; nil for routes that can't be pinned.
   public static func key(_ route: Route) -> String? {
     switch route {
-    case .agent(let id): "agent:\(id)"
-    case .group(let id) where !id.hasPrefix("local:"): "group:\(id)"
+    case .agent(let id) where !id.isEmpty && !id.contains(where: { $0.isWhitespace }): "agent:\(id)"
     default: nil
     }
   }
 
   public static func route(key: String) -> Route? {
     let parts = key.split(separator: ":", maxSplits: 1).map(String.init)
-    guard parts.count == 2, !parts[1].isEmpty else { return nil }
+    guard parts.count == 2, !parts[1].isEmpty, !parts[1].contains(where: { $0.isWhitespace }) else { return nil }
     switch parts[0] {
     case "agent": return .agent(parts[1])
-    case "group": return .group(parts[1])
     default: return nil
     }
   }

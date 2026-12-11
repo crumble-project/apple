@@ -8,11 +8,8 @@ struct CallRequestCard: View {
 
   var body: some View {
     let live = model.callRequestBoard.current(request)
-    switch live.status {
-    case .pending: CallRequestPendingView(request: live)
-    case .declined: CallRequestRow(request: live, detail: nil, opens: false)
-    case .calling, .ended: CallRequestRow(request: live, detail: failure(live), opens: true)
-    }
+    CallRequestRow(
+      request: live, detail: "Call requests are unavailable on this server version.", opens: false)
   }
 
   private func failure(_ request: CallRequest) -> String? {
@@ -102,7 +99,7 @@ private struct CallRequestPendingView: View {
         Button("Approve") { model.approveCallRequest(request) }
           .buttonStyle(.borderedProminent)
       }
-      .disabled(decision.sending)
+      .disabled(true)
     }
     .padding(12)
     .frame(maxWidth: 380, alignment: .leading)

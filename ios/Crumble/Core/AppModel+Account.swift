@@ -13,7 +13,7 @@ extension AppModel {
 
   var commandPalette: CommandPalette {
     CommandPalette(
-      bots: agents, groups: groupChats, pending: pendingMutations, isSignedIn: isSignedIn, theme: themeBoard.theme)
+      bots: agents, pending: pendingMutations, isSignedIn: isSignedIn, theme: themeBoard.theme)
   }
 
   func loadPasskeys() {

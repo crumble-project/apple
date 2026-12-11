@@ -1,11 +1,9 @@
-import Foundation
-
 extension APIClient {
   /// Newest first. `before` is the last change of the previous page; `agentID` narrows to one bot.
   public func changes(agentID: String? = nil, before: String? = nil, limit: Int) async throws -> [LearnedChange] {
     try await invoke {
       try await $0.listChanges(.init(query: .init(
-        limit: limit, before: before, agentId: agentID.map { .init(value1: $0) }))).ok.body.json
+        limit: limit, before: before, agentId: agentID))).ok.body.json
         .map(LearnedChange.init(wire:))
     }
   }

@@ -12,7 +12,6 @@ struct SettingsView: View {
   }
 
   private static let workspace: [Page] = [
-    .init(route: .memory, symbol: "brain", color: .pink),
     .init(route: .skills, symbol: "book.closed.fill", color: .orange),
     .init(route: .automations, symbol: "calendar.badge.clock", color: .red),
     .init(route: .activity, symbol: "waveform.path.ecg", color: .green),

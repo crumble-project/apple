@@ -106,12 +106,6 @@ struct ContentView: View {
   private func routePage(_ route: Route?) -> some View {
     Group {
       switch route {
-      case .group(let id)?:
-        if let group = model.groupChats.first(where: { $0.id == id }) {
-          GroupChatView(group: group)
-        } else {
-          ProgressView()
-        }
       case .agent(let id)?:
         if let agent = model.agents.first(where: { $0.id == id }) {
           ChatView(agent: agent)
@@ -186,14 +180,10 @@ struct ContentView: View {
       AgentEditorView(draft: sheetBinding($model.agentDraft, for: $0))
     }
     .botSecretSheets(active: model.agentDraft == nil)
-    .sheet(item: $model.memoryDraft) {
-      MemoryFormView(draft: sheetBinding($model.memoryDraft, for: $0))
-    }
     .sheet(item: automationDraft) { AutomationFormView(draft: sheetBinding(automationDraft, for: $0)) }
     .skillSheet(active: model.agentDraft == nil)
     .sheet(item: $model.jobHistory) { JobSheet(job: $0) }
     .sheet(item: $model.openedCall) { CallSheet(call: $0) }
-    .sheet(item: $model.groupDraft) { GroupEditorView(draft: sheetBinding($model.groupDraft, for: $0)) }
   }
 }
 
@@ -245,7 +235,7 @@ struct ErrorBanner: View {
   @Environment(AppModel.self) private var model
   var body: some View {
     if !model.errorText.isEmpty, model.agentDraft == nil, model.memoryDraft == nil,
-      model.automationBoard.draft == nil, model.skillDraft == nil, model.groupDraft == nil {
+      model.automationBoard.draft == nil, model.skillDraft == nil {
       HStack(alignment: .top, spacing: 8) {
         Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red)
         Text(model.errorText).font(.callout).textSelection(.enabled)

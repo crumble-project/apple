@@ -1,41 +1,11 @@
 import CoreGraphics
 import Foundation
 
-/// A bot or group chat as chat attention names it. Bot and group IDs are separate namespaces, so a group's member
-/// bot chat is not the group chat.
-public struct ChatAttentionChat: Hashable, Sendable {
-  public enum Kind: String, Hashable, Sendable {
-    case bot
-    case group
-  }
-
-  public var kind: Kind
-  public var id: String
-
-  public init(kind: Kind, id: String) {
-    self.kind = kind
-    self.id = id
-  }
-
-  public static func bot(_ id: String) -> Self { Self(kind: .bot, id: id) }
-  public static func group(_ id: String) -> Self { Self(kind: .group, id: id) }
-}
-
 extension Route {
-  /// The chat this route shows; panels show none.
-  public var attentionChat: ChatAttentionChat? {
-    switch self {
-    case .agent(let id): .bot(id)
-    case .group(let id): .group(id)
-    default: nil
-    }
-  }
-}
-
-extension ActivityEvent {
-  /// The chat a reply belongs to: its group when it has one, otherwise its bot's chat.
-  public var attentionChat: ChatAttentionChat {
-    groupId?.nilIfEmpty.map(ChatAttentionChat.group) ?? .bot(agentId)
+  /// The bot chat this route shows; panels show none.
+  public var attentionChat: String? {
+    if case .agent(let id) = self { return id }
+    return nil
   }
 }
 
@@ -66,7 +36,6 @@ public struct ReplyReference: Codable, Hashable, Sendable {
     surface = switch wire.surface {
     case .case1: .text
     case .case2(let card): .toolCard(card.toolCallId)
-    case .case3(let held): .heldAction(held.actionId)
     }
   }
 
@@ -78,7 +47,9 @@ public struct ReplyReference: Codable, Hashable, Sendable {
     let surface: Wire.SurfacePayload = switch self.surface {
     case .text: .case1(.init(kind: .text))
     case .toolCard(let id): .case2(.init(kind: .toolCard, toolCallId: id))
-    case .heldAction(let id): .case3(.init(actionId: id, kind: .heldAction))
+    case .heldAction:
+      throw EncodingError.invalidValue(self.surface, .init(
+        codingPath: encoder.codingPath, debugDescription: "Held actions are not reply-reference surfaces in the current contract"))
     }
     try Wire(eventId: eventId, surface: surface).encode(to: encoder)
   }
@@ -124,7 +95,7 @@ public func replySurfaceVisible(ready: Bool, frame: CGRect, viewport: CGRect) ->
 /// rows near the screen, and a row that goes away takes its surfaces with it.
 public struct ReplySurfaces: Sendable {
   private struct Key: Hashable {
-    var chat: ChatAttentionChat
+    var chat: String
     var surface: String
   }
 
@@ -149,23 +120,23 @@ public struct ReplySurfaces: Sendable {
 
   /// A surface's frame and its scroll view's size, both in the scroll view's coordinates.
   public mutating func set(
-    _ key: String, of chat: ChatAttentionChat, frame: CGRect, container: CGSize, eventIDs: [String], ready: Bool
+    _ key: String, of chat: String, frame: CGRect, container: CGSize, eventIDs: [String], ready: Bool
   ) {
     surfaces[Key(chat: chat, surface: key)] = Surface(
       frame: frame, container: container, eventIDs: eventIDs, ready: ready)
   }
 
-  public mutating func remove(_ key: String, of chat: ChatAttentionChat) {
+  public mutating func remove(_ key: String, of chat: String) {
     surfaces[Key(chat: chat, surface: key)] = nil
   }
 
   /// Forgets every other chat's surfaces.
-  public mutating func keep(only chat: ChatAttentionChat?) {
+  public mutating func keep(only chat: String?) {
     surfaces = surfaces.filter { $0.key.chat == chat }
   }
 
   /// Events whose ready surface shows in the uncovered part of the chat's scroll view, each once.
-  public func visibleEventIDs(in chat: ChatAttentionChat) -> [String] {
+  public func visibleEventIDs(in chat: String) -> [String] {
     var seen = Set<String>()
     return surfaces.filter { $0.key.chat == chat }.values
       .filter { surface in

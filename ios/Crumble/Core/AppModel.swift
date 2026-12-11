@@ -9,7 +9,7 @@ import UIKit
 /// The window's state and the actions that change it. Network work runs in tasks that report back
 /// on the main actor; results from a replaced connection or a previous agent are dropped.
 @MainActor @Observable
-final class AppModel {
+final class AppModel: BotChatHost {
   /// Localhost works in the simulator. On a physical iPhone use the Mac's LAN address.
   var serverURL = "http://127.0.0.1:7337"
   var token = ""
@@ -28,23 +28,11 @@ final class AppModel {
   var selectionVersion = 0
 
   var conversationSummaries: [Route: ConversationSummary] = [:]
-  var groupChats: [GroupChat] = [] {
-    didSet { groupsLoaded = true }
-  }
-  /// Whether this connection's bot and group lists have arrived. Pins are written whole, cut down to
-  /// the conversations that exist, so writing before both lists load would drop every pin.
+  /// Pins are written whole, so wait until this connection's bot list has arrived.
   private(set) var botsLoaded = false
-  private(set) var groupsLoaded = false
-  /// The open group chat; empty while a bot chat or nothing is open.
-  var selectedGroupID = ""
-  /// The open group's chat and members' activity, without its messages, which live in `messages`.
-  var groupSnapshot: GroupChatSnapshot?
-  var groupDraft: GroupDraft?
-  var groupStreamTask: Task<Void, Never>?
   var composerDrafts = ComposerDrafts()
-  /// The account's pinned conversations, which every app shares.
+  /// The account's pinned bot chats, which every app shares.
   let pinBoard = PinBoard()
-  var groupArrivals = 0
 
   var snapshot: ChatSnapshot?
   var messages: [Message] = []
@@ -78,7 +66,7 @@ final class AppModel {
 
   var draft = "" {
     didSet {
-      composerDrafts[selectedGroupID.isEmpty ? selectedAgentID : GroupChat.deliveryKey(selectedGroupID)] = draft
+      composerDrafts[selectedAgentID] = draft
     }
   }
   var attachments: [PendingAttachment] = []
@@ -156,7 +144,6 @@ final class AppModel {
   var isSignedIn: Bool { client?.token.isEmpty == false && !serverAccountBoard.sessionEnded }
 
   var selectedAgent: Agent? { agents.first { $0.id == selectedAgentID } }
-  var selectedGroup: GroupChat? { groupChats.first { $0.id == selectedGroupID } }
 
   func botState(_ agent: Agent) -> BotState {
     if !agent.enabled { return .sleeping }
@@ -314,16 +301,11 @@ extension AppModel {
     automationBoard.reset()
     skillDraft = nil
     snapshot = nil
-    leaveGroup()
-  composerDrafts.removeAll()
-    if case .group = route { route = nil }
-    groupChats = []
-    groupDraft = nil
+    composerDrafts.removeAll()
     messages = []
     client = candidate
-    // Clearing the lists above marks them loaded; this connection's lists haven't arrived yet.
+    // Clearing the list above marks it loaded; this connection's bots haven't arrived yet.
     botsLoaded = false
-    groupsLoaded = false
     pinBoard.reset()
     updateChatAttention()
     Notifier.shared.connectionChanged()

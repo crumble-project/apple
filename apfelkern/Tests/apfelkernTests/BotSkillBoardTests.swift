@@ -44,62 +44,21 @@ private func body(_ request: URLRequest) throws -> [String: JSONValue] {
   #expect(BotSkill(id: "s2", agentID: "a1", name: "Empty", instructions: "").glimpse == "No instructions.")
 }
 
-@MainActor @Test func aNewSkillShowsAtOnceAndBecomesTheServersRecord() async throws {
-  let posts = Mutex<[[String: JSONValue]]>([])
+@MainActor @Test func retiredBotSkillEditsRollBackWithoutSendingAPatch() async throws {
   try await withClient(handler: { request in
-    guard request.httpMethod == "POST" else { return ok("[\(package("s2", name: "Added"))]") }
-    #expect(request.url?.path == "/prefix/v1/agents/a1/skills")
-    let sent = try body(request)
-    posts.withLock { $0.append(sent) }
-    return ok(package("s2", name: "Added"), status: 201, delay: 0.05)
-  }, test: { client in
-    let board = BotSkillBoard()
-    board.save(agentID: "a1", name: "Added", instructions: "Do it", client: client) { _ in }
-    #expect(board.skills(agentID: "a1").map(\.name) == ["Added"])
-    #expect(board.skills(agentID: "a1")[0].id.hasPrefix("pending-"))
-    #expect(board.pending.count == 1)
-    try await wait { board.pending.isEmpty }
-    #expect(board.skills(agentID: "a1").map(\.id) == ["s2"])
-    #expect(posts.withLock { $0 } == [["name": .string("Added"), "instructions": .string("Do it")]])
-    board.reset()
-  })
-}
-
-@MainActor @Test func aRefusedSkillLeavesAndHandsBackTheDraft() async throws {
-  try await withClient(handler: { request in
-    request.httpMethod == "POST" ? refused("Name is taken") : ok("[]")
+    #expect(request.httpMethod == "GET")
+    return ok("[\(package())]")
   }, test: { client in
     let board = try await loaded(client)
-    let failure = Mutex<String?>(nil)
-    board.save(agentID: "a1", name: "Taken", instructions: "Do it", client: client) { message in
-      failure.withLock { $0 = message }
-    }
-    try await wait { board.pending.isEmpty }
-    #expect(failure.withLock { $0 }?.contains("Name is taken") == true)
-    #expect(board.skills(agentID: "a1").isEmpty)
-    #expect(board.errors["a1"] == nil)
-    board.reset()
-  })
-}
-
-@MainActor @Test func anEditSendsNameAndInstructionsAndRollsBack() async throws {
-  let patches = Mutex<[[String: JSONValue]]>([])
-  try await withClient(handler: { request in
-    guard request.httpMethod == "PATCH" else { return ok("[\(package())]") }
-    #expect(request.url?.path == "/prefix/v1/agents/a1/skills/s1")
-    let sent = try body(request)
-    patches.withLock { $0.append(sent) }
-    return refused("Busy")
-  }, test: { client in
-    let board = try await loaded(client)
+    var failure: String?
     #expect(board.save(
-      agentID: "a1", skillID: "s1", name: "Renamed", instructions: "New", client: client) { _ in })
+      agentID: "a1", skillID: "s1", name: "Renamed", instructions: "New", client: client) { failure = $0 })
     #expect(board.skills(agentID: "a1")[0].name == "Renamed")
     #expect(!board.save(
       agentID: "a1", skillID: "s1", name: "Again", instructions: "New", client: client) { _ in })
     try await wait { board.pending.isEmpty }
     #expect(board.skills(agentID: "a1")[0].name == "Triage")
-    #expect(patches.withLock { $0 } == [["name": .string("Renamed"), "instructions": .string("New")]])
+    #expect(failure?.contains("no longer supported") == true)
     board.reset()
   })
 }
@@ -174,16 +133,13 @@ private func body(_ request: URLRequest) throws -> [String: JSONValue] {
   })
 }
 
-@Test func assigningASharedSkillNamesTheBot() async throws {
-  let sent = Mutex<(String?, [String: JSONValue])>((nil, [:]))
-  try await withClient(handler: { request in
-    let values = try body(request)
-    sent.withLock { $0 = (request.url?.path, values) }
-    return ok(#"{"skipped":false}"#)
+@Test func retiredSharedSkillAssignmentsFailWithoutSendingARequest() async throws {
+  try await withClient(handler: { _ in
+    Issue.record("Retired shared skill assignments must not send requests")
+    return ok("[]")
   }, test: { client in
-    try await client.assignSharedSkill("s1", agentID: "a1", assigned: true)
-    let (path, values) = sent.withLock { $0 }
-    #expect(path == "/prefix/v1/skills/s1/assignment")
-    #expect(values == ["botId": .string("a1"), "assigned": .bool(true)])
+    await #expect(throws: LibraryOperationUnavailable.self) {
+      try await client.assignSharedSkill("s1", agentID: "a1", assigned: true)
+    }
   })
 }

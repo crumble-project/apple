@@ -62,8 +62,8 @@ private final class AttentionServer: Sendable {
 private let timing = ChatAttention.Timing(
   heartbeat: .milliseconds(250), batchDelay: .milliseconds(10), retry: .milliseconds(20),
   maxRetry: .milliseconds(40), clearTimeout: .milliseconds(300))
-private let bot = ChatAttentionChat.bot("a1")
-private let group = ChatAttentionChat.group("g1")
+private let bot = "a1"
+private let otherBot = "a2"
 
 @MainActor
 private func eventually(_ done: () -> Bool) async throws {
@@ -78,7 +78,7 @@ private func pause(_ milliseconds: Int = 120) async throws {
 
 extension ChatAttention {
   /// A surface that's ready and inside a 100-point viewport.
-  fileprivate func show(_ eventIDs: [String], in chat: ChatAttentionChat, key: String = "s") {
+  fileprivate func show(_ eventIDs: [String], in chat: String, key: String = "s") {
     setSurface(
       key, of: chat, frame: CGRect(x: 0, y: 10, width: 50, height: 20), container: CGSize(width: 100, height: 100),
       eventIDs: eventIDs, ready: true)
@@ -94,7 +94,7 @@ private func other(_ client: APIClient, token: String) -> APIClient {
   try await withClient(handler: server.handler, test: { client in
     let attention = ChatAttention(timing: timing)
     attention.update(client: client, active: true, route: bot)
-    attention.mount(group)
+    attention.mount(otherBot)
     try await pause(60)
     #expect(server.all.isEmpty)
 
@@ -107,12 +107,12 @@ private func other(_ client: APIClient, token: String) -> APIClient {
     try await eventually { server.presence.count == 2 }
     #expect(server.presence[1].body == .object(["chat": .null]))
 
-    attention.update(client: client, active: true, route: group)
-    attention.mount(group)
-    try await eventually { server.presence.last?.kind == "group" }
-    #expect(server.presence.last?.chatID == "g1")
+    attention.update(client: client, active: true, route: otherBot)
+    attention.mount(otherBot)
+    try await eventually { server.presence.last?.kind == "bot" }
+    #expect(server.presence.last?.chatID == "a2")
 
-    attention.update(client: other(client, token: " "), active: true, route: group)
+    attention.update(client: other(client, token: " "), active: true, route: otherBot)
     try await eventually { server.presence.last?.chat == .null }
     try await pause()
     #expect(server.all.allSatisfy { $0.path.hasPrefix("/prefix/v1/chat-attention/views/") })
@@ -183,8 +183,8 @@ private func other(_ client: APIClient, token: String) -> APIClient {
     try await eventually { server.seen.count == 1 }
     #expect(server.seen[0].eventIDs.count == 100)
 
-    attention.update(client: client, active: true, route: group)
-    attention.mount(group)
+    attention.update(client: client, active: true, route: otherBot)
+    attention.mount(otherBot)
     try await eventually { server.seen.count == 4 }
     #expect(server.seen.map(\.eventIDs.count) == [100, 100, 100, 5])
     #expect(server.seen.allSatisfy { $0.kind == "bot" && $0.chatID == "a1" })
@@ -250,7 +250,7 @@ func aRefusedBatchIsSplitAndOnlyItsRefusedEventsAreDropped(status: Int) async th
     attention.setSurface("below", of: bot, frame: below, container: container, eventIDs: ["below"], ready: true)
     let covered = CGRect(x: 0, y: 75, width: 50, height: 20)
     attention.setSurface("covered", of: bot, frame: covered, container: container, eventIDs: ["covered"], ready: true)
-    attention.setSurface("other", of: group, frame: inside, container: container, eventIDs: ["other"], ready: true)
+    attention.setSurface("other", of: otherBot, frame: inside, container: container, eventIDs: ["other"], ready: true)
     attention.update(client: client, active: false, route: bot)
     attention.setSurface("away", of: bot, frame: inside, container: container, eventIDs: ["away"], ready: true)
     try await pause()

@@ -54,7 +54,6 @@ extension AppModel {
     /// Re-sends a failed optimistic row with its original idempotency key and attachments, uploading only the
     /// files an earlier attempt did not.
     func retryMessage(_ message: Message) {
-        guard selectedGroupID.isEmpty else { return retryGroupMessage(message) }
         guard message.deliveryState == .failed, let requestID = message.requestId, let client,
             let record = delivery.beginRetry(botID: selectedAgentID, requestID: requestID)
         else { return }

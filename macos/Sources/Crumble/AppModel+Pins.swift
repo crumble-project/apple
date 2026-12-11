@@ -1,47 +1,27 @@
 import apfelkern
 import Foundation
 
-/// A pinned row of the sidebar: a bot's chat or a group chat.
-enum Conversation: Identifiable {
-    case bot(Agent)
-    case group(GroupChat)
-
-    var route: Route {
-        switch self {
-        case .bot(let agent): .agent(agent.id)
-        case .group(let group): .group(group.id)
-        }
-    }
-
-    var id: Route { route }
-}
-
 extension AppModel {
-    /// Pinned conversations, in pin order, which sit above the Bots and Group Chats sections.
-    var pinnedConversations: [Conversation] {
-        let all = agents.map(Conversation.bot) + groupChats.map(Conversation.group)
-        return pinBoard.pins.split(all, route: \.route).pinned
-    }
+    /// Bot chats in pin order, shown above the sidebar's list.
+    var pinnedAgents: [Agent] { pinBoard.pins.split(agents) { .agent($0.id) }.pinned }
 
     var unpinnedAgents: [Agent] { pinBoard.pins.split(agents) { .agent($0.id) }.unpinned }
 
-    var unpinnedGroups: [GroupChat] { pinBoard.pins.split(groupChats) { .group($0.id) }.unpinned }
-
-    /// Every change is written whole and cut down to the conversations loaded here, so it waits for
-    /// the account's pins, the bots, and the groups. Before then it would drop pins this app hasn't seen.
-    var canChangePins: Bool { pinBoard.isLoaded && agentsLoaded && groupChatsLoaded }
+    /// Whole-list writes wait for both the account's pins and the bot list.
+    var canChangePins: Bool { pinBoard.isLoaded && agentsLoaded }
 
     private var conversationRoutes: Set<Route> {
-        Set(agents.map { .agent($0.id) } + groupChats.map { .group($0.id) })
+        Set(agents.map { .agent($0.id) })
     }
 
     func isPinned(_ route: Route) -> Bool { pinBoard.pins.contains(route) }
 
     func canPin(_ route: Route) -> Bool {
-        canChangePins && pinBoard.pins.canPin(route, among: conversationRoutes)
+        canChangePins && conversationRoutes.contains(route) && pinBoard.pins.canPin(route, among: conversationRoutes)
     }
 
     func setPinned(_ route: Route, _ pinned: Bool) {
+        guard conversationRoutes.contains(route) else { return }
         let pins = pinBoard.pins
         changePins(
             pinned ? pins.pinning(route, among: conversationRoutes) : pins.unpinning(route, among: conversationRoutes))
@@ -49,6 +29,7 @@ extension AppModel {
 
     /// A pin dropped on another takes its place, the way Messages' pins push each other aside.
     func movePin(_ route: Route, to target: Route) {
+        guard conversationRoutes.contains(route), conversationRoutes.contains(target) else { return }
         changePins(pinBoard.pins.moving(route, to: target, among: conversationRoutes))
     }
 

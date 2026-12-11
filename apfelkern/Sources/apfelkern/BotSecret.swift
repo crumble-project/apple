@@ -238,7 +238,6 @@ extension SecretStatus {
     reference = wire.reference
     passwordManager = switch wire.passwordManager {
     case ._1password: .onePassword
-    case .bitwarden: .bitwarden
     case ._empty_, nil: nil
     }
   }

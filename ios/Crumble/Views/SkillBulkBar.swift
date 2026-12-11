@@ -22,7 +22,7 @@ struct SkillBulkBar: View {
             .font(.subheadline.weight(.medium)).monospacedDigit()
           Spacer(minLength: 8)
           Menu("Actions") {
-            ForEach(BulkSkillAction.allCases) { action($0, picked: picked) }
+            action(.delete, picked: picked)
           }
         }
         if let note = picked.updateNote {

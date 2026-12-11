@@ -4,28 +4,15 @@ import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 
-extension ComposerTarget {
-  /// A bot chat: mentions complete to every other enabled bot, and the composer sets its reasoning.
-  @MainActor static func chat(_ agent: Agent, model: AppModel) -> ComposerTarget {
-    ComposerTarget(
-      placeholder: agent.enabled
-        ? "Message \(agent.name)" : "\(agent.name) is paused. Enable it in its profile.",
-      enabled: agent.enabled,
-      mentionable: agent.mentionableBots(in: model.agents),
-      bot: agent,
-      running: model.snapshot?.isRunning == true,
-      stopHelp: "Stop the current run",
-      send: { model.sendMessage() },
-      stop: { model.abortChat() })
-  }
-}
-
 struct Composer: View {
   /// The height of the message field and the attach button beside it.
   static let height: CGFloat = 40
   @Environment(AppModel.self) private var model
   @Environment(\.horizontalSizeClass) private var sizeClass
-  let target: ComposerTarget
+  let agent: Agent
+  private var placeholder: String {
+    agent.enabled ? "Message \(agent.name)" : "\(agent.name) is paused. Enable it in its profile."
+  }
   @State private var selection: NSRange?
   @State private var selectedMention = 0
   @State private var dismissedMention = false
@@ -68,7 +55,7 @@ struct Composer: View {
       importPhotos(items)
     }
     .dropDestination(for: URL.self) { urls, _ in
-      guard target.enabled else { return false }
+      guard agent.enabled else { return false }
       model.addAttachments(urls)
       return true
     }
@@ -105,24 +92,24 @@ extension Composer {
     }
     .buttonStyle(.plain)
     .glassEffect(.regular.interactive(), in: .circle)
-    .disabled(!target.enabled)
+    .disabled(!agent.enabled)
     .accessibilityLabel("Attach Files")
     .help("Attach images or text files")
   }
 
   private var canSend: Bool {
-    target.enabled
+    agent.enabled
       && (!model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !model.attachments.isEmpty)
   }
 
   /// Inside the field, as in Messages: nothing until there is something to send or stop.
   @ViewBuilder private var fieldActions: some View {
-    if target.running {
-      fieldButton("Stop", symbol: "stop.circle.fill", color: .secondary, action: target.stop)
-        .help(target.stopHelp)
+    if model.snapshot?.isRunning == true {
+      fieldButton("Stop", symbol: "stop.circle.fill", color: .secondary, action: { model.abortChat() })
+        .help("Stop the current run")
     }
     if canSend {
-      fieldButton("Send", symbol: "arrow.up.circle.fill", color: Color(.systemBlue), action: target.send)
+      fieldButton("Send", symbol: "arrow.up.circle.fill", color: Color(.systemBlue), action: { model.sendMessage() })
     }
   }
 
@@ -160,14 +147,14 @@ extension Composer {
     _ items: [Item], load: @escaping @MainActor (Item) async throws -> PendingAttachment?
   ) {
     guard !items.isEmpty else { return }
-    let conversation = model.conversationKey
+    let conversation = model.selectedAgentID
     let serverURL = model.client?.baseURL
     let serverToken = model.client?.token
     Task {
       for item in items {
         do {
           let attachment = try await load(item)
-          guard model.conversationKey == conversation,
+          guard model.selectedAgentID == conversation,
             model.client?.baseURL == serverURL,
             model.client?.token == serverToken
           else { return }
@@ -187,13 +174,13 @@ extension Composer {
   private var draftField: some View {
     @Bindable var model = model
     return ComposerTextView(
-      text: $model.draft, selection: $selection, label: target.placeholder, enabled: target.enabled,
+      text: $model.draft, selection: $selection, label: placeholder, enabled: agent.enabled,
       onKey: handleKey,
       onPaste: { importAttachments($0, load: pastedAttachment) }
     )
     .overlay(alignment: .topLeading) {
       if model.draft.isEmpty {
-        Text(target.placeholder)
+        Text(placeholder)
           .foregroundStyle(.placeholder)
           .lineLimit(1)
           .allowsHitTesting(false)
@@ -211,9 +198,9 @@ extension Composer {
     HStack(alignment: .bottom, spacing: 8) {
       draftField
       // A phone's field stays clear; there, reasoning sits in the bot's details.
-      if sizeClass != .compact, let bot = target.bot {
-        ReasoningControl(board: model.reasoningBoard, bot: bot, client: model.client) {
-          model.reasoningBoard.choose($0, for: bot.id, host: model)
+      if sizeClass != .compact {
+        ReasoningControl(board: model.reasoningBoard, bot: agent, client: model.client) {
+          model.reasoningBoard.choose($0, for: agent.id, host: model)
         }
         .padding(.bottom, 8)
       }
@@ -224,7 +211,7 @@ extension Composer {
   private func handleKey(_ key: ComposerKey) -> Bool {
     switch key {
     case .send:
-      if !acceptMention() { target.send() }
+      if !acceptMention() { model.sendMessage() }
       return true
     case .tab:
       return acceptMention()
@@ -305,7 +292,7 @@ extension Composer {
     let text = model.draft
     let end = NSRange(location: (text as NSString).length, length: 0)
     let caret = selection.flatMap { $0.upperBound <= end.location ? $0 : nil } ?? end
-    return MentionCompletion.find(in: text, selection: caret, bots: target.mentionable)
+    return MentionCompletion.find(in: text, selection: caret, bots: agent.mentionableBots(in: model.agents))
   }
 
   private func acceptMention(index: Int? = nil) -> Bool {

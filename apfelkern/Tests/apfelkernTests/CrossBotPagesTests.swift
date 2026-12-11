@@ -158,6 +158,8 @@ private func agentJSON(_ bot: Agent) throws -> String {
   let avatar = try #require(String(data: JSONEncoder().encode(bot.avatar), encoding: .utf8))
   return #"{"id":"\#(bot.id)","name":"\#(bot.name)","avatar":\#(avatar),"description":"","instructions":"","#
     + #""provider":"openai","model":"gpt","enabled":true,"tools":[],"skills":[],"mcpServers":[],"delegates":[],"#
+    + #""memory":"","#
+    + #""profileRevision":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","#
     + #""createdAt":"2026-11-05T10:00:00.000Z","updatedAt":"2026-11-05T10:00:00.000Z"}"#
 }
 

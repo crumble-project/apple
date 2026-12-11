@@ -41,7 +41,7 @@ extension APIClientTests {
     #expect(model.botSkillBoard.skills(agentID: "a1").isEmpty)
     #expect(model.skillDraft?.name == "Edited")
     #expect(model.skillDraft?.instructions == "New instructions")
-    #expect(model.errorText.contains("busy"))
+    #expect(model.errorText.contains("no longer supported"))
     model.botSkillBoard.reset()
   }
 
@@ -64,27 +64,21 @@ extension APIClientTests {
     #expect(model.agents[0].name == "Atlas renamed while saving")
     #expect(model.agents[0].description == "Keep me")
     #expect(model.agents[0].sharedSkills?.isEmpty != false)
-    #expect(model.errorText.contains("busy"))
+    #expect(model.errorText.contains("no longer supported"))
   }
 
-  @MainActor @Test func memoryCreateAppearsBeforeServerResponseAndReconciles() async throws {
-    let model = AppModel(
-      client: StubProtocol.client { request in
-        request.httpMethod == "POST" && request.url?.path == "/v1/memories"
-          ? (201, ContractFixtures.json(ContractFixtures.memory("m1", content: "Remember this"))) : (404, "")
-      })
-    model.route = .memory
+  @MainActor @Test func retiredMemoryCreationDoesNotOpenADraftOrSendARequest() {
+    let model = AppModel(client: StubProtocol.client { _ in
+      Issue.record("Memory creation must not send requests")
+      return (404, "")
+    })
     model.openMemoryForm("")
-    model.memoryDraft?.content = "Remember this"
     model.saveMemory()
     #expect(model.memoryDraft == nil)
-    #expect(model.route == .memory)
-    #expect(model.sharedMemories.count == 1)
-    #expect(model.sharedMemories[0].id.hasPrefix("pending-memory-"))
-    while model.loading { try await Task.sleep(for: .milliseconds(5)) }
-    #expect(model.sharedMemories.map(\.id) == ["m1"])
-    #expect(model.route == .memory)
-    #expect(model.errorText.isEmpty)
+    #expect(model.sharedMemories.isEmpty)
+    #expect(model.errorText.contains("no longer supported"))
+    #expect(!model.loading)
+    #expect(StubProtocol.requests.isEmpty)
   }
 
   @MainActor @Test func failedMemoryDeleteRestoresOnlyDeletedRecord() async throws {
@@ -101,24 +95,7 @@ extension APIClientTests {
     while model.loading { try await Task.sleep(for: .milliseconds(5)) }
     #expect(model.sharedMemories.map(\.id) == ["m1", "m2"])
     #expect(model.sharedMemories.map(\.content) == ["First", "Second"])
-    #expect(model.errorText.contains("busy"))
-  }
-
-  @MainActor @Test func failedMemorySaveDoesNotReplaceNewerDraft() async throws {
-    let model = AppModel(
-      client: StubProtocol.client { request in
-        request.httpMethod == "POST" ? (500, #"{"error":"busy"}"#) : (404, "")
-      })
-    model.route = .memory
-    model.openMemoryForm("")
-    model.memoryDraft?.content = "Old draft"
-    model.saveMemory()
-    model.openMemoryForm("")
-    model.memoryDraft?.content = "Newer draft"
-    while model.loading { try await Task.sleep(for: .milliseconds(5)) }
-    #expect(model.memoryDraft?.content == "Newer draft")
-    #expect(model.sharedMemories.isEmpty)
-    #expect(model.errorText.contains("busy"))
+    #expect(model.errorText.contains("no longer supported"))
   }
 
   @MainActor @Test func aLateBotListKeepsASavedAvatar() async throws {

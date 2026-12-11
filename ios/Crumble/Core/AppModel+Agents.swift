@@ -116,31 +116,18 @@ extension AppModel {
       errorText = "Give your agent a name."
       return nil
     }
-    if draft.isNew, draft.skills.contains(where: {
-      $0.name.trimmingCharacters(in: .whitespaces).isEmpty
-        || $0.instructions.trimmingCharacters(in: .whitespaces).isEmpty
-    }) {
-      errorText = "Each skill needs a name and instructions."
-      return nil
-    }
     guard let inference = editorInference(draft) else { return nil }
     let delegates = draft.delegates.sorted()
     let servers = draft.mcpServers.sorted()
-    let shared = draft.sharedSkills.filter { id in
-      sharedSkills.contains { $0.id == id && !$0.isDefault }
-    }.sorted()
-    // An open editor must not put back skills or assignments changed while it was open.
-    let saved = draft.isNew ? nil : agents.first { $0.id == draft.agentID }
     return Agent(
       name: name, description: draft.description.nilIfEmpty,
       instructions: draft.instructions.nilIfEmpty,
-      avatar: draft.avatar, enabled: draft.enabled, provider: draft.provider.nilIfEmpty,
+      avatar: draft.avatar, provider: draft.provider.nilIfEmpty,
       model: draft.model.nilIfEmpty,
       tools: draft.tools(
         keeping: draft.botRequest?.proposal.tools ?? agents.first { $0.id == draft.agentID }?.tools ?? []),
       webSearchProvider: draft.webSearchProvider,
-      delegates: delegates, skills: saved?.skills ?? draft.skills,
-      sharedSkills: saved?.sharedSkills ?? shared, sharedMemory: draft.sharedMemory, mcpServers: servers,
+      delegates: delegates, mcpServers: servers,
       inference: inference, desktopModel: draft.desktopModelChoice)
   }
 
@@ -201,13 +188,10 @@ extension AppModel {
         "instructions": .string(draft.instructions),
         "provider": .string(draft.provider), "model": .string(draft.model),
         "avatar": try JSONValue(encoding: draft.avatar),
-        "enabled": .bool(draft.enabled),
         "tools": .array((input.tools ?? []).map(JSONValue.string)),
         // Null puts the bot back on the account default.
         "webSearchProvider": input.webSearchProvider.map { .string($0.rawValue) } ?? .null,
-        "sharedMemory": .bool(draft.sharedMemory),
         "mcpServers": .array((input.mcpServers ?? []).map(JSONValue.string)),
-        "delegates": .array((input.delegates ?? []).map(JSONValue.string)),
         "inference": try JSONValue(encoding: input.inference),
         // Null clears an override, so the bot's desktop jobs use its own model again.
         "desktopModel": try input.desktopModel.map { try JSONValue(encoding: $0) } ?? .null

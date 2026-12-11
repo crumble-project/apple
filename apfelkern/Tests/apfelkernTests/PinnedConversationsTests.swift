@@ -4,25 +4,26 @@ import Testing
 @testable import apfelkern
 
 @Suite struct PinnedConversationsTests {
-  private let all: [Route] = [.agent("1"), .agent("2"), .group("g"), .agent("3")]
+  private let all: [Route] = [.agent("1"), .agent("2"), .agent("g"), .agent("3")]
 
   @Test func pinsKeepTheirOrderAndLeaveTheRestInTheirs() {
     let existing = Set(all)
     var pins = PinnedConversations()
     pins = pins.pinning(.agent("3"), among: existing)
-    pins = pins.pinning(.group("g"), among: existing)
+    pins = pins.pinning(.agent("g"), among: existing)
     let split = pins.split(all) { $0 }
-    #expect(split.pinned == [.agent("3"), .group("g")])
+    #expect(split.pinned == [.agent("3"), .agent("g")])
     #expect(split.unpinned == [.agent("1"), .agent("2")])
     pins = pins.unpinning(.agent("3"), among: existing)
     #expect(!pins.contains(.agent("3")))
-    #expect(pins.keys == ["group:g"])
+    #expect(pins.keys == ["agent:g"])
   }
 
-  @Test func onlySavedChatsCanBePinned() {
+  @Test func onlyBotChatsCanBePinned() {
     let pins = PinnedConversations()
     #expect(!pins.canPin(.memory, among: [.memory]))
-    #expect(!pins.canPin(.group("local:1"), among: [.group("local:1")]))
+    #expect(!pins.canPin(.agent(""), among: [.agent("")]))
+    #expect(!pins.canPin(.agent("has space"), among: [.agent("has space")]))
     #expect(pins.canPin(.agent("1"), among: [.agent("1")]))
   }
 
@@ -54,7 +55,7 @@ import Testing
   }
 
   @Test func keysRoundTrip() {
-    for route in [Route.agent("a:b"), .group("g")] {
+    for route in [Route.agent("a:b"), .agent("g")] {
       #expect(PinnedConversations.key(route).flatMap(PinnedConversations.route(key:)) == route)
     }
     #expect(PinnedConversations.route(key: "memory:x") == nil)

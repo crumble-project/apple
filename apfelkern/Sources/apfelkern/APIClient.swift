@@ -50,7 +50,7 @@ public struct APIClient: Sendable {
     self.session = session
   }
 
-  /// An escape hatch for endpoints outside the pinned contract. Contract operations don't use it.
+  /// Sends endpoints outside the pinned contract, or whose live response has outgrown its pinned schema.
   public func send(
     _ method: String, _ path: String, body: (any Encodable)? = nil, headers: [String: String] = [:],
     timeout: TimeInterval = 20

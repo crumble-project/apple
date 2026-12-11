@@ -84,24 +84,6 @@
                         "toolCallId"
                       ],
                       "additionalProperties": true
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "kind": {
-                          "type": "string",
-                          "const": "held-action"
-                        },
-                        "actionId": {
-                          "type": "string",
-                          "minLength": 1
-                        }
-                      },
-                      "required": [
-                        "kind",
-                        "actionId"
-                      ],
-                      "additionalProperties": true
                     }
                   ]
                 }
@@ -204,45 +186,6 @@
             ],
             "additionalProperties": true
           },
-          "heldAction": {
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "string"
-              },
-              "job": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "id",
-              "job"
-            ],
-            "additionalProperties": true
-          },
-          "call": {
-            "type": "object",
-            "properties": {
-              "callId": {
-                "type": "string"
-              },
-              "direction": {
-                "type": "string",
-                "enum": [
-                  "inbound",
-                  "outbound"
-                ]
-              },
-              "callee": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "callId",
-              "direction"
-            ],
-            "additionalProperties": true
-          },
           "files": {
             "type": "array",
             "items": {
@@ -303,25 +246,6 @@
           "toolDetails": {},
           "presentation": {
             "$ref": "#/$defs/MessagePresentation"
-          },
-          "sources": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "url": {
-                  "type": "string"
-                },
-                "title": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "url",
-                "title"
-              ],
-              "additionalProperties": true
-            }
           }
         },
         "required": [

@@ -11,13 +11,13 @@ extension AppModel {
 
 extension EnvironmentValues {
     /// The chat whose transcript a view sits in, for its reply surfaces.
-    @Entry var attentionChat: ChatAttentionChat?
+    @Entry var attentionChat: String?
 }
 
 extension View {
     /// Mounts the chat while its transcript shows, and reports what covers its scroll view's edges.
     /// Apply to the chat's scroll view.
-    func chatAttention(_ chat: ChatAttentionChat, ready: Bool) -> some View {
+    func chatAttention(_ chat: String, ready: Bool) -> some View {
         modifier(ChatAttentionMount(chat: chat, ready: ready))
     }
 
@@ -35,7 +35,7 @@ extension View {
 
 private struct ChatAttentionMount: ViewModifier {
     @Environment(AppModel.self) private var model
-    let chat: ChatAttentionChat
+    let chat: String
     let ready: Bool
 
     func body(content: Content) -> some View {
@@ -77,7 +77,7 @@ private struct ReplySurfaceReport: ViewModifier {
     }
 
     private struct Report: Equatable {
-        var chat: ChatAttentionChat?
+        var chat: String?
         var placement: Placement?
         var eventIDs: [String]
         var ready: Bool

@@ -33,7 +33,6 @@ private func refused(_ status: Int, _ message: String) -> StubResponse {
 
 private let managers = StubResponse(body: Data(
   (#"{"passwordManagers":[{"id":"1password","name":"1Password","connected":true,"connectedAt":null,"#
-    + #""usedBy":[]},{"id":"bitwarden","name":"Bitwarden","connected":false,"connectedAt":null,"#
     + #""usedBy":[]}]}"#).utf8))
 
 private func ask(_ kind: BotSecretKind = .credential, isError: Bool? = nil, at requestedAt: String = made) -> Message {
