@@ -5,7 +5,6 @@ public enum PaletteCommand: Hashable {
   case open(Route)
   case settings
   case newBot
-  case newGroupChat
   case theme(AppTheme)
 }
 
@@ -47,29 +46,23 @@ public struct PaletteSection: Identifiable, Hashable {
   public var id: String { title }
 }
 
-/// The web's command palette: bots, group chats, what can be created, pages, settings, and themes.
+/// The web's command palette: bots, what can be created, pages, settings, and themes.
 public struct CommandPalette {
   public let sections: [PaletteSection]
 
-  /// `pending` holds the app's in-flight mutation keys: a bot or group being changed can't be opened
+  /// `pending` holds the app's in-flight mutation keys: a bot being changed can't be opened
   /// from the sidebar either.
   public init(
-    bots: [Agent], groups: [GroupChat], pending: Set<String>, isSignedIn: Bool, theme: AppTheme
+    bots: [Agent], pending: Set<String>, isSignedIn: Bool, theme: AppTheme
   ) {
     let botItems = bots.filter { !pending.contains("agent:\($0.id)") }.map {
       PaletteItem(
         id: "bot:\($0.id)", title: $0.name, symbol: "person.crop.circle", command: .open(.agent($0.id)),
         detail: $0.enabled ? nil : "Paused")
     }
-    let groupItems = groups.filter { !pending.contains("group:\($0.id)") && !$0.id.hasPrefix("local:") }.map {
-      PaletteItem(id: "group:\($0.id)", title: $0.name, symbol: "person.3", command: .open(.group($0.id)))
-    }
     var create: [PaletteItem] = []
     if isSignedIn {
       create.append(.init(id: "new-bot", title: "New bot", symbol: "plus", command: .newBot, terms: ["New agent"]))
-      if bots.count >= GroupDraft.memberRange.lowerBound {
-        create.append(.init(id: "new-group", title: "New group chat", symbol: "plus", command: .newGroupChat))
-      }
     }
     let workspace: [PaletteItem] = [
       .init(page: .memory, symbol: "brain"),
@@ -83,7 +76,6 @@ public struct CommandPalette {
     }
     sections = [
       PaletteSection(title: "Bots", items: botItems),
-      PaletteSection(title: "Group chats", items: groupItems),
       PaletteSection(title: "Create", items: create),
       PaletteSection(title: "Workspace", items: workspace),
       PaletteSection(title: "Settings", items: Self.settings),

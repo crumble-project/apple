@@ -3,15 +3,11 @@ import Testing
 
 private func palette(
   bots: [Agent] = [Agent(id: "b1", name: "Atlas"), Agent(id: "b2", name: "Juniper", enabled: false)],
-  groups: [GroupChat] = [], pending: Set<String> = [], isSignedIn: Bool = true,
+  pending: Set<String> = [], isSignedIn: Bool = true,
   theme: AppTheme = .system
 ) -> CommandPalette {
   CommandPalette(
-    bots: bots, groups: groups, pending: pending, isSignedIn: isSignedIn, theme: theme)
-}
-
-private func group(_ id: String, _ name: String = "Trip") -> GroupChat {
-  GroupChat(id: id, name: name, memberIds: [], createdAt: "now", updatedAt: "now")
+    bots: bots, pending: pending, isSignedIn: isSignedIn, theme: theme)
 }
 
 private func titles(_ sections: [PaletteSection], in section: String) -> [String] {
@@ -19,9 +15,9 @@ private func titles(_ sections: [PaletteSection], in section: String) -> [String
 }
 
 @Test func listsTheWebsSectionsInItsOrder() {
-  let sections = palette(groups: [group("g1")]).sections
-  #expect(sections.map(\.title) == ["Bots", "Group chats", "Create", "Workspace", "Settings", "Theme"])
-  #expect(titles(sections, in: "Create") == ["New bot", "New group chat"])
+  let sections = palette().sections
+  #expect(sections.map(\.title) == ["Bots", "Create", "Workspace", "Settings", "Theme"])
+  #expect(titles(sections, in: "Create") == ["New bot"])
   #expect(titles(sections, in: "Theme") == ["System theme", "Light theme", "Dark theme"])
   #expect(titles(sections, in: "Settings").first == "General")
   #expect(sections.first?.items.last?.detail == "Paused")
@@ -31,7 +27,7 @@ private func titles(_ sections: [PaletteSection], in section: String) -> [String
   #expect(titles(palette().sections, in: "Settings") == ["General", "Skills"])
 }
 
-@Test func aGroupChatNeedsTwoBots() {
+@Test func oneBotStillAllowsCreatingAnother() {
   #expect(titles(palette(bots: [Agent(id: "b1", name: "Atlas")]).sections, in: "Create") == ["New bot"])
 }
 
@@ -45,10 +41,8 @@ private func titles(_ sections: [PaletteSection], in section: String) -> [String
 }
 
 @Test func leavesOutWhatTheSidebarDisables() {
-  let sections = palette(groups: [group("local:1"), group("g1", "Kept"), group("g2", "Gone")],
-                         pending: ["agent:b1", "group:g2"]).sections
+  let sections = palette(pending: ["agent:b1"]).sections
   #expect(titles(sections, in: "Bots") == ["Juniper"])
-  #expect(titles(sections, in: "Group chats") == ["Kept"])
 }
 
 @Test func anEmptyQueryKeepsEverything() {

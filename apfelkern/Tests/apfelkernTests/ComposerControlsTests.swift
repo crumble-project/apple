@@ -91,6 +91,8 @@ private let reasoningJSON = #"{"options":[{"value":"low","label":"Low"},{"value"
   let saved = #"{"id":"a1","name":"Atlas","avatar":\#(avatar),"description":"","instructions":"","#
     + #""provider":"openai","model":"o4","enabled":true,"tools":[],"skills":[],"mcpServers":[],"delegates":[],"#
     + #""inference":{"thinkingLevel":"high","temperature":0.5},"#
+    + #""memory":"","#
+    + #""profileRevision":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","#
     + #""createdAt":"2026-11-05T10:00:00.000Z","updatedAt":"2026-11-05T10:00:00.000Z"}"#
   try await withClient(handler: { request in
     bodies.withLock { $0.append((try? requestJSON(request)) ?? .null) }

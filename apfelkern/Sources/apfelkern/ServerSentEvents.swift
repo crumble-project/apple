@@ -8,7 +8,8 @@ public let serverSentEventsIdleTimeout: TimeInterval = 45
 extension APIClient {
   public func chatEvents(_ agentID: String, onEvent: @Sendable (String) async -> Void) async throws -> Never {
     let body = try await invoke(timeout: serverSentEventsIdleTimeout) {
-      try await $0.streamChatEvents(.init(path: .init(id: agentID))).ok.body.textEventStream
+      try await $0.streamChatEvents(.init(
+        path: .init(id: agentID), query: .init(partial: "true"))).ok.body.textEventStream
     }
     try await events(body, parser: SSEParser(), onEvent: onEvent)
   }
@@ -53,16 +54,9 @@ public struct SSEParser {
   private var data: [String] = []
   private var eventType = "message"
   private let accepting: Set<String>
-  private let snapshots: Snapshots
 
-  /// Which snapshot schema a stream's `snapshot` events follow.
-  public enum Snapshots: Sendable {
-    case botChat, group
-  }
-
-  public init(accepting: Set<String> = ["snapshot", "message"], snapshots: Snapshots = .botChat) {
+  public init(accepting: Set<String> = ["snapshot", "message"]) {
     self.accepting = accepting
-    self.snapshots = snapshots
   }
 
   public struct InvalidPayload: Error, LocalizedError {
@@ -102,11 +96,6 @@ public struct SSEParser {
         let type = try JSONDecoder().decode(JSONValue.self, from: bytes)["type"]?.stringValue
         guard type == "reply" || type == "chat-preview" else { return nil }
         _ = try JSONDecoder().decode(Components.Schemas.EventActivity.self, from: bytes)
-      } else if snapshots == .group {
-        let snapshot = try JSONDecoder().decode(Components.Schemas.EventGroupChatSnapshot.self, from: bytes)
-        guard !snapshot.groupChat.id.isEmpty else {
-          throw InvalidPayload(reason: "group snapshot event missing its group")
-        }
       } else {
         let snapshot = try JSONDecoder().decode(Components.Schemas.EventChatSnapshot.self, from: bytes)
         guard !snapshot.agentId.isEmpty else {

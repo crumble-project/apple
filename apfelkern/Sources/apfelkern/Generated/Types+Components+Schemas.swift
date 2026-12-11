@@ -171,7 +171,7 @@ extension Components {
             public var avatar: Components.Schemas.BotAvatarDefinition
             /// - Remark: Generated from `#/components/schemas/Agent/createdAt`.
             public var createdAt: Swift.String
-            /// Every other bot; with `delegate` in `tools` this bot may message any of them. The server ignores it in input.
+            /// Other bots in this account. The server ignores this field in input.
             ///
             /// - Remark: Generated from `#/components/schemas/Agent/delegates`.
             public var delegates: [Swift.String]
@@ -206,8 +206,6 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/Agent/desktopModel`.
             public var desktopModel: Components.Schemas.Agent.DesktopModelPayload?
-            /// - Remark: Generated from `#/components/schemas/Agent/enabled`.
-            public var enabled: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/Agent/id`.
             public var id: Swift.String
             /// - Remark: Generated from `#/components/schemas/Agent/inference`.
@@ -255,116 +253,17 @@ extension Components {
             public var instructions: Swift.String
             /// - Remark: Generated from `#/components/schemas/Agent/mcpServers`.
             public var mcpServers: [Swift.String]
+            /// - Remark: Generated from `#/components/schemas/Agent/memory`.
+            public var memory: Swift.String
             /// - Remark: Generated from `#/components/schemas/Agent/model`.
             public var model: Swift.String
             /// - Remark: Generated from `#/components/schemas/Agent/name`.
             public var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/Agent/profileRevision`.
+            public var profileRevision: Swift.String?
             /// - Remark: Generated from `#/components/schemas/Agent/provider`.
             public var provider: Swift.String
-            /// How the bot reviews its turns to learn: whether at all, after how many tool-activity rounds for skills and memory, and how much of a turn a review reads. Unset means enabled with thresholds of 10.
-            ///
-            /// - Remark: Generated from `#/components/schemas/Agent/review`.
-            public struct ReviewPayload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/Agent/review/enabled`.
-                public var enabled: Swift.Bool
-                /// - Remark: Generated from `#/components/schemas/Agent/review/maxInputTokens`.
-                public var maxInputTokens: Swift.Int?
-                /// - Remark: Generated from `#/components/schemas/Agent/review/memoryThreshold`.
-                public var memoryThreshold: Swift.Int
-                /// - Remark: Generated from `#/components/schemas/Agent/review/skillThreshold`.
-                public var skillThreshold: Swift.Int
-                /// Creates a new `ReviewPayload`.
-                ///
-                /// - Parameters:
-                ///   - enabled:
-                ///   - maxInputTokens:
-                ///   - memoryThreshold:
-                ///   - skillThreshold:
-                public init(
-                    enabled: Swift.Bool,
-                    maxInputTokens: Swift.Int? = nil,
-                    memoryThreshold: Swift.Int,
-                    skillThreshold: Swift.Int
-                ) {
-                    self.enabled = enabled
-                    self.maxInputTokens = maxInputTokens
-                    self.memoryThreshold = memoryThreshold
-                    self.skillThreshold = skillThreshold
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case enabled
-                    case maxInputTokens
-                    case memoryThreshold
-                    case skillThreshold
-                }
-            }
-            /// How the bot reviews its turns to learn: whether at all, after how many tool-activity rounds for skills and memory, and how much of a turn a review reads. Unset means enabled with thresholds of 10.
-            ///
-            /// - Remark: Generated from `#/components/schemas/Agent/review`.
-            public var review: Components.Schemas.Agent.ReviewPayload?
-            /// The model that runs this bot's reviews; unset, they use the bot's own model.
-            ///
-            /// - Remark: Generated from `#/components/schemas/Agent/reviewModel`.
-            public struct ReviewModelPayload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/Agent/reviewModel/model`.
-                public var model: Swift.String
-                /// - Remark: Generated from `#/components/schemas/Agent/reviewModel/provider`.
-                public var provider: Swift.String
-                /// Creates a new `ReviewModelPayload`.
-                ///
-                /// - Parameters:
-                ///   - model:
-                ///   - provider:
-                public init(
-                    model: Swift.String,
-                    provider: Swift.String
-                ) {
-                    self.model = model
-                    self.provider = provider
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case model
-                    case provider
-                }
-            }
-            /// The model that runs this bot's reviews; unset, they use the bot's own model.
-            ///
-            /// - Remark: Generated from `#/components/schemas/Agent/reviewModel`.
-            public var reviewModel: Components.Schemas.Agent.ReviewModelPayload?
-            /// True whenever `tools` includes `memory`; the server ignores it in input.
-            ///
-            /// - Remark: Generated from `#/components/schemas/Agent/sharedMemory`.
-            public var sharedMemory: Swift.Bool?
-            /// - Remark: Generated from `#/components/schemas/Agent/sharedSkills`.
-            public var sharedSkills: [Swift.String]?
-            /// - Remark: Generated from `#/components/schemas/Agent/SkillsPayload`.
-            public struct SkillsPayloadPayload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/Agent/SkillsPayload/instructions`.
-                public var instructions: Swift.String
-                /// - Remark: Generated from `#/components/schemas/Agent/SkillsPayload/name`.
-                public var name: Swift.String
-                /// Creates a new `SkillsPayloadPayload`.
-                ///
-                /// - Parameters:
-                ///   - instructions:
-                ///   - name:
-                public init(
-                    instructions: Swift.String,
-                    name: Swift.String
-                ) {
-                    self.instructions = instructions
-                    self.name = name
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case instructions
-                    case name
-                }
-            }
-            /// - Remark: Generated from `#/components/schemas/Agent/skills`.
-            public typealias SkillsPayload = [Components.Schemas.Agent.SkillsPayloadPayload]
-            /// - Remark: Generated from `#/components/schemas/Agent/skills`.
-            public var skills: Components.Schemas.Agent.SkillsPayload
-            /// The bot's tools; always includes `schedule` and `codemode`.
+            /// Legacy field; does not control tool availability.
             ///
             /// - Remark: Generated from `#/components/schemas/Agent/tools`.
             public var tools: [Swift.String]
@@ -372,7 +271,6 @@ extension Components {
             public var updatedAt: Swift.String
             /// - Remark: Generated from `#/components/schemas/Agent/webSearchProvider`.
             @frozen public enum WebSearchProviderPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                case mixed = "mixed"
                 case exa = "exa"
                 case _empty_ = ""
             }
@@ -383,23 +281,19 @@ extension Components {
             /// - Parameters:
             ///   - avatar:
             ///   - createdAt:
-            ///   - delegates: Every other bot; with `delegate` in `tools` this bot may message any of them. The server ignores it in input.
+            ///   - delegates: Other bots in this account. The server ignores this field in input.
             ///   - description:
             ///   - desktopModel: The model for this bot's desktop jobs; unset, they use the bot's own model.
-            ///   - enabled:
             ///   - id:
             ///   - inference:
             ///   - instructions:
             ///   - mcpServers:
+            ///   - memory:
             ///   - model:
             ///   - name:
+            ///   - profileRevision:
             ///   - provider:
-            ///   - review: How the bot reviews its turns to learn: whether at all, after how many tool-activity rounds for skills and memory, and how much of a turn a review reads. Unset means enabled with thresholds of 10.
-            ///   - reviewModel: The model that runs this bot's reviews; unset, they use the bot's own model.
-            ///   - sharedMemory: True whenever `tools` includes `memory`; the server ignores it in input.
-            ///   - sharedSkills:
-            ///   - skills:
-            ///   - tools: The bot's tools; always includes `schedule` and `codemode`.
+            ///   - tools: Legacy field; does not control tool availability.
             ///   - updatedAt:
             ///   - webSearchProvider:
             public init(
@@ -408,19 +302,15 @@ extension Components {
                 delegates: [Swift.String],
                 description: Swift.String,
                 desktopModel: Components.Schemas.Agent.DesktopModelPayload? = nil,
-                enabled: Swift.Bool,
                 id: Swift.String,
                 inference: Components.Schemas.Agent.InferencePayload? = nil,
                 instructions: Swift.String,
                 mcpServers: [Swift.String],
+                memory: Swift.String,
                 model: Swift.String,
                 name: Swift.String,
+                profileRevision: Swift.String? = nil,
                 provider: Swift.String,
-                review: Components.Schemas.Agent.ReviewPayload? = nil,
-                reviewModel: Components.Schemas.Agent.ReviewModelPayload? = nil,
-                sharedMemory: Swift.Bool? = nil,
-                sharedSkills: [Swift.String]? = nil,
-                skills: Components.Schemas.Agent.SkillsPayload,
                 tools: [Swift.String],
                 updatedAt: Swift.String,
                 webSearchProvider: Components.Schemas.Agent.WebSearchProviderPayload? = nil
@@ -430,19 +320,15 @@ extension Components {
                 self.delegates = delegates
                 self.description = description
                 self.desktopModel = desktopModel
-                self.enabled = enabled
                 self.id = id
                 self.inference = inference
                 self.instructions = instructions
                 self.mcpServers = mcpServers
+                self.memory = memory
                 self.model = model
                 self.name = name
+                self.profileRevision = profileRevision
                 self.provider = provider
-                self.review = review
-                self.reviewModel = reviewModel
-                self.sharedMemory = sharedMemory
-                self.sharedSkills = sharedSkills
-                self.skills = skills
                 self.tools = tools
                 self.updatedAt = updatedAt
                 self.webSearchProvider = webSearchProvider
@@ -453,19 +339,15 @@ extension Components {
                 case delegates
                 case description
                 case desktopModel
-                case enabled
                 case id
                 case inference
                 case instructions
                 case mcpServers
+                case memory
                 case model
                 case name
+                case profileRevision
                 case provider
-                case review
-                case reviewModel
-                case sharedMemory
-                case sharedSkills
-                case skills
                 case tools
                 case updatedAt
                 case webSearchProvider
@@ -479,15 +361,36 @@ extension Components {
             public struct Value2Payload: Codable, Hashable, Sendable {
                 /// - Remark: Generated from `#/components/schemas/AgentPreview/value2/lastMessage`.
                 public var lastMessage: Swift.String?
+                /// What the bot is doing, or what it needs from the owner. blocked: a bot, credential, or login request or a held action waits for the owner. question: a job question or a chat question waits for the owner's answer. failed: the latest turn failed. The first that applies, in this order: blocked, question, failed, thinking, working, idle. Clients may receive other values later.
+                ///
+                /// - Remark: Generated from `#/components/schemas/AgentPreview/value2/status`.
+                @frozen public enum StatusPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case idle = "idle"
+                    case thinking = "thinking"
+                    case working = "working"
+                    case failed = "failed"
+                    case question = "question"
+                    case blocked = "blocked"
+                }
+                /// What the bot is doing, or what it needs from the owner. blocked: a bot, credential, or login request or a held action waits for the owner. question: a job question or a chat question waits for the owner's answer. failed: the latest turn failed. The first that applies, in this order: blocked, question, failed, thinking, working, idle. Clients may receive other values later.
+                ///
+                /// - Remark: Generated from `#/components/schemas/AgentPreview/value2/status`.
+                public var status: Components.Schemas.AgentPreview.Value2Payload.StatusPayload
                 /// Creates a new `Value2Payload`.
                 ///
                 /// - Parameters:
                 ///   - lastMessage:
-                public init(lastMessage: Swift.String? = nil) {
+                ///   - status: What the bot is doing, or what it needs from the owner. blocked: a bot, credential, or login request or a held action waits for the owner. question: a job question or a chat question waits for the owner's answer. failed: the latest turn failed. The first that applies, in this order: blocked, question, failed, thinking, working, idle. Clients may receive other values later.
+                public init(
+                    lastMessage: Swift.String? = nil,
+                    status: Components.Schemas.AgentPreview.Value2Payload.StatusPayload
+                ) {
                     self.lastMessage = lastMessage
+                    self.status = status
                 }
                 public enum CodingKeys: String, CodingKey {
                     case lastMessage
+                    case status
                 }
             }
             /// - Remark: Generated from `#/components/schemas/AgentPreview/value2`.
@@ -679,25 +582,41 @@ extension Components {
             public var definition: Components.Schemas.BotAvatarDefinition.DefinitionPayload
             /// - Remark: Generated from `#/components/schemas/BotAvatarDefinition/eyeColor`.
             public var eyeColor: Swift.String
+            /// The body's finish. Absent means flat. A patch whose avatar leaves it out keeps the bot's material; send flat to change it back.
+            ///
+            /// - Remark: Generated from `#/components/schemas/BotAvatarDefinition/material`.
+            @frozen public enum MaterialPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case flat = "flat"
+                case fluffy = "fluffy"
+                case glass = "glass"
+            }
+            /// The body's finish. Absent means flat. A patch whose avatar leaves it out keeps the bot's material; send flat to change it back.
+            ///
+            /// - Remark: Generated from `#/components/schemas/BotAvatarDefinition/material`.
+            public var material: Components.Schemas.BotAvatarDefinition.MaterialPayload?
             /// Creates a new `BotAvatarDefinition`.
             ///
             /// - Parameters:
             ///   - color:
             ///   - definition:
             ///   - eyeColor:
+            ///   - material: The body's finish. Absent means flat. A patch whose avatar leaves it out keeps the bot's material; send flat to change it back.
             public init(
                 color: Swift.String,
                 definition: Components.Schemas.BotAvatarDefinition.DefinitionPayload,
-                eyeColor: Swift.String
+                eyeColor: Swift.String,
+                material: Components.Schemas.BotAvatarDefinition.MaterialPayload? = nil
             ) {
                 self.color = color
                 self.definition = definition
                 self.eyeColor = eyeColor
+                self.material = material
             }
             public enum CodingKeys: String, CodingKey {
                 case color
                 case definition
                 case eyeColor
+                case material
             }
         }
         /// - Remark: Generated from `#/components/schemas/BotCommunication`.
@@ -930,25 +849,37 @@ extension Components {
                     public var definition: Components.Schemas.BotRequest.ProposalPayload.AvatarPayload.DefinitionPayload
                     /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/avatar/eyeColor`.
                     public var eyeColor: Swift.String
+                    /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/avatar/material`.
+                    @frozen public enum MaterialPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                        case flat = "flat"
+                        case fluffy = "fluffy"
+                        case glass = "glass"
+                    }
+                    /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/avatar/material`.
+                    public var material: Components.Schemas.BotRequest.ProposalPayload.AvatarPayload.MaterialPayload?
                     /// Creates a new `AvatarPayload`.
                     ///
                     /// - Parameters:
                     ///   - color:
                     ///   - definition:
                     ///   - eyeColor:
+                    ///   - material:
                     public init(
                         color: Swift.String,
                         definition: Components.Schemas.BotRequest.ProposalPayload.AvatarPayload.DefinitionPayload,
-                        eyeColor: Swift.String
+                        eyeColor: Swift.String,
+                        material: Components.Schemas.BotRequest.ProposalPayload.AvatarPayload.MaterialPayload? = nil
                     ) {
                         self.color = color
                         self.definition = definition
                         self.eyeColor = eyeColor
+                        self.material = material
                     }
                     public enum CodingKeys: String, CodingKey {
                         case color
                         case definition
                         case eyeColor
+                        case material
                     }
                 }
                 /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/avatar`.
@@ -982,8 +913,6 @@ extension Components {
                 }
                 /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/desktopModel`.
                 public var desktopModel: Components.Schemas.BotRequest.ProposalPayload.DesktopModelPayload?
-                /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/enabled`.
-                public var enabled: Swift.Bool?
                 /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/inference`.
                 public struct InferencePayload: Codable, Hashable, Sendable {
                     /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/inference/maxOutputTokens`.
@@ -1029,110 +958,20 @@ extension Components {
                 public var instructions: Swift.String?
                 /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/mcpServers`.
                 public var mcpServers: [Swift.String]?
+                /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/memory`.
+                public var memory: Swift.String?
                 /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/model`.
                 public var model: Swift.String?
                 /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/name`.
                 public var name: Swift.String
                 /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/provider`.
                 public var provider: Swift.String?
-                /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/review`.
-                public struct ReviewPayload: Codable, Hashable, Sendable {
-                    /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/review/enabled`.
-                    public var enabled: Swift.Bool?
-                    /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/review/maxInputTokens`.
-                    public var maxInputTokens: Swift.Int?
-                    /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/review/memoryThreshold`.
-                    public var memoryThreshold: Swift.Int?
-                    /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/review/skillThreshold`.
-                    public var skillThreshold: Swift.Int?
-                    /// Creates a new `ReviewPayload`.
-                    ///
-                    /// - Parameters:
-                    ///   - enabled:
-                    ///   - maxInputTokens:
-                    ///   - memoryThreshold:
-                    ///   - skillThreshold:
-                    public init(
-                        enabled: Swift.Bool? = nil,
-                        maxInputTokens: Swift.Int? = nil,
-                        memoryThreshold: Swift.Int? = nil,
-                        skillThreshold: Swift.Int? = nil
-                    ) {
-                        self.enabled = enabled
-                        self.maxInputTokens = maxInputTokens
-                        self.memoryThreshold = memoryThreshold
-                        self.skillThreshold = skillThreshold
-                    }
-                    public enum CodingKeys: String, CodingKey {
-                        case enabled
-                        case maxInputTokens
-                        case memoryThreshold
-                        case skillThreshold
-                    }
-                }
-                /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/review`.
-                public var review: Components.Schemas.BotRequest.ProposalPayload.ReviewPayload?
-                /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/reviewModel`.
-                public struct ReviewModelPayload: Codable, Hashable, Sendable {
-                    /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/reviewModel/model`.
-                    public var model: Swift.String
-                    /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/reviewModel/provider`.
-                    public var provider: Swift.String
-                    /// Creates a new `ReviewModelPayload`.
-                    ///
-                    /// - Parameters:
-                    ///   - model:
-                    ///   - provider:
-                    public init(
-                        model: Swift.String,
-                        provider: Swift.String
-                    ) {
-                        self.model = model
-                        self.provider = provider
-                    }
-                    public enum CodingKeys: String, CodingKey {
-                        case model
-                        case provider
-                    }
-                }
-                /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/reviewModel`.
-                public var reviewModel: Components.Schemas.BotRequest.ProposalPayload.ReviewModelPayload?
-                /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/sharedMemory`.
-                public var sharedMemory: Swift.Bool?
-                /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/sharedSkills`.
-                public var sharedSkills: [Swift.String]?
-                /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/SkillsPayload`.
-                public struct SkillsPayloadPayload: Codable, Hashable, Sendable {
-                    /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/SkillsPayload/instructions`.
-                    public var instructions: Swift.String
-                    /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/SkillsPayload/name`.
-                    public var name: Swift.String
-                    /// Creates a new `SkillsPayloadPayload`.
-                    ///
-                    /// - Parameters:
-                    ///   - instructions:
-                    ///   - name:
-                    public init(
-                        instructions: Swift.String,
-                        name: Swift.String
-                    ) {
-                        self.instructions = instructions
-                        self.name = name
-                    }
-                    public enum CodingKeys: String, CodingKey {
-                        case instructions
-                        case name
-                    }
-                }
-                /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/skills`.
-                public typealias SkillsPayload = [Components.Schemas.BotRequest.ProposalPayload.SkillsPayloadPayload]
-                /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/skills`.
-                public var skills: Components.Schemas.BotRequest.ProposalPayload.SkillsPayload?
+                /// Legacy field accepted for compatibility; does not control tool availability.
+                ///
                 /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/tools`.
                 public var tools: [Swift.String]?
                 /// - Remark: Generated from `#/components/schemas/BotRequest/proposal/webSearchProvider`.
                 @frozen public enum WebSearchProviderPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                    case mixed = "mixed"
                     case exa = "exa"
                     case _empty_ = ""
                 }
@@ -1145,37 +984,27 @@ extension Components {
                 ///   - delegates:
                 ///   - description:
                 ///   - desktopModel:
-                ///   - enabled:
                 ///   - inference:
                 ///   - instructions:
                 ///   - mcpServers:
+                ///   - memory:
                 ///   - model:
                 ///   - name:
                 ///   - provider:
-                ///   - review:
-                ///   - reviewModel:
-                ///   - sharedMemory:
-                ///   - sharedSkills:
-                ///   - skills:
-                ///   - tools:
+                ///   - tools: Legacy field accepted for compatibility; does not control tool availability.
                 ///   - webSearchProvider:
                 public init(
                     avatar: Components.Schemas.BotRequest.ProposalPayload.AvatarPayload? = nil,
                     delegates: [Swift.String]? = nil,
                     description: Swift.String? = nil,
                     desktopModel: Components.Schemas.BotRequest.ProposalPayload.DesktopModelPayload? = nil,
-                    enabled: Swift.Bool? = nil,
                     inference: Components.Schemas.BotRequest.ProposalPayload.InferencePayload? = nil,
                     instructions: Swift.String? = nil,
                     mcpServers: [Swift.String]? = nil,
+                    memory: Swift.String? = nil,
                     model: Swift.String? = nil,
                     name: Swift.String,
                     provider: Swift.String? = nil,
-                    review: Components.Schemas.BotRequest.ProposalPayload.ReviewPayload? = nil,
-                    reviewModel: Components.Schemas.BotRequest.ProposalPayload.ReviewModelPayload? = nil,
-                    sharedMemory: Swift.Bool? = nil,
-                    sharedSkills: [Swift.String]? = nil,
-                    skills: Components.Schemas.BotRequest.ProposalPayload.SkillsPayload? = nil,
                     tools: [Swift.String]? = nil,
                     webSearchProvider: Components.Schemas.BotRequest.ProposalPayload.WebSearchProviderPayload? = nil
                 ) {
@@ -1183,18 +1012,13 @@ extension Components {
                     self.delegates = delegates
                     self.description = description
                     self.desktopModel = desktopModel
-                    self.enabled = enabled
                     self.inference = inference
                     self.instructions = instructions
                     self.mcpServers = mcpServers
+                    self.memory = memory
                     self.model = model
                     self.name = name
                     self.provider = provider
-                    self.review = review
-                    self.reviewModel = reviewModel
-                    self.sharedMemory = sharedMemory
-                    self.sharedSkills = sharedSkills
-                    self.skills = skills
                     self.tools = tools
                     self.webSearchProvider = webSearchProvider
                 }
@@ -1203,18 +1027,13 @@ extension Components {
                     case delegates
                     case description
                     case desktopModel
-                    case enabled
                     case inference
                     case instructions
                     case mcpServers
+                    case memory
                     case model
                     case name
                     case provider
-                    case review
-                    case reviewModel
-                    case sharedMemory
-                    case sharedSkills
-                    case skills
                     case tools
                     case webSearchProvider
                 }
@@ -1274,139 +1093,51 @@ extension Components {
                 case status
             }
         }
-        /// - Remark: Generated from `#/components/schemas/CallRequest`.
-        public struct CallRequest: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/CallRequest/agentId`.
+        /// A bot's status changed, sent as the `bot-status` event on /v1/events. Every bot's status is sent on connect.
+        ///
+        /// - Remark: Generated from `#/components/schemas/BotStatusEvent`.
+        public struct BotStatusEvent: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/BotStatusEvent/agentId`.
             public var agentId: Swift.String
-            /// - Remark: Generated from `#/components/schemas/CallRequest/callId`.
-            public var callId: Swift.String?
-            /// Who the bot calls.
+            /// What the bot is doing, or what it needs from the owner. blocked: a bot, credential, or login request or a held action waits for the owner. question: a job question or a chat question waits for the owner's answer. failed: the latest turn failed. The first that applies, in this order: blocked, question, failed, thinking, working, idle. Clients may receive other values later.
             ///
-            /// - Remark: Generated from `#/components/schemas/CallRequest/callee`.
-            public var callee: Swift.String
-            /// - Remark: Generated from `#/components/schemas/CallRequest/conversationId`.
-            public var conversationId: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/CallRequest/decidedAt`.
-            public var decidedAt: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/CallRequest/endedAt`.
-            public var endedAt: Swift.String?
-            /// Why a failed call failed.
-            ///
-            /// - Remark: Generated from `#/components/schemas/CallRequest/error`.
-            public var error: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/CallRequest/goal`.
-            public var goal: Swift.String
-            /// - Remark: Generated from `#/components/schemas/CallRequest/id`.
-            public var id: Swift.String
-            /// The number to dial, normalized: digits with an optional leading +.
-            ///
-            /// - Remark: Generated from `#/components/schemas/CallRequest/number`.
-            public var number: Swift.String
-            /// What the bot says first when the callee answers.
-            ///
-            /// - Remark: Generated from `#/components/schemas/CallRequest/opening`.
-            public var opening: Swift.String
-            /// Set once the status is ended.
-            ///
-            /// - Remark: Generated from `#/components/schemas/CallRequest/outcome`.
-            @frozen public enum OutcomePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                case answered = "answered"
-                case unanswered = "unanswered"
-                case busy = "busy"
-                case failed = "failed"
-                case _empty_ = ""
-            }
-            /// Set once the status is ended.
-            ///
-            /// - Remark: Generated from `#/components/schemas/CallRequest/outcome`.
-            public var outcome: Components.Schemas.CallRequest.OutcomePayload?
-            /// - Remark: Generated from `#/components/schemas/CallRequest/requestedAt`.
-            public var requestedAt: Swift.String
-            /// pending: waiting for the owner. calling: approved, and the call rings or runs. ended: see outcome.
-            ///
-            /// - Remark: Generated from `#/components/schemas/CallRequest/status`.
+            /// - Remark: Generated from `#/components/schemas/BotStatusEvent/status`.
             @frozen public enum StatusPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                case pending = "pending"
-                case declined = "declined"
-                case calling = "calling"
-                case ended = "ended"
+                case idle = "idle"
+                case thinking = "thinking"
+                case working = "working"
+                case failed = "failed"
+                case question = "question"
+                case blocked = "blocked"
             }
-            /// pending: waiting for the owner. calling: approved, and the call rings or runs. ended: see outcome.
+            /// What the bot is doing, or what it needs from the owner. blocked: a bot, credential, or login request or a held action waits for the owner. question: a job question or a chat question waits for the owner's answer. failed: the latest turn failed. The first that applies, in this order: blocked, question, failed, thinking, working, idle. Clients may receive other values later.
             ///
-            /// - Remark: Generated from `#/components/schemas/CallRequest/status`.
-            public var status: Components.Schemas.CallRequest.StatusPayload
-            /// Creates a new `CallRequest`.
+            /// - Remark: Generated from `#/components/schemas/BotStatusEvent/status`.
+            public var status: Components.Schemas.BotStatusEvent.StatusPayload
+            /// Creates a new `BotStatusEvent`.
             ///
             /// - Parameters:
             ///   - agentId:
-            ///   - callId:
-            ///   - callee: Who the bot calls.
-            ///   - conversationId:
-            ///   - decidedAt:
-            ///   - endedAt:
-            ///   - error: Why a failed call failed.
-            ///   - goal:
-            ///   - id:
-            ///   - number: The number to dial, normalized: digits with an optional leading +.
-            ///   - opening: What the bot says first when the callee answers.
-            ///   - outcome: Set once the status is ended.
-            ///   - requestedAt:
-            ///   - status: pending: waiting for the owner. calling: approved, and the call rings or runs. ended: see outcome.
+            ///   - status: What the bot is doing, or what it needs from the owner. blocked: a bot, credential, or login request or a held action waits for the owner. question: a job question or a chat question waits for the owner's answer. failed: the latest turn failed. The first that applies, in this order: blocked, question, failed, thinking, working, idle. Clients may receive other values later.
             public init(
                 agentId: Swift.String,
-                callId: Swift.String? = nil,
-                callee: Swift.String,
-                conversationId: Swift.String? = nil,
-                decidedAt: Swift.String? = nil,
-                endedAt: Swift.String? = nil,
-                error: Swift.String? = nil,
-                goal: Swift.String,
-                id: Swift.String,
-                number: Swift.String,
-                opening: Swift.String,
-                outcome: Components.Schemas.CallRequest.OutcomePayload? = nil,
-                requestedAt: Swift.String,
-                status: Components.Schemas.CallRequest.StatusPayload
+                status: Components.Schemas.BotStatusEvent.StatusPayload
             ) {
                 self.agentId = agentId
-                self.callId = callId
-                self.callee = callee
-                self.conversationId = conversationId
-                self.decidedAt = decidedAt
-                self.endedAt = endedAt
-                self.error = error
-                self.goal = goal
-                self.id = id
-                self.number = number
-                self.opening = opening
-                self.outcome = outcome
-                self.requestedAt = requestedAt
                 self.status = status
             }
             public enum CodingKeys: String, CodingKey {
                 case agentId
-                case callId
-                case callee
-                case conversationId
-                case decidedAt
-                case endedAt
-                case error
-                case goal
-                case id
-                case number
-                case opening
-                case outcome
-                case requestedAt
                 case status
             }
         }
         /// - Remark: Generated from `#/components/schemas/Capabilities`.
         public struct Capabilities: Codable, Hashable, Sendable {
-            /// Whether bots can be given the coding tool on this server.
+            /// Whether this server supports coding workspaces.
             ///
             /// - Remark: Generated from `#/components/schemas/Capabilities/coding`.
             public var coding: Swift.Bool
-            /// Whether bots can be given the desktop tool, and with it a bot desktop, on this server.
+            /// Whether this server supports bot desktops.
             ///
             /// - Remark: Generated from `#/components/schemas/Capabilities/desktop`.
             public var desktop: Swift.Bool
@@ -1417,8 +1148,8 @@ extension Components {
             /// Creates a new `Capabilities`.
             ///
             /// - Parameters:
-            ///   - coding: Whether bots can be given the coding tool on this server.
-            ///   - desktop: Whether bots can be given the desktop tool, and with it a bot desktop, on this server.
+            ///   - coding: Whether this server supports coding workspaces.
+            ///   - desktop: Whether this server supports bot desktops.
             ///   - jobKinds: The kinds of background job bots can be given on this server, such as `coding` and `desktop`.
             public init(
                 coding: Swift.Bool,
@@ -1492,27 +1223,21 @@ extension Components {
             public var conversationId: Swift.String?
             /// - Remark: Generated from `#/components/schemas/ChangeSource/executionId`.
             public var executionId: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/ChangeSource/groupId`.
-            public var groupId: Swift.String?
             /// Creates a new `ChangeSource`.
             ///
             /// - Parameters:
             ///   - conversationId:
             ///   - executionId:
-            ///   - groupId:
             public init(
                 conversationId: Swift.String? = nil,
-                executionId: Swift.String? = nil,
-                groupId: Swift.String? = nil
+                executionId: Swift.String? = nil
             ) {
                 self.conversationId = conversationId
                 self.executionId = executionId
-                self.groupId = groupId
             }
             public enum CodingKeys: String, CodingKey {
                 case conversationId
                 case executionId
-                case groupId
             }
         }
         /// - Remark: Generated from `#/components/schemas/ChatPreviewEvent`.
@@ -2549,10 +2274,6 @@ extension Components {
                 public var eventId: Swift.String
                 /// - Remark: Generated from `#/components/schemas/EventActivity/case1/executionId`.
                 public var executionId: Swift.String?
-                /// - Remark: Generated from `#/components/schemas/EventActivity/case1/groupId`.
-                public var groupId: Swift.String?
-                /// - Remark: Generated from `#/components/schemas/EventActivity/case1/groupName`.
-                public var groupName: Swift.String?
                 /// - Remark: Generated from `#/components/schemas/EventActivity/case1/jobName`.
                 public var jobName: Swift.String?
                 /// - Remark: Generated from `#/components/schemas/EventActivity/case1/origin`.
@@ -2586,8 +2307,6 @@ extension Components {
                 ///   - entryId:
                 ///   - eventId:
                 ///   - executionId:
-                ///   - groupId:
-                ///   - groupName:
                 ///   - jobName:
                 ///   - origin:
                 ///   - preview:
@@ -2602,8 +2321,6 @@ extension Components {
                     entryId: Swift.String? = nil,
                     eventId: Swift.String,
                     executionId: Swift.String? = nil,
-                    groupId: Swift.String? = nil,
-                    groupName: Swift.String? = nil,
                     jobName: Swift.String? = nil,
                     origin: Swift.String,
                     preview: Swift.String,
@@ -2618,8 +2335,6 @@ extension Components {
                     self.entryId = entryId
                     self.eventId = eventId
                     self.executionId = executionId
-                    self.groupId = groupId
-                    self.groupName = groupName
                     self.jobName = jobName
                     self.origin = origin
                     self.preview = preview
@@ -2635,8 +2350,6 @@ extension Components {
                     case entryId
                     case eventId
                     case executionId
-                    case groupId
-                    case groupName
                     case jobName
                     case origin
                     case preview
@@ -2670,14 +2383,6 @@ extension Components {
                         Swift.String.self,
                         forKey: .executionId
                     )
-                    self.groupId = try container.decodeIfPresent(
-                        Swift.String.self,
-                        forKey: .groupId
-                    )
-                    self.groupName = try container.decodeIfPresent(
-                        Swift.String.self,
-                        forKey: .groupName
-                    )
                     self.jobName = try container.decodeIfPresent(
                         Swift.String.self,
                         forKey: .jobName
@@ -2709,8 +2414,6 @@ extension Components {
                         "entryId",
                         "eventId",
                         "executionId",
-                        "groupId",
-                        "groupName",
                         "jobName",
                         "origin",
                         "preview",
@@ -2744,14 +2447,6 @@ extension Components {
                     try container.encodeIfPresent(
                         self.executionId,
                         forKey: .executionId
-                    )
-                    try container.encodeIfPresent(
-                        self.groupId,
-                        forKey: .groupId
-                    )
-                    try container.encodeIfPresent(
-                        self.groupName,
-                        forKey: .groupName
                     )
                     try container.encodeIfPresent(
                         self.jobName,
@@ -2902,6 +2597,70 @@ extension Components {
                 }
             }
         }
+        /// - Remark: Generated from `#/components/schemas/EventBotStatus`.
+        public struct EventBotStatus: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/EventBotStatus/agentId`.
+            public var agentId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/EventBotStatus/status`.
+            @frozen public enum StatusPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case idle = "idle"
+                case thinking = "thinking"
+                case working = "working"
+                case failed = "failed"
+                case question = "question"
+                case blocked = "blocked"
+            }
+            /// - Remark: Generated from `#/components/schemas/EventBotStatus/status`.
+            public var status: Components.Schemas.EventBotStatus.StatusPayload
+            /// A container of undocumented properties.
+            public var additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer
+            /// Creates a new `EventBotStatus`.
+            ///
+            /// - Parameters:
+            ///   - agentId:
+            ///   - status:
+            ///   - additionalProperties: A container of undocumented properties.
+            public init(
+                agentId: Swift.String,
+                status: Components.Schemas.EventBotStatus.StatusPayload,
+                additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer = .init()
+            ) {
+                self.agentId = agentId
+                self.status = status
+                self.additionalProperties = additionalProperties
+            }
+            public enum CodingKeys: String, CodingKey {
+                case agentId
+                case status
+            }
+            public init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.agentId = try container.decode(
+                    Swift.String.self,
+                    forKey: .agentId
+                )
+                self.status = try container.decode(
+                    Components.Schemas.EventBotStatus.StatusPayload.self,
+                    forKey: .status
+                )
+                additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [
+                    "agentId",
+                    "status"
+                ])
+            }
+            public func encode(to encoder: any Swift.Encoder) throws {
+                var container = encoder.container(keyedBy: CodingKeys.self)
+                try container.encode(
+                    self.agentId,
+                    forKey: .agentId
+                )
+                try container.encode(
+                    self.status,
+                    forKey: .status
+                )
+                try encoder.encodeAdditionalProperties(additionalProperties)
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/EventChatSnapshot`.
         public struct EventChatSnapshot: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/agentId`.
@@ -3035,83 +2794,6 @@ extension Components {
             public struct MessagesPayloadPayload: Codable, Hashable, Sendable {
                 /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/blocks`.
                 public var blocks: [Components.Schemas.TranscriptBlock]?
-                /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/call`.
-                public struct CallPayload: Codable, Hashable, Sendable {
-                    /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/call/callId`.
-                    public var callId: Swift.String
-                    /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/call/callee`.
-                    public var callee: Swift.String?
-                    /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/call/direction`.
-                    @frozen public enum DirectionPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                        case inbound = "inbound"
-                        case outbound = "outbound"
-                    }
-                    /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/call/direction`.
-                    public var direction: Components.Schemas.EventChatSnapshot.MessagesPayloadPayload.CallPayload.DirectionPayload
-                    /// A container of undocumented properties.
-                    public var additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer
-                    /// Creates a new `CallPayload`.
-                    ///
-                    /// - Parameters:
-                    ///   - callId:
-                    ///   - callee:
-                    ///   - direction:
-                    ///   - additionalProperties: A container of undocumented properties.
-                    public init(
-                        callId: Swift.String,
-                        callee: Swift.String? = nil,
-                        direction: Components.Schemas.EventChatSnapshot.MessagesPayloadPayload.CallPayload.DirectionPayload,
-                        additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer = .init()
-                    ) {
-                        self.callId = callId
-                        self.callee = callee
-                        self.direction = direction
-                        self.additionalProperties = additionalProperties
-                    }
-                    public enum CodingKeys: String, CodingKey {
-                        case callId
-                        case callee
-                        case direction
-                    }
-                    public init(from decoder: any Swift.Decoder) throws {
-                        let container = try decoder.container(keyedBy: CodingKeys.self)
-                        self.callId = try container.decode(
-                            Swift.String.self,
-                            forKey: .callId
-                        )
-                        self.callee = try container.decodeIfPresent(
-                            Swift.String.self,
-                            forKey: .callee
-                        )
-                        self.direction = try container.decode(
-                            Components.Schemas.EventChatSnapshot.MessagesPayloadPayload.CallPayload.DirectionPayload.self,
-                            forKey: .direction
-                        )
-                        additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [
-                            "callId",
-                            "callee",
-                            "direction"
-                        ])
-                    }
-                    public func encode(to encoder: any Swift.Encoder) throws {
-                        var container = encoder.container(keyedBy: CodingKeys.self)
-                        try container.encode(
-                            self.callId,
-                            forKey: .callId
-                        )
-                        try container.encodeIfPresent(
-                            self.callee,
-                            forKey: .callee
-                        )
-                        try container.encode(
-                            self.direction,
-                            forKey: .direction
-                        )
-                        try encoder.encodeAdditionalProperties(additionalProperties)
-                    }
-                }
-                /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/call`.
-                public var call: Components.Schemas.EventChatSnapshot.MessagesPayloadPayload.CallPayload?
                 /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/communication`.
                 public struct CommunicationPayload: Codable, Hashable, Sendable {
                     /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/communication/executionId`.
@@ -3429,63 +3111,6 @@ extension Components {
                 public typealias FilesPayload = [Components.Schemas.EventChatSnapshot.MessagesPayloadPayload.FilesPayloadPayload]
                 /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/files`.
                 public var files: Components.Schemas.EventChatSnapshot.MessagesPayloadPayload.FilesPayload?
-                /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/heldAction`.
-                public struct HeldActionPayload: Codable, Hashable, Sendable {
-                    /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/heldAction/id`.
-                    public var id: Swift.String
-                    /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/heldAction/job`.
-                    public var job: Swift.String
-                    /// A container of undocumented properties.
-                    public var additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer
-                    /// Creates a new `HeldActionPayload`.
-                    ///
-                    /// - Parameters:
-                    ///   - id:
-                    ///   - job:
-                    ///   - additionalProperties: A container of undocumented properties.
-                    public init(
-                        id: Swift.String,
-                        job: Swift.String,
-                        additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer = .init()
-                    ) {
-                        self.id = id
-                        self.job = job
-                        self.additionalProperties = additionalProperties
-                    }
-                    public enum CodingKeys: String, CodingKey {
-                        case id
-                        case job
-                    }
-                    public init(from decoder: any Swift.Decoder) throws {
-                        let container = try decoder.container(keyedBy: CodingKeys.self)
-                        self.id = try container.decode(
-                            Swift.String.self,
-                            forKey: .id
-                        )
-                        self.job = try container.decode(
-                            Swift.String.self,
-                            forKey: .job
-                        )
-                        additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [
-                            "id",
-                            "job"
-                        ])
-                    }
-                    public func encode(to encoder: any Swift.Encoder) throws {
-                        var container = encoder.container(keyedBy: CodingKeys.self)
-                        try container.encode(
-                            self.id,
-                            forKey: .id
-                        )
-                        try container.encode(
-                            self.job,
-                            forKey: .job
-                        )
-                        try encoder.encodeAdditionalProperties(additionalProperties)
-                    }
-                }
-                /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/heldAction`.
-                public var heldAction: Components.Schemas.EventChatSnapshot.MessagesPayloadPayload.HeldActionPayload?
                 /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/id`.
                 public var id: Swift.String
                 /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/isError`.
@@ -3813,67 +3438,6 @@ extension Components {
                         }
                         /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/ReplyReferencesPayload/surface/case2`.
                         case case2(Components.Schemas.EventChatSnapshot.MessagesPayloadPayload.ReplyReferencesPayloadPayload.SurfacePayload.Case2Payload)
-                        /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/ReplyReferencesPayload/surface/case3`.
-                        public struct Case3Payload: Codable, Hashable, Sendable {
-                            /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/ReplyReferencesPayload/surface/case3/actionId`.
-                            public var actionId: Swift.String
-                            /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/ReplyReferencesPayload/surface/case3/kind`.
-                            @frozen public enum KindPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                                case heldAction = "held-action"
-                            }
-                            /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/ReplyReferencesPayload/surface/case3/kind`.
-                            public var kind: Components.Schemas.EventChatSnapshot.MessagesPayloadPayload.ReplyReferencesPayloadPayload.SurfacePayload.Case3Payload.KindPayload
-                            /// A container of undocumented properties.
-                            public var additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer
-                            /// Creates a new `Case3Payload`.
-                            ///
-                            /// - Parameters:
-                            ///   - actionId:
-                            ///   - kind:
-                            ///   - additionalProperties: A container of undocumented properties.
-                            public init(
-                                actionId: Swift.String,
-                                kind: Components.Schemas.EventChatSnapshot.MessagesPayloadPayload.ReplyReferencesPayloadPayload.SurfacePayload.Case3Payload.KindPayload,
-                                additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer = .init()
-                            ) {
-                                self.actionId = actionId
-                                self.kind = kind
-                                self.additionalProperties = additionalProperties
-                            }
-                            public enum CodingKeys: String, CodingKey {
-                                case actionId
-                                case kind
-                            }
-                            public init(from decoder: any Swift.Decoder) throws {
-                                let container = try decoder.container(keyedBy: CodingKeys.self)
-                                self.actionId = try container.decode(
-                                    Swift.String.self,
-                                    forKey: .actionId
-                                )
-                                self.kind = try container.decode(
-                                    Components.Schemas.EventChatSnapshot.MessagesPayloadPayload.ReplyReferencesPayloadPayload.SurfacePayload.Case3Payload.KindPayload.self,
-                                    forKey: .kind
-                                )
-                                additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [
-                                    "actionId",
-                                    "kind"
-                                ])
-                            }
-                            public func encode(to encoder: any Swift.Encoder) throws {
-                                var container = encoder.container(keyedBy: CodingKeys.self)
-                                try container.encode(
-                                    self.actionId,
-                                    forKey: .actionId
-                                )
-                                try container.encode(
-                                    self.kind,
-                                    forKey: .kind
-                                )
-                                try encoder.encodeAdditionalProperties(additionalProperties)
-                            }
-                        }
-                        /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/ReplyReferencesPayload/surface/case3`.
-                        case case3(Components.Schemas.EventChatSnapshot.MessagesPayloadPayload.ReplyReferencesPayloadPayload.SurfacePayload.Case3Payload)
                         public init(from decoder: any Swift.Decoder) throws {
                             var errors: [any Swift.Error] = []
                             do {
@@ -3884,12 +3448,6 @@ extension Components {
                             }
                             do {
                                 self = .case2(try .init(from: decoder))
-                                return
-                            } catch {
-                                errors.append(error)
-                            }
-                            do {
-                                self = .case3(try .init(from: decoder))
                                 return
                             } catch {
                                 errors.append(error)
@@ -3905,8 +3463,6 @@ extension Components {
                             case let .case1(value):
                                 try value.encode(to: encoder)
                             case let .case2(value):
-                                try value.encode(to: encoder)
-                            case let .case3(value):
                                 try value.encode(to: encoder)
                             }
                         }
@@ -3972,65 +3528,6 @@ extension Components {
                 public var requestId: Swift.String?
                 /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/role`.
                 public var role: Swift.String
-                /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/SourcesPayload`.
-                public struct SourcesPayloadPayload: Codable, Hashable, Sendable {
-                    /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/SourcesPayload/title`.
-                    public var title: Swift.String
-                    /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/SourcesPayload/url`.
-                    public var url: Swift.String
-                    /// A container of undocumented properties.
-                    public var additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer
-                    /// Creates a new `SourcesPayloadPayload`.
-                    ///
-                    /// - Parameters:
-                    ///   - title:
-                    ///   - url:
-                    ///   - additionalProperties: A container of undocumented properties.
-                    public init(
-                        title: Swift.String,
-                        url: Swift.String,
-                        additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer = .init()
-                    ) {
-                        self.title = title
-                        self.url = url
-                        self.additionalProperties = additionalProperties
-                    }
-                    public enum CodingKeys: String, CodingKey {
-                        case title
-                        case url
-                    }
-                    public init(from decoder: any Swift.Decoder) throws {
-                        let container = try decoder.container(keyedBy: CodingKeys.self)
-                        self.title = try container.decode(
-                            Swift.String.self,
-                            forKey: .title
-                        )
-                        self.url = try container.decode(
-                            Swift.String.self,
-                            forKey: .url
-                        )
-                        additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [
-                            "title",
-                            "url"
-                        ])
-                    }
-                    public func encode(to encoder: any Swift.Encoder) throws {
-                        var container = encoder.container(keyedBy: CodingKeys.self)
-                        try container.encode(
-                            self.title,
-                            forKey: .title
-                        )
-                        try container.encode(
-                            self.url,
-                            forKey: .url
-                        )
-                        try encoder.encodeAdditionalProperties(additionalProperties)
-                    }
-                }
-                /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/sources`.
-                public typealias SourcesPayload = [Components.Schemas.EventChatSnapshot.MessagesPayloadPayload.SourcesPayloadPayload]
-                /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/sources`.
-                public var sources: Components.Schemas.EventChatSnapshot.MessagesPayloadPayload.SourcesPayload?
                 /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/stopReason`.
                 public var stopReason: Swift.String?
                 /// - Remark: Generated from `#/components/schemas/EventChatSnapshot/MessagesPayload/timestamp`.
@@ -4047,12 +3544,10 @@ extension Components {
                 ///
                 /// - Parameters:
                 ///   - blocks:
-                ///   - call:
                 ///   - communication:
                 ///   - content:
                 ///   - entryId:
                 ///   - files:
-                ///   - heldAction:
                 ///   - id:
                 ///   - isError:
                 ///   - jobQuestion:
@@ -4064,7 +3559,6 @@ extension Components {
                 ///   - replyTo:
                 ///   - requestId:
                 ///   - role:
-                ///   - sources:
                 ///   - stopReason:
                 ///   - timestamp:
                 ///   - toolCallId:
@@ -4073,12 +3567,10 @@ extension Components {
                 ///   - additionalProperties: A container of undocumented properties.
                 public init(
                     blocks: [Components.Schemas.TranscriptBlock]? = nil,
-                    call: Components.Schemas.EventChatSnapshot.MessagesPayloadPayload.CallPayload? = nil,
                     communication: Components.Schemas.EventChatSnapshot.MessagesPayloadPayload.CommunicationPayload? = nil,
                     content: Swift.String,
                     entryId: Swift.String,
                     files: Components.Schemas.EventChatSnapshot.MessagesPayloadPayload.FilesPayload? = nil,
-                    heldAction: Components.Schemas.EventChatSnapshot.MessagesPayloadPayload.HeldActionPayload? = nil,
                     id: Swift.String,
                     isError: Swift.Bool? = nil,
                     jobQuestion: Components.Schemas.EventChatSnapshot.MessagesPayloadPayload.JobQuestionPayload? = nil,
@@ -4090,7 +3582,6 @@ extension Components {
                     replyTo: Swift.String? = nil,
                     requestId: Swift.String? = nil,
                     role: Swift.String,
-                    sources: Components.Schemas.EventChatSnapshot.MessagesPayloadPayload.SourcesPayload? = nil,
                     stopReason: Swift.String? = nil,
                     timestamp: Swift.Double? = nil,
                     toolCallId: Swift.String? = nil,
@@ -4099,12 +3590,10 @@ extension Components {
                     additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer = .init()
                 ) {
                     self.blocks = blocks
-                    self.call = call
                     self.communication = communication
                     self.content = content
                     self.entryId = entryId
                     self.files = files
-                    self.heldAction = heldAction
                     self.id = id
                     self.isError = isError
                     self.jobQuestion = jobQuestion
@@ -4116,7 +3605,6 @@ extension Components {
                     self.replyTo = replyTo
                     self.requestId = requestId
                     self.role = role
-                    self.sources = sources
                     self.stopReason = stopReason
                     self.timestamp = timestamp
                     self.toolCallId = toolCallId
@@ -4126,12 +3614,10 @@ extension Components {
                 }
                 public enum CodingKeys: String, CodingKey {
                     case blocks
-                    case call
                     case communication
                     case content
                     case entryId
                     case files
-                    case heldAction
                     case id
                     case isError
                     case jobQuestion
@@ -4143,7 +3629,6 @@ extension Components {
                     case replyTo
                     case requestId
                     case role
-                    case sources
                     case stopReason
                     case timestamp
                     case toolCallId
@@ -4155,10 +3640,6 @@ extension Components {
                     self.blocks = try container.decodeIfPresent(
                         [Components.Schemas.TranscriptBlock].self,
                         forKey: .blocks
-                    )
-                    self.call = try container.decodeIfPresent(
-                        Components.Schemas.EventChatSnapshot.MessagesPayloadPayload.CallPayload.self,
-                        forKey: .call
                     )
                     self.communication = try container.decodeIfPresent(
                         Components.Schemas.EventChatSnapshot.MessagesPayloadPayload.CommunicationPayload.self,
@@ -4175,10 +3656,6 @@ extension Components {
                     self.files = try container.decodeIfPresent(
                         Components.Schemas.EventChatSnapshot.MessagesPayloadPayload.FilesPayload.self,
                         forKey: .files
-                    )
-                    self.heldAction = try container.decodeIfPresent(
-                        Components.Schemas.EventChatSnapshot.MessagesPayloadPayload.HeldActionPayload.self,
-                        forKey: .heldAction
                     )
                     self.id = try container.decode(
                         Swift.String.self,
@@ -4224,10 +3701,6 @@ extension Components {
                         Swift.String.self,
                         forKey: .role
                     )
-                    self.sources = try container.decodeIfPresent(
-                        Components.Schemas.EventChatSnapshot.MessagesPayloadPayload.SourcesPayload.self,
-                        forKey: .sources
-                    )
                     self.stopReason = try container.decodeIfPresent(
                         Swift.String.self,
                         forKey: .stopReason
@@ -4250,12 +3723,10 @@ extension Components {
                     )
                     additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [
                         "blocks",
-                        "call",
                         "communication",
                         "content",
                         "entryId",
                         "files",
-                        "heldAction",
                         "id",
                         "isError",
                         "jobQuestion",
@@ -4267,7 +3738,6 @@ extension Components {
                         "replyTo",
                         "requestId",
                         "role",
-                        "sources",
                         "stopReason",
                         "timestamp",
                         "toolCallId",
@@ -4280,10 +3750,6 @@ extension Components {
                     try container.encodeIfPresent(
                         self.blocks,
                         forKey: .blocks
-                    )
-                    try container.encodeIfPresent(
-                        self.call,
-                        forKey: .call
                     )
                     try container.encodeIfPresent(
                         self.communication,
@@ -4300,10 +3766,6 @@ extension Components {
                     try container.encodeIfPresent(
                         self.files,
                         forKey: .files
-                    )
-                    try container.encodeIfPresent(
-                        self.heldAction,
-                        forKey: .heldAction
                     )
                     try container.encode(
                         self.id,
@@ -4348,10 +3810,6 @@ extension Components {
                     try container.encode(
                         self.role,
                         forKey: .role
-                    )
-                    try container.encodeIfPresent(
-                        self.sources,
-                        forKey: .sources
                     )
                     try container.encodeIfPresent(
                         self.stopReason,
@@ -4676,1717 +4134,6 @@ extension Components {
                 try encoder.encodeAdditionalProperties(additionalProperties)
             }
         }
-        /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot`.
-        public struct EventGroupChatSnapshot: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/activity`.
-            public struct ActivityPayload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/activity/botTurns`.
-                public var botTurns: Swift.Double
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/activity/MembersPayload`.
-                public struct MembersPayloadPayload: Codable, Hashable, Sendable {
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/activity/MembersPayload/agentId`.
-                    public var agentId: Swift.String
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/activity/MembersPayload/error`.
-                    public var error: Swift.String?
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/activity/MembersPayload/status`.
-                    @frozen public enum StatusPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                        case idle = "idle"
-                        case queued = "queued"
-                        case running = "running"
-                        case disabled = "disabled"
-                    }
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/activity/MembersPayload/status`.
-                    public var status: Components.Schemas.EventGroupChatSnapshot.ActivityPayload.MembersPayloadPayload.StatusPayload
-                    /// A container of undocumented properties.
-                    public var additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer
-                    /// Creates a new `MembersPayloadPayload`.
-                    ///
-                    /// - Parameters:
-                    ///   - agentId:
-                    ///   - error:
-                    ///   - status:
-                    ///   - additionalProperties: A container of undocumented properties.
-                    public init(
-                        agentId: Swift.String,
-                        error: Swift.String? = nil,
-                        status: Components.Schemas.EventGroupChatSnapshot.ActivityPayload.MembersPayloadPayload.StatusPayload,
-                        additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer = .init()
-                    ) {
-                        self.agentId = agentId
-                        self.error = error
-                        self.status = status
-                        self.additionalProperties = additionalProperties
-                    }
-                    public enum CodingKeys: String, CodingKey {
-                        case agentId
-                        case error
-                        case status
-                    }
-                    public init(from decoder: any Swift.Decoder) throws {
-                        let container = try decoder.container(keyedBy: CodingKeys.self)
-                        self.agentId = try container.decode(
-                            Swift.String.self,
-                            forKey: .agentId
-                        )
-                        self.error = try container.decodeIfPresent(
-                            Swift.String.self,
-                            forKey: .error
-                        )
-                        self.status = try container.decode(
-                            Components.Schemas.EventGroupChatSnapshot.ActivityPayload.MembersPayloadPayload.StatusPayload.self,
-                            forKey: .status
-                        )
-                        additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [
-                            "agentId",
-                            "error",
-                            "status"
-                        ])
-                    }
-                    public func encode(to encoder: any Swift.Encoder) throws {
-                        var container = encoder.container(keyedBy: CodingKeys.self)
-                        try container.encode(
-                            self.agentId,
-                            forKey: .agentId
-                        )
-                        try container.encodeIfPresent(
-                            self.error,
-                            forKey: .error
-                        )
-                        try container.encode(
-                            self.status,
-                            forKey: .status
-                        )
-                        try encoder.encodeAdditionalProperties(additionalProperties)
-                    }
-                }
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/activity/members`.
-                public typealias MembersPayload = [Components.Schemas.EventGroupChatSnapshot.ActivityPayload.MembersPayloadPayload]
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/activity/members`.
-                public var members: Components.Schemas.EventGroupChatSnapshot.ActivityPayload.MembersPayload
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/activity/paused`.
-                public var paused: Swift.Bool
-                /// A container of undocumented properties.
-                public var additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer
-                /// Creates a new `ActivityPayload`.
-                ///
-                /// - Parameters:
-                ///   - botTurns:
-                ///   - members:
-                ///   - paused:
-                ///   - additionalProperties: A container of undocumented properties.
-                public init(
-                    botTurns: Swift.Double,
-                    members: Components.Schemas.EventGroupChatSnapshot.ActivityPayload.MembersPayload,
-                    paused: Swift.Bool,
-                    additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer = .init()
-                ) {
-                    self.botTurns = botTurns
-                    self.members = members
-                    self.paused = paused
-                    self.additionalProperties = additionalProperties
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case botTurns
-                    case members
-                    case paused
-                }
-                public init(from decoder: any Swift.Decoder) throws {
-                    let container = try decoder.container(keyedBy: CodingKeys.self)
-                    self.botTurns = try container.decode(
-                        Swift.Double.self,
-                        forKey: .botTurns
-                    )
-                    self.members = try container.decode(
-                        Components.Schemas.EventGroupChatSnapshot.ActivityPayload.MembersPayload.self,
-                        forKey: .members
-                    )
-                    self.paused = try container.decode(
-                        Swift.Bool.self,
-                        forKey: .paused
-                    )
-                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [
-                        "botTurns",
-                        "members",
-                        "paused"
-                    ])
-                }
-                public func encode(to encoder: any Swift.Encoder) throws {
-                    var container = encoder.container(keyedBy: CodingKeys.self)
-                    try container.encode(
-                        self.botTurns,
-                        forKey: .botTurns
-                    )
-                    try container.encode(
-                        self.members,
-                        forKey: .members
-                    )
-                    try container.encode(
-                        self.paused,
-                        forKey: .paused
-                    )
-                    try encoder.encodeAdditionalProperties(additionalProperties)
-                }
-            }
-            /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/activity`.
-            public var activity: Components.Schemas.EventGroupChatSnapshot.ActivityPayload
-            /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/groupChat`.
-            public struct GroupChatPayload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/groupChat/createdAt`.
-                public var createdAt: Swift.String
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/groupChat/id`.
-                public var id: Swift.String
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/groupChat/memberIds`.
-                public var memberIds: [Swift.String]
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/groupChat/name`.
-                public var name: Swift.String
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/groupChat/updatedAt`.
-                public var updatedAt: Swift.String
-                /// A container of undocumented properties.
-                public var additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer
-                /// Creates a new `GroupChatPayload`.
-                ///
-                /// - Parameters:
-                ///   - createdAt:
-                ///   - id:
-                ///   - memberIds:
-                ///   - name:
-                ///   - updatedAt:
-                ///   - additionalProperties: A container of undocumented properties.
-                public init(
-                    createdAt: Swift.String,
-                    id: Swift.String,
-                    memberIds: [Swift.String],
-                    name: Swift.String,
-                    updatedAt: Swift.String,
-                    additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer = .init()
-                ) {
-                    self.createdAt = createdAt
-                    self.id = id
-                    self.memberIds = memberIds
-                    self.name = name
-                    self.updatedAt = updatedAt
-                    self.additionalProperties = additionalProperties
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case createdAt
-                    case id
-                    case memberIds
-                    case name
-                    case updatedAt
-                }
-                public init(from decoder: any Swift.Decoder) throws {
-                    let container = try decoder.container(keyedBy: CodingKeys.self)
-                    self.createdAt = try container.decode(
-                        Swift.String.self,
-                        forKey: .createdAt
-                    )
-                    self.id = try container.decode(
-                        Swift.String.self,
-                        forKey: .id
-                    )
-                    self.memberIds = try container.decode(
-                        [Swift.String].self,
-                        forKey: .memberIds
-                    )
-                    self.name = try container.decode(
-                        Swift.String.self,
-                        forKey: .name
-                    )
-                    self.updatedAt = try container.decode(
-                        Swift.String.self,
-                        forKey: .updatedAt
-                    )
-                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [
-                        "createdAt",
-                        "id",
-                        "memberIds",
-                        "name",
-                        "updatedAt"
-                    ])
-                }
-                public func encode(to encoder: any Swift.Encoder) throws {
-                    var container = encoder.container(keyedBy: CodingKeys.self)
-                    try container.encode(
-                        self.createdAt,
-                        forKey: .createdAt
-                    )
-                    try container.encode(
-                        self.id,
-                        forKey: .id
-                    )
-                    try container.encode(
-                        self.memberIds,
-                        forKey: .memberIds
-                    )
-                    try container.encode(
-                        self.name,
-                        forKey: .name
-                    )
-                    try container.encode(
-                        self.updatedAt,
-                        forKey: .updatedAt
-                    )
-                    try encoder.encodeAdditionalProperties(additionalProperties)
-                }
-            }
-            /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/groupChat`.
-            public var groupChat: Components.Schemas.EventGroupChatSnapshot.GroupChatPayload
-            /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/hasMore`.
-            public var hasMore: Swift.Bool
-            /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload`.
-            public struct MessagesPayloadPayload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/blocks`.
-                public var blocks: [Components.Schemas.TranscriptBlock]?
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/call`.
-                public struct CallPayload: Codable, Hashable, Sendable {
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/call/callId`.
-                    public var callId: Swift.String
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/call/callee`.
-                    public var callee: Swift.String?
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/call/direction`.
-                    @frozen public enum DirectionPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                        case inbound = "inbound"
-                        case outbound = "outbound"
-                    }
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/call/direction`.
-                    public var direction: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.CallPayload.DirectionPayload
-                    /// A container of undocumented properties.
-                    public var additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer
-                    /// Creates a new `CallPayload`.
-                    ///
-                    /// - Parameters:
-                    ///   - callId:
-                    ///   - callee:
-                    ///   - direction:
-                    ///   - additionalProperties: A container of undocumented properties.
-                    public init(
-                        callId: Swift.String,
-                        callee: Swift.String? = nil,
-                        direction: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.CallPayload.DirectionPayload,
-                        additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer = .init()
-                    ) {
-                        self.callId = callId
-                        self.callee = callee
-                        self.direction = direction
-                        self.additionalProperties = additionalProperties
-                    }
-                    public enum CodingKeys: String, CodingKey {
-                        case callId
-                        case callee
-                        case direction
-                    }
-                    public init(from decoder: any Swift.Decoder) throws {
-                        let container = try decoder.container(keyedBy: CodingKeys.self)
-                        self.callId = try container.decode(
-                            Swift.String.self,
-                            forKey: .callId
-                        )
-                        self.callee = try container.decodeIfPresent(
-                            Swift.String.self,
-                            forKey: .callee
-                        )
-                        self.direction = try container.decode(
-                            Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.CallPayload.DirectionPayload.self,
-                            forKey: .direction
-                        )
-                        additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [
-                            "callId",
-                            "callee",
-                            "direction"
-                        ])
-                    }
-                    public func encode(to encoder: any Swift.Encoder) throws {
-                        var container = encoder.container(keyedBy: CodingKeys.self)
-                        try container.encode(
-                            self.callId,
-                            forKey: .callId
-                        )
-                        try container.encodeIfPresent(
-                            self.callee,
-                            forKey: .callee
-                        )
-                        try container.encode(
-                            self.direction,
-                            forKey: .direction
-                        )
-                        try encoder.encodeAdditionalProperties(additionalProperties)
-                    }
-                }
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/call`.
-                public var call: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.CallPayload?
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/communication`.
-                public struct CommunicationPayload: Codable, Hashable, Sendable {
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/communication/executionId`.
-                    public var executionId: Swift.String
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/communication/fromAgentId`.
-                    public var fromAgentId: Swift.String
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/communication/fromName`.
-                    public var fromName: Swift.String
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/communication/status`.
-                    @frozen public enum StatusPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                        case sent = "sent"
-                        case done = "done"
-                        case failed = "failed"
-                        case cancelled = "cancelled"
-                    }
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/communication/status`.
-                    public var status: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.CommunicationPayload.StatusPayload
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/communication/toAgentId`.
-                    public var toAgentId: Swift.String
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/communication/toName`.
-                    public var toName: Swift.String
-                    /// A container of undocumented properties.
-                    public var additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer
-                    /// Creates a new `CommunicationPayload`.
-                    ///
-                    /// - Parameters:
-                    ///   - executionId:
-                    ///   - fromAgentId:
-                    ///   - fromName:
-                    ///   - status:
-                    ///   - toAgentId:
-                    ///   - toName:
-                    ///   - additionalProperties: A container of undocumented properties.
-                    public init(
-                        executionId: Swift.String,
-                        fromAgentId: Swift.String,
-                        fromName: Swift.String,
-                        status: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.CommunicationPayload.StatusPayload,
-                        toAgentId: Swift.String,
-                        toName: Swift.String,
-                        additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer = .init()
-                    ) {
-                        self.executionId = executionId
-                        self.fromAgentId = fromAgentId
-                        self.fromName = fromName
-                        self.status = status
-                        self.toAgentId = toAgentId
-                        self.toName = toName
-                        self.additionalProperties = additionalProperties
-                    }
-                    public enum CodingKeys: String, CodingKey {
-                        case executionId
-                        case fromAgentId
-                        case fromName
-                        case status
-                        case toAgentId
-                        case toName
-                    }
-                    public init(from decoder: any Swift.Decoder) throws {
-                        let container = try decoder.container(keyedBy: CodingKeys.self)
-                        self.executionId = try container.decode(
-                            Swift.String.self,
-                            forKey: .executionId
-                        )
-                        self.fromAgentId = try container.decode(
-                            Swift.String.self,
-                            forKey: .fromAgentId
-                        )
-                        self.fromName = try container.decode(
-                            Swift.String.self,
-                            forKey: .fromName
-                        )
-                        self.status = try container.decode(
-                            Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.CommunicationPayload.StatusPayload.self,
-                            forKey: .status
-                        )
-                        self.toAgentId = try container.decode(
-                            Swift.String.self,
-                            forKey: .toAgentId
-                        )
-                        self.toName = try container.decode(
-                            Swift.String.self,
-                            forKey: .toName
-                        )
-                        additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [
-                            "executionId",
-                            "fromAgentId",
-                            "fromName",
-                            "status",
-                            "toAgentId",
-                            "toName"
-                        ])
-                    }
-                    public func encode(to encoder: any Swift.Encoder) throws {
-                        var container = encoder.container(keyedBy: CodingKeys.self)
-                        try container.encode(
-                            self.executionId,
-                            forKey: .executionId
-                        )
-                        try container.encode(
-                            self.fromAgentId,
-                            forKey: .fromAgentId
-                        )
-                        try container.encode(
-                            self.fromName,
-                            forKey: .fromName
-                        )
-                        try container.encode(
-                            self.status,
-                            forKey: .status
-                        )
-                        try container.encode(
-                            self.toAgentId,
-                            forKey: .toAgentId
-                        )
-                        try container.encode(
-                            self.toName,
-                            forKey: .toName
-                        )
-                        try encoder.encodeAdditionalProperties(additionalProperties)
-                    }
-                }
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/communication`.
-                public var communication: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.CommunicationPayload?
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/content`.
-                public var content: Swift.String
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/entryId`.
-                public var entryId: Swift.String
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/FilesPayload`.
-                public struct FilesPayloadPayload: Codable, Hashable, Sendable {
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/FilesPayload/value1`.
-                    public struct Value1Payload: Codable, Hashable, Sendable {
-                        /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/FilesPayload/value1/id`.
-                        public var id: Swift.String
-                        /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/FilesPayload/value1/mimeType`.
-                        public var mimeType: Swift.String
-                        /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/FilesPayload/value1/name`.
-                        public var name: Swift.String
-                        /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/FilesPayload/value1/size`.
-                        public var size: Swift.Double
-                        /// A container of undocumented properties.
-                        public var additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer
-                        /// Creates a new `Value1Payload`.
-                        ///
-                        /// - Parameters:
-                        ///   - id:
-                        ///   - mimeType:
-                        ///   - name:
-                        ///   - size:
-                        ///   - additionalProperties: A container of undocumented properties.
-                        public init(
-                            id: Swift.String,
-                            mimeType: Swift.String,
-                            name: Swift.String,
-                            size: Swift.Double,
-                            additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer = .init()
-                        ) {
-                            self.id = id
-                            self.mimeType = mimeType
-                            self.name = name
-                            self.size = size
-                            self.additionalProperties = additionalProperties
-                        }
-                        public enum CodingKeys: String, CodingKey {
-                            case id
-                            case mimeType
-                            case name
-                            case size
-                        }
-                        public init(from decoder: any Swift.Decoder) throws {
-                            let container = try decoder.container(keyedBy: CodingKeys.self)
-                            self.id = try container.decode(
-                                Swift.String.self,
-                                forKey: .id
-                            )
-                            self.mimeType = try container.decode(
-                                Swift.String.self,
-                                forKey: .mimeType
-                            )
-                            self.name = try container.decode(
-                                Swift.String.self,
-                                forKey: .name
-                            )
-                            self.size = try container.decode(
-                                Swift.Double.self,
-                                forKey: .size
-                            )
-                            additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [
-                                "id",
-                                "mimeType",
-                                "name",
-                                "size"
-                            ])
-                        }
-                        public func encode(to encoder: any Swift.Encoder) throws {
-                            var container = encoder.container(keyedBy: CodingKeys.self)
-                            try container.encode(
-                                self.id,
-                                forKey: .id
-                            )
-                            try container.encode(
-                                self.mimeType,
-                                forKey: .mimeType
-                            )
-                            try container.encode(
-                                self.name,
-                                forKey: .name
-                            )
-                            try container.encode(
-                                self.size,
-                                forKey: .size
-                            )
-                            try encoder.encodeAdditionalProperties(additionalProperties)
-                        }
-                    }
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/FilesPayload/value1`.
-                    public var value1: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.FilesPayloadPayload.Value1Payload?
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/FilesPayload/value2`.
-                    public struct Value2Payload: Codable, Hashable, Sendable {
-                        /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/FilesPayload/value2/deleted`.
-                        public var deleted: Swift.Bool
-                        /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/FilesPayload/value2/id`.
-                        public var id: Swift.String
-                        /// A container of undocumented properties.
-                        public var additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer
-                        /// Creates a new `Value2Payload`.
-                        ///
-                        /// - Parameters:
-                        ///   - deleted:
-                        ///   - id:
-                        ///   - additionalProperties: A container of undocumented properties.
-                        public init(
-                            deleted: Swift.Bool,
-                            id: Swift.String,
-                            additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer = .init()
-                        ) {
-                            self.deleted = deleted
-                            self.id = id
-                            self.additionalProperties = additionalProperties
-                        }
-                        public enum CodingKeys: String, CodingKey {
-                            case deleted
-                            case id
-                        }
-                        public init(from decoder: any Swift.Decoder) throws {
-                            let container = try decoder.container(keyedBy: CodingKeys.self)
-                            self.deleted = try container.decode(
-                                Swift.Bool.self,
-                                forKey: .deleted
-                            )
-                            self.id = try container.decode(
-                                Swift.String.self,
-                                forKey: .id
-                            )
-                            additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [
-                                "deleted",
-                                "id"
-                            ])
-                        }
-                        public func encode(to encoder: any Swift.Encoder) throws {
-                            var container = encoder.container(keyedBy: CodingKeys.self)
-                            try container.encode(
-                                self.deleted,
-                                forKey: .deleted
-                            )
-                            try container.encode(
-                                self.id,
-                                forKey: .id
-                            )
-                            try encoder.encodeAdditionalProperties(additionalProperties)
-                        }
-                    }
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/FilesPayload/value2`.
-                    public var value2: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.FilesPayloadPayload.Value2Payload?
-                    /// Creates a new `FilesPayloadPayload`.
-                    ///
-                    /// - Parameters:
-                    ///   - value1:
-                    ///   - value2:
-                    public init(
-                        value1: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.FilesPayloadPayload.Value1Payload? = nil,
-                        value2: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.FilesPayloadPayload.Value2Payload? = nil
-                    ) {
-                        self.value1 = value1
-                        self.value2 = value2
-                    }
-                    public init(from decoder: any Swift.Decoder) throws {
-                        var errors: [any Swift.Error] = []
-                        do {
-                            self.value1 = try .init(from: decoder)
-                        } catch {
-                            errors.append(error)
-                        }
-                        do {
-                            self.value2 = try .init(from: decoder)
-                        } catch {
-                            errors.append(error)
-                        }
-                        try Swift.DecodingError.verifyAtLeastOneSchemaIsNotNil(
-                            [
-                                self.value1,
-                                self.value2
-                            ],
-                            type: Self.self,
-                            codingPath: decoder.codingPath,
-                            errors: errors
-                        )
-                    }
-                    public func encode(to encoder: any Swift.Encoder) throws {
-                        try self.value1?.encode(to: encoder)
-                        try self.value2?.encode(to: encoder)
-                    }
-                }
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/files`.
-                public typealias FilesPayload = [Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.FilesPayloadPayload]
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/files`.
-                public var files: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.FilesPayload?
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/heldAction`.
-                public struct HeldActionPayload: Codable, Hashable, Sendable {
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/heldAction/id`.
-                    public var id: Swift.String
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/heldAction/job`.
-                    public var job: Swift.String
-                    /// A container of undocumented properties.
-                    public var additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer
-                    /// Creates a new `HeldActionPayload`.
-                    ///
-                    /// - Parameters:
-                    ///   - id:
-                    ///   - job:
-                    ///   - additionalProperties: A container of undocumented properties.
-                    public init(
-                        id: Swift.String,
-                        job: Swift.String,
-                        additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer = .init()
-                    ) {
-                        self.id = id
-                        self.job = job
-                        self.additionalProperties = additionalProperties
-                    }
-                    public enum CodingKeys: String, CodingKey {
-                        case id
-                        case job
-                    }
-                    public init(from decoder: any Swift.Decoder) throws {
-                        let container = try decoder.container(keyedBy: CodingKeys.self)
-                        self.id = try container.decode(
-                            Swift.String.self,
-                            forKey: .id
-                        )
-                        self.job = try container.decode(
-                            Swift.String.self,
-                            forKey: .job
-                        )
-                        additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [
-                            "id",
-                            "job"
-                        ])
-                    }
-                    public func encode(to encoder: any Swift.Encoder) throws {
-                        var container = encoder.container(keyedBy: CodingKeys.self)
-                        try container.encode(
-                            self.id,
-                            forKey: .id
-                        )
-                        try container.encode(
-                            self.job,
-                            forKey: .job
-                        )
-                        try encoder.encodeAdditionalProperties(additionalProperties)
-                    }
-                }
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/heldAction`.
-                public var heldAction: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.HeldActionPayload?
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/id`.
-                public var id: Swift.String
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/isError`.
-                public var isError: Swift.Bool?
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/jobQuestion`.
-                public struct JobQuestionPayload: Codable, Hashable, Sendable {
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/jobQuestion/id`.
-                    public var id: Swift.String
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/jobQuestion/job`.
-                    public var job: Swift.String
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/jobQuestion/kind`.
-                    public var kind: Swift.String
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/jobQuestion/multiple`.
-                    public var multiple: Swift.Bool?
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/jobQuestion/options`.
-                    public var options: [Swift.String]?
-                    /// A container of undocumented properties.
-                    public var additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer
-                    /// Creates a new `JobQuestionPayload`.
-                    ///
-                    /// - Parameters:
-                    ///   - id:
-                    ///   - job:
-                    ///   - kind:
-                    ///   - multiple:
-                    ///   - options:
-                    ///   - additionalProperties: A container of undocumented properties.
-                    public init(
-                        id: Swift.String,
-                        job: Swift.String,
-                        kind: Swift.String,
-                        multiple: Swift.Bool? = nil,
-                        options: [Swift.String]? = nil,
-                        additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer = .init()
-                    ) {
-                        self.id = id
-                        self.job = job
-                        self.kind = kind
-                        self.multiple = multiple
-                        self.options = options
-                        self.additionalProperties = additionalProperties
-                    }
-                    public enum CodingKeys: String, CodingKey {
-                        case id
-                        case job
-                        case kind
-                        case multiple
-                        case options
-                    }
-                    public init(from decoder: any Swift.Decoder) throws {
-                        let container = try decoder.container(keyedBy: CodingKeys.self)
-                        self.id = try container.decode(
-                            Swift.String.self,
-                            forKey: .id
-                        )
-                        self.job = try container.decode(
-                            Swift.String.self,
-                            forKey: .job
-                        )
-                        self.kind = try container.decode(
-                            Swift.String.self,
-                            forKey: .kind
-                        )
-                        self.multiple = try container.decodeIfPresent(
-                            Swift.Bool.self,
-                            forKey: .multiple
-                        )
-                        self.options = try container.decodeIfPresent(
-                            [Swift.String].self,
-                            forKey: .options
-                        )
-                        additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [
-                            "id",
-                            "job",
-                            "kind",
-                            "multiple",
-                            "options"
-                        ])
-                    }
-                    public func encode(to encoder: any Swift.Encoder) throws {
-                        var container = encoder.container(keyedBy: CodingKeys.self)
-                        try container.encode(
-                            self.id,
-                            forKey: .id
-                        )
-                        try container.encode(
-                            self.job,
-                            forKey: .job
-                        )
-                        try container.encode(
-                            self.kind,
-                            forKey: .kind
-                        )
-                        try container.encodeIfPresent(
-                            self.multiple,
-                            forKey: .multiple
-                        )
-                        try container.encodeIfPresent(
-                            self.options,
-                            forKey: .options
-                        )
-                        try encoder.encodeAdditionalProperties(additionalProperties)
-                    }
-                }
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/jobQuestion`.
-                public var jobQuestion: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.JobQuestionPayload?
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/kind`.
-                public var kind: Swift.String?
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/origin`.
-                public struct OriginPayload: Codable, Hashable, Sendable {
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/origin/agentId`.
-                    public var agentId: Swift.String?
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/origin/kind`.
-                    public var kind: Swift.String
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/origin/name`.
-                    public var name: Swift.String?
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/origin/source`.
-                    public var source: Swift.String?
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/origin/via`.
-                    public var via: Swift.String?
-                    /// A container of undocumented properties.
-                    public var additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer
-                    /// Creates a new `OriginPayload`.
-                    ///
-                    /// - Parameters:
-                    ///   - agentId:
-                    ///   - kind:
-                    ///   - name:
-                    ///   - source:
-                    ///   - via:
-                    ///   - additionalProperties: A container of undocumented properties.
-                    public init(
-                        agentId: Swift.String? = nil,
-                        kind: Swift.String,
-                        name: Swift.String? = nil,
-                        source: Swift.String? = nil,
-                        via: Swift.String? = nil,
-                        additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer = .init()
-                    ) {
-                        self.agentId = agentId
-                        self.kind = kind
-                        self.name = name
-                        self.source = source
-                        self.via = via
-                        self.additionalProperties = additionalProperties
-                    }
-                    public enum CodingKeys: String, CodingKey {
-                        case agentId
-                        case kind
-                        case name
-                        case source
-                        case via
-                    }
-                    public init(from decoder: any Swift.Decoder) throws {
-                        let container = try decoder.container(keyedBy: CodingKeys.self)
-                        self.agentId = try container.decodeIfPresent(
-                            Swift.String.self,
-                            forKey: .agentId
-                        )
-                        self.kind = try container.decode(
-                            Swift.String.self,
-                            forKey: .kind
-                        )
-                        self.name = try container.decodeIfPresent(
-                            Swift.String.self,
-                            forKey: .name
-                        )
-                        self.source = try container.decodeIfPresent(
-                            Swift.String.self,
-                            forKey: .source
-                        )
-                        self.via = try container.decodeIfPresent(
-                            Swift.String.self,
-                            forKey: .via
-                        )
-                        additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [
-                            "agentId",
-                            "kind",
-                            "name",
-                            "source",
-                            "via"
-                        ])
-                    }
-                    public func encode(to encoder: any Swift.Encoder) throws {
-                        var container = encoder.container(keyedBy: CodingKeys.self)
-                        try container.encodeIfPresent(
-                            self.agentId,
-                            forKey: .agentId
-                        )
-                        try container.encode(
-                            self.kind,
-                            forKey: .kind
-                        )
-                        try container.encodeIfPresent(
-                            self.name,
-                            forKey: .name
-                        )
-                        try container.encodeIfPresent(
-                            self.source,
-                            forKey: .source
-                        )
-                        try container.encodeIfPresent(
-                            self.via,
-                            forKey: .via
-                        )
-                        try encoder.encodeAdditionalProperties(additionalProperties)
-                    }
-                }
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/origin`.
-                public var origin: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.OriginPayload?
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/presentation`.
-                public var presentation: Components.Schemas.MessagePresentation?
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/replyPreview`.
-                public var replyPreview: Swift.String?
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/ReplyReferencesPayload`.
-                public struct ReplyReferencesPayloadPayload: Codable, Hashable, Sendable {
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/ReplyReferencesPayload/eventId`.
-                    public var eventId: Swift.String
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/ReplyReferencesPayload/surface`.
-                    @frozen public enum SurfacePayload: Codable, Hashable, Sendable {
-                        /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/ReplyReferencesPayload/surface/case1`.
-                        public struct Case1Payload: Codable, Hashable, Sendable {
-                            /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/ReplyReferencesPayload/surface/case1/kind`.
-                            @frozen public enum KindPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                                case text = "text"
-                            }
-                            /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/ReplyReferencesPayload/surface/case1/kind`.
-                            public var kind: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.ReplyReferencesPayloadPayload.SurfacePayload.Case1Payload.KindPayload
-                            /// A container of undocumented properties.
-                            public var additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer
-                            /// Creates a new `Case1Payload`.
-                            ///
-                            /// - Parameters:
-                            ///   - kind:
-                            ///   - additionalProperties: A container of undocumented properties.
-                            public init(
-                                kind: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.ReplyReferencesPayloadPayload.SurfacePayload.Case1Payload.KindPayload,
-                                additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer = .init()
-                            ) {
-                                self.kind = kind
-                                self.additionalProperties = additionalProperties
-                            }
-                            public enum CodingKeys: String, CodingKey {
-                                case kind
-                            }
-                            public init(from decoder: any Swift.Decoder) throws {
-                                let container = try decoder.container(keyedBy: CodingKeys.self)
-                                self.kind = try container.decode(
-                                    Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.ReplyReferencesPayloadPayload.SurfacePayload.Case1Payload.KindPayload.self,
-                                    forKey: .kind
-                                )
-                                additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [
-                                    "kind"
-                                ])
-                            }
-                            public func encode(to encoder: any Swift.Encoder) throws {
-                                var container = encoder.container(keyedBy: CodingKeys.self)
-                                try container.encode(
-                                    self.kind,
-                                    forKey: .kind
-                                )
-                                try encoder.encodeAdditionalProperties(additionalProperties)
-                            }
-                        }
-                        /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/ReplyReferencesPayload/surface/case1`.
-                        case case1(Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.ReplyReferencesPayloadPayload.SurfacePayload.Case1Payload)
-                        /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/ReplyReferencesPayload/surface/case2`.
-                        public struct Case2Payload: Codable, Hashable, Sendable {
-                            /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/ReplyReferencesPayload/surface/case2/kind`.
-                            @frozen public enum KindPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                                case toolCard = "tool-card"
-                            }
-                            /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/ReplyReferencesPayload/surface/case2/kind`.
-                            public var kind: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.ReplyReferencesPayloadPayload.SurfacePayload.Case2Payload.KindPayload
-                            /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/ReplyReferencesPayload/surface/case2/toolCallId`.
-                            public var toolCallId: Swift.String
-                            /// A container of undocumented properties.
-                            public var additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer
-                            /// Creates a new `Case2Payload`.
-                            ///
-                            /// - Parameters:
-                            ///   - kind:
-                            ///   - toolCallId:
-                            ///   - additionalProperties: A container of undocumented properties.
-                            public init(
-                                kind: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.ReplyReferencesPayloadPayload.SurfacePayload.Case2Payload.KindPayload,
-                                toolCallId: Swift.String,
-                                additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer = .init()
-                            ) {
-                                self.kind = kind
-                                self.toolCallId = toolCallId
-                                self.additionalProperties = additionalProperties
-                            }
-                            public enum CodingKeys: String, CodingKey {
-                                case kind
-                                case toolCallId
-                            }
-                            public init(from decoder: any Swift.Decoder) throws {
-                                let container = try decoder.container(keyedBy: CodingKeys.self)
-                                self.kind = try container.decode(
-                                    Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.ReplyReferencesPayloadPayload.SurfacePayload.Case2Payload.KindPayload.self,
-                                    forKey: .kind
-                                )
-                                self.toolCallId = try container.decode(
-                                    Swift.String.self,
-                                    forKey: .toolCallId
-                                )
-                                additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [
-                                    "kind",
-                                    "toolCallId"
-                                ])
-                            }
-                            public func encode(to encoder: any Swift.Encoder) throws {
-                                var container = encoder.container(keyedBy: CodingKeys.self)
-                                try container.encode(
-                                    self.kind,
-                                    forKey: .kind
-                                )
-                                try container.encode(
-                                    self.toolCallId,
-                                    forKey: .toolCallId
-                                )
-                                try encoder.encodeAdditionalProperties(additionalProperties)
-                            }
-                        }
-                        /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/ReplyReferencesPayload/surface/case2`.
-                        case case2(Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.ReplyReferencesPayloadPayload.SurfacePayload.Case2Payload)
-                        /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/ReplyReferencesPayload/surface/case3`.
-                        public struct Case3Payload: Codable, Hashable, Sendable {
-                            /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/ReplyReferencesPayload/surface/case3/actionId`.
-                            public var actionId: Swift.String
-                            /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/ReplyReferencesPayload/surface/case3/kind`.
-                            @frozen public enum KindPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                                case heldAction = "held-action"
-                            }
-                            /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/ReplyReferencesPayload/surface/case3/kind`.
-                            public var kind: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.ReplyReferencesPayloadPayload.SurfacePayload.Case3Payload.KindPayload
-                            /// A container of undocumented properties.
-                            public var additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer
-                            /// Creates a new `Case3Payload`.
-                            ///
-                            /// - Parameters:
-                            ///   - actionId:
-                            ///   - kind:
-                            ///   - additionalProperties: A container of undocumented properties.
-                            public init(
-                                actionId: Swift.String,
-                                kind: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.ReplyReferencesPayloadPayload.SurfacePayload.Case3Payload.KindPayload,
-                                additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer = .init()
-                            ) {
-                                self.actionId = actionId
-                                self.kind = kind
-                                self.additionalProperties = additionalProperties
-                            }
-                            public enum CodingKeys: String, CodingKey {
-                                case actionId
-                                case kind
-                            }
-                            public init(from decoder: any Swift.Decoder) throws {
-                                let container = try decoder.container(keyedBy: CodingKeys.self)
-                                self.actionId = try container.decode(
-                                    Swift.String.self,
-                                    forKey: .actionId
-                                )
-                                self.kind = try container.decode(
-                                    Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.ReplyReferencesPayloadPayload.SurfacePayload.Case3Payload.KindPayload.self,
-                                    forKey: .kind
-                                )
-                                additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [
-                                    "actionId",
-                                    "kind"
-                                ])
-                            }
-                            public func encode(to encoder: any Swift.Encoder) throws {
-                                var container = encoder.container(keyedBy: CodingKeys.self)
-                                try container.encode(
-                                    self.actionId,
-                                    forKey: .actionId
-                                )
-                                try container.encode(
-                                    self.kind,
-                                    forKey: .kind
-                                )
-                                try encoder.encodeAdditionalProperties(additionalProperties)
-                            }
-                        }
-                        /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/ReplyReferencesPayload/surface/case3`.
-                        case case3(Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.ReplyReferencesPayloadPayload.SurfacePayload.Case3Payload)
-                        public init(from decoder: any Swift.Decoder) throws {
-                            var errors: [any Swift.Error] = []
-                            do {
-                                self = .case1(try .init(from: decoder))
-                                return
-                            } catch {
-                                errors.append(error)
-                            }
-                            do {
-                                self = .case2(try .init(from: decoder))
-                                return
-                            } catch {
-                                errors.append(error)
-                            }
-                            do {
-                                self = .case3(try .init(from: decoder))
-                                return
-                            } catch {
-                                errors.append(error)
-                            }
-                            throw Swift.DecodingError.failedToDecodeOneOfSchema(
-                                type: Self.self,
-                                codingPath: decoder.codingPath,
-                                errors: errors
-                            )
-                        }
-                        public func encode(to encoder: any Swift.Encoder) throws {
-                            switch self {
-                            case let .case1(value):
-                                try value.encode(to: encoder)
-                            case let .case2(value):
-                                try value.encode(to: encoder)
-                            case let .case3(value):
-                                try value.encode(to: encoder)
-                            }
-                        }
-                    }
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/ReplyReferencesPayload/surface`.
-                    public var surface: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.ReplyReferencesPayloadPayload.SurfacePayload
-                    /// A container of undocumented properties.
-                    public var additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer
-                    /// Creates a new `ReplyReferencesPayloadPayload`.
-                    ///
-                    /// - Parameters:
-                    ///   - eventId:
-                    ///   - surface:
-                    ///   - additionalProperties: A container of undocumented properties.
-                    public init(
-                        eventId: Swift.String,
-                        surface: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.ReplyReferencesPayloadPayload.SurfacePayload,
-                        additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer = .init()
-                    ) {
-                        self.eventId = eventId
-                        self.surface = surface
-                        self.additionalProperties = additionalProperties
-                    }
-                    public enum CodingKeys: String, CodingKey {
-                        case eventId
-                        case surface
-                    }
-                    public init(from decoder: any Swift.Decoder) throws {
-                        let container = try decoder.container(keyedBy: CodingKeys.self)
-                        self.eventId = try container.decode(
-                            Swift.String.self,
-                            forKey: .eventId
-                        )
-                        self.surface = try container.decode(
-                            Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.ReplyReferencesPayloadPayload.SurfacePayload.self,
-                            forKey: .surface
-                        )
-                        additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [
-                            "eventId",
-                            "surface"
-                        ])
-                    }
-                    public func encode(to encoder: any Swift.Encoder) throws {
-                        var container = encoder.container(keyedBy: CodingKeys.self)
-                        try container.encode(
-                            self.eventId,
-                            forKey: .eventId
-                        )
-                        try container.encode(
-                            self.surface,
-                            forKey: .surface
-                        )
-                        try encoder.encodeAdditionalProperties(additionalProperties)
-                    }
-                }
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/replyReferences`.
-                public typealias ReplyReferencesPayload = [Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.ReplyReferencesPayloadPayload]
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/replyReferences`.
-                public var replyReferences: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.ReplyReferencesPayload
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/replyTo`.
-                public var replyTo: Swift.String?
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/requestId`.
-                public var requestId: Swift.String?
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/role`.
-                public var role: Swift.String
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/SourcesPayload`.
-                public struct SourcesPayloadPayload: Codable, Hashable, Sendable {
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/SourcesPayload/title`.
-                    public var title: Swift.String
-                    /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/SourcesPayload/url`.
-                    public var url: Swift.String
-                    /// A container of undocumented properties.
-                    public var additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer
-                    /// Creates a new `SourcesPayloadPayload`.
-                    ///
-                    /// - Parameters:
-                    ///   - title:
-                    ///   - url:
-                    ///   - additionalProperties: A container of undocumented properties.
-                    public init(
-                        title: Swift.String,
-                        url: Swift.String,
-                        additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer = .init()
-                    ) {
-                        self.title = title
-                        self.url = url
-                        self.additionalProperties = additionalProperties
-                    }
-                    public enum CodingKeys: String, CodingKey {
-                        case title
-                        case url
-                    }
-                    public init(from decoder: any Swift.Decoder) throws {
-                        let container = try decoder.container(keyedBy: CodingKeys.self)
-                        self.title = try container.decode(
-                            Swift.String.self,
-                            forKey: .title
-                        )
-                        self.url = try container.decode(
-                            Swift.String.self,
-                            forKey: .url
-                        )
-                        additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [
-                            "title",
-                            "url"
-                        ])
-                    }
-                    public func encode(to encoder: any Swift.Encoder) throws {
-                        var container = encoder.container(keyedBy: CodingKeys.self)
-                        try container.encode(
-                            self.title,
-                            forKey: .title
-                        )
-                        try container.encode(
-                            self.url,
-                            forKey: .url
-                        )
-                        try encoder.encodeAdditionalProperties(additionalProperties)
-                    }
-                }
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/sources`.
-                public typealias SourcesPayload = [Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.SourcesPayloadPayload]
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/sources`.
-                public var sources: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.SourcesPayload?
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/stopReason`.
-                public var stopReason: Swift.String?
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/timestamp`.
-                public var timestamp: Swift.Double?
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/toolCallId`.
-                public var toolCallId: Swift.String?
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/toolDetails`.
-                public var toolDetails: OpenAPIRuntime.OpenAPIValueContainer?
-                /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/MessagesPayload/toolName`.
-                public var toolName: Swift.String?
-                /// A container of undocumented properties.
-                public var additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer
-                /// Creates a new `MessagesPayloadPayload`.
-                ///
-                /// - Parameters:
-                ///   - blocks:
-                ///   - call:
-                ///   - communication:
-                ///   - content:
-                ///   - entryId:
-                ///   - files:
-                ///   - heldAction:
-                ///   - id:
-                ///   - isError:
-                ///   - jobQuestion:
-                ///   - kind:
-                ///   - origin:
-                ///   - presentation:
-                ///   - replyPreview:
-                ///   - replyReferences:
-                ///   - replyTo:
-                ///   - requestId:
-                ///   - role:
-                ///   - sources:
-                ///   - stopReason:
-                ///   - timestamp:
-                ///   - toolCallId:
-                ///   - toolDetails:
-                ///   - toolName:
-                ///   - additionalProperties: A container of undocumented properties.
-                public init(
-                    blocks: [Components.Schemas.TranscriptBlock]? = nil,
-                    call: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.CallPayload? = nil,
-                    communication: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.CommunicationPayload? = nil,
-                    content: Swift.String,
-                    entryId: Swift.String,
-                    files: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.FilesPayload? = nil,
-                    heldAction: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.HeldActionPayload? = nil,
-                    id: Swift.String,
-                    isError: Swift.Bool? = nil,
-                    jobQuestion: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.JobQuestionPayload? = nil,
-                    kind: Swift.String? = nil,
-                    origin: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.OriginPayload? = nil,
-                    presentation: Components.Schemas.MessagePresentation? = nil,
-                    replyPreview: Swift.String? = nil,
-                    replyReferences: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.ReplyReferencesPayload,
-                    replyTo: Swift.String? = nil,
-                    requestId: Swift.String? = nil,
-                    role: Swift.String,
-                    sources: Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.SourcesPayload? = nil,
-                    stopReason: Swift.String? = nil,
-                    timestamp: Swift.Double? = nil,
-                    toolCallId: Swift.String? = nil,
-                    toolDetails: OpenAPIRuntime.OpenAPIValueContainer? = nil,
-                    toolName: Swift.String? = nil,
-                    additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer = .init()
-                ) {
-                    self.blocks = blocks
-                    self.call = call
-                    self.communication = communication
-                    self.content = content
-                    self.entryId = entryId
-                    self.files = files
-                    self.heldAction = heldAction
-                    self.id = id
-                    self.isError = isError
-                    self.jobQuestion = jobQuestion
-                    self.kind = kind
-                    self.origin = origin
-                    self.presentation = presentation
-                    self.replyPreview = replyPreview
-                    self.replyReferences = replyReferences
-                    self.replyTo = replyTo
-                    self.requestId = requestId
-                    self.role = role
-                    self.sources = sources
-                    self.stopReason = stopReason
-                    self.timestamp = timestamp
-                    self.toolCallId = toolCallId
-                    self.toolDetails = toolDetails
-                    self.toolName = toolName
-                    self.additionalProperties = additionalProperties
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case blocks
-                    case call
-                    case communication
-                    case content
-                    case entryId
-                    case files
-                    case heldAction
-                    case id
-                    case isError
-                    case jobQuestion
-                    case kind
-                    case origin
-                    case presentation
-                    case replyPreview
-                    case replyReferences
-                    case replyTo
-                    case requestId
-                    case role
-                    case sources
-                    case stopReason
-                    case timestamp
-                    case toolCallId
-                    case toolDetails
-                    case toolName
-                }
-                public init(from decoder: any Swift.Decoder) throws {
-                    let container = try decoder.container(keyedBy: CodingKeys.self)
-                    self.blocks = try container.decodeIfPresent(
-                        [Components.Schemas.TranscriptBlock].self,
-                        forKey: .blocks
-                    )
-                    self.call = try container.decodeIfPresent(
-                        Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.CallPayload.self,
-                        forKey: .call
-                    )
-                    self.communication = try container.decodeIfPresent(
-                        Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.CommunicationPayload.self,
-                        forKey: .communication
-                    )
-                    self.content = try container.decode(
-                        Swift.String.self,
-                        forKey: .content
-                    )
-                    self.entryId = try container.decode(
-                        Swift.String.self,
-                        forKey: .entryId
-                    )
-                    self.files = try container.decodeIfPresent(
-                        Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.FilesPayload.self,
-                        forKey: .files
-                    )
-                    self.heldAction = try container.decodeIfPresent(
-                        Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.HeldActionPayload.self,
-                        forKey: .heldAction
-                    )
-                    self.id = try container.decode(
-                        Swift.String.self,
-                        forKey: .id
-                    )
-                    self.isError = try container.decodeIfPresent(
-                        Swift.Bool.self,
-                        forKey: .isError
-                    )
-                    self.jobQuestion = try container.decodeIfPresent(
-                        Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.JobQuestionPayload.self,
-                        forKey: .jobQuestion
-                    )
-                    self.kind = try container.decodeIfPresent(
-                        Swift.String.self,
-                        forKey: .kind
-                    )
-                    self.origin = try container.decodeIfPresent(
-                        Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.OriginPayload.self,
-                        forKey: .origin
-                    )
-                    self.presentation = try container.decodeIfPresent(
-                        Components.Schemas.MessagePresentation.self,
-                        forKey: .presentation
-                    )
-                    self.replyPreview = try container.decodeIfPresent(
-                        Swift.String.self,
-                        forKey: .replyPreview
-                    )
-                    self.replyReferences = try container.decode(
-                        Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.ReplyReferencesPayload.self,
-                        forKey: .replyReferences
-                    )
-                    self.replyTo = try container.decodeIfPresent(
-                        Swift.String.self,
-                        forKey: .replyTo
-                    )
-                    self.requestId = try container.decodeIfPresent(
-                        Swift.String.self,
-                        forKey: .requestId
-                    )
-                    self.role = try container.decode(
-                        Swift.String.self,
-                        forKey: .role
-                    )
-                    self.sources = try container.decodeIfPresent(
-                        Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload.SourcesPayload.self,
-                        forKey: .sources
-                    )
-                    self.stopReason = try container.decodeIfPresent(
-                        Swift.String.self,
-                        forKey: .stopReason
-                    )
-                    self.timestamp = try container.decodeIfPresent(
-                        Swift.Double.self,
-                        forKey: .timestamp
-                    )
-                    self.toolCallId = try container.decodeIfPresent(
-                        Swift.String.self,
-                        forKey: .toolCallId
-                    )
-                    self.toolDetails = try container.decodeIfPresent(
-                        OpenAPIRuntime.OpenAPIValueContainer.self,
-                        forKey: .toolDetails
-                    )
-                    self.toolName = try container.decodeIfPresent(
-                        Swift.String.self,
-                        forKey: .toolName
-                    )
-                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [
-                        "blocks",
-                        "call",
-                        "communication",
-                        "content",
-                        "entryId",
-                        "files",
-                        "heldAction",
-                        "id",
-                        "isError",
-                        "jobQuestion",
-                        "kind",
-                        "origin",
-                        "presentation",
-                        "replyPreview",
-                        "replyReferences",
-                        "replyTo",
-                        "requestId",
-                        "role",
-                        "sources",
-                        "stopReason",
-                        "timestamp",
-                        "toolCallId",
-                        "toolDetails",
-                        "toolName"
-                    ])
-                }
-                public func encode(to encoder: any Swift.Encoder) throws {
-                    var container = encoder.container(keyedBy: CodingKeys.self)
-                    try container.encodeIfPresent(
-                        self.blocks,
-                        forKey: .blocks
-                    )
-                    try container.encodeIfPresent(
-                        self.call,
-                        forKey: .call
-                    )
-                    try container.encodeIfPresent(
-                        self.communication,
-                        forKey: .communication
-                    )
-                    try container.encode(
-                        self.content,
-                        forKey: .content
-                    )
-                    try container.encode(
-                        self.entryId,
-                        forKey: .entryId
-                    )
-                    try container.encodeIfPresent(
-                        self.files,
-                        forKey: .files
-                    )
-                    try container.encodeIfPresent(
-                        self.heldAction,
-                        forKey: .heldAction
-                    )
-                    try container.encode(
-                        self.id,
-                        forKey: .id
-                    )
-                    try container.encodeIfPresent(
-                        self.isError,
-                        forKey: .isError
-                    )
-                    try container.encodeIfPresent(
-                        self.jobQuestion,
-                        forKey: .jobQuestion
-                    )
-                    try container.encodeIfPresent(
-                        self.kind,
-                        forKey: .kind
-                    )
-                    try container.encodeIfPresent(
-                        self.origin,
-                        forKey: .origin
-                    )
-                    try container.encodeIfPresent(
-                        self.presentation,
-                        forKey: .presentation
-                    )
-                    try container.encodeIfPresent(
-                        self.replyPreview,
-                        forKey: .replyPreview
-                    )
-                    try container.encode(
-                        self.replyReferences,
-                        forKey: .replyReferences
-                    )
-                    try container.encodeIfPresent(
-                        self.replyTo,
-                        forKey: .replyTo
-                    )
-                    try container.encodeIfPresent(
-                        self.requestId,
-                        forKey: .requestId
-                    )
-                    try container.encode(
-                        self.role,
-                        forKey: .role
-                    )
-                    try container.encodeIfPresent(
-                        self.sources,
-                        forKey: .sources
-                    )
-                    try container.encodeIfPresent(
-                        self.stopReason,
-                        forKey: .stopReason
-                    )
-                    try container.encodeIfPresent(
-                        self.timestamp,
-                        forKey: .timestamp
-                    )
-                    try container.encodeIfPresent(
-                        self.toolCallId,
-                        forKey: .toolCallId
-                    )
-                    try container.encodeIfPresent(
-                        self.toolDetails,
-                        forKey: .toolDetails
-                    )
-                    try container.encodeIfPresent(
-                        self.toolName,
-                        forKey: .toolName
-                    )
-                    try encoder.encodeAdditionalProperties(additionalProperties)
-                }
-            }
-            /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/messages`.
-            public typealias MessagesPayload = [Components.Schemas.EventGroupChatSnapshot.MessagesPayloadPayload]
-            /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/messages`.
-            public var messages: Components.Schemas.EventGroupChatSnapshot.MessagesPayload
-            /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/oldestEntryId`.
-            public var oldestEntryId: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/EventGroupChatSnapshot/updatedAt`.
-            public var updatedAt: Swift.Double
-            /// A container of undocumented properties.
-            public var additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer
-            /// Creates a new `EventGroupChatSnapshot`.
-            ///
-            /// - Parameters:
-            ///   - activity:
-            ///   - groupChat:
-            ///   - hasMore:
-            ///   - messages:
-            ///   - oldestEntryId:
-            ///   - updatedAt:
-            ///   - additionalProperties: A container of undocumented properties.
-            public init(
-                activity: Components.Schemas.EventGroupChatSnapshot.ActivityPayload,
-                groupChat: Components.Schemas.EventGroupChatSnapshot.GroupChatPayload,
-                hasMore: Swift.Bool,
-                messages: Components.Schemas.EventGroupChatSnapshot.MessagesPayload,
-                oldestEntryId: Swift.String? = nil,
-                updatedAt: Swift.Double,
-                additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer = .init()
-            ) {
-                self.activity = activity
-                self.groupChat = groupChat
-                self.hasMore = hasMore
-                self.messages = messages
-                self.oldestEntryId = oldestEntryId
-                self.updatedAt = updatedAt
-                self.additionalProperties = additionalProperties
-            }
-            public enum CodingKeys: String, CodingKey {
-                case activity
-                case groupChat
-                case hasMore
-                case messages
-                case oldestEntryId
-                case updatedAt
-            }
-            public init(from decoder: any Swift.Decoder) throws {
-                let container = try decoder.container(keyedBy: CodingKeys.self)
-                self.activity = try container.decode(
-                    Components.Schemas.EventGroupChatSnapshot.ActivityPayload.self,
-                    forKey: .activity
-                )
-                self.groupChat = try container.decode(
-                    Components.Schemas.EventGroupChatSnapshot.GroupChatPayload.self,
-                    forKey: .groupChat
-                )
-                self.hasMore = try container.decode(
-                    Swift.Bool.self,
-                    forKey: .hasMore
-                )
-                self.messages = try container.decode(
-                    Components.Schemas.EventGroupChatSnapshot.MessagesPayload.self,
-                    forKey: .messages
-                )
-                self.oldestEntryId = try container.decodeIfPresent(
-                    Swift.String.self,
-                    forKey: .oldestEntryId
-                )
-                self.updatedAt = try container.decode(
-                    Swift.Double.self,
-                    forKey: .updatedAt
-                )
-                additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [
-                    "activity",
-                    "groupChat",
-                    "hasMore",
-                    "messages",
-                    "oldestEntryId",
-                    "updatedAt"
-                ])
-            }
-            public func encode(to encoder: any Swift.Encoder) throws {
-                var container = encoder.container(keyedBy: CodingKeys.self)
-                try container.encode(
-                    self.activity,
-                    forKey: .activity
-                )
-                try container.encode(
-                    self.groupChat,
-                    forKey: .groupChat
-                )
-                try container.encode(
-                    self.hasMore,
-                    forKey: .hasMore
-                )
-                try container.encode(
-                    self.messages,
-                    forKey: .messages
-                )
-                try container.encodeIfPresent(
-                    self.oldestEntryId,
-                    forKey: .oldestEntryId
-                )
-                try container.encode(
-                    self.updatedAt,
-                    forKey: .updatedAt
-                )
-                try encoder.encodeAdditionalProperties(additionalProperties)
-            }
-        }
         /// - Remark: Generated from `#/components/schemas/EventHeartbeat`.
         public struct EventHeartbeat: Codable, Hashable, Sendable {
             /// A container of undocumented properties.
@@ -6402,6 +4149,46 @@ extension Components {
                 additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
             }
             public func encode(to encoder: any Swift.Encoder) throws {
+                try encoder.encodeAdditionalProperties(additionalProperties)
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/EventPins`.
+        public struct EventPins: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/EventPins/pinnedConversations`.
+            public var pinnedConversations: [Swift.String]
+            /// A container of undocumented properties.
+            public var additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer
+            /// Creates a new `EventPins`.
+            ///
+            /// - Parameters:
+            ///   - pinnedConversations:
+            ///   - additionalProperties: A container of undocumented properties.
+            public init(
+                pinnedConversations: [Swift.String],
+                additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer = .init()
+            ) {
+                self.pinnedConversations = pinnedConversations
+                self.additionalProperties = additionalProperties
+            }
+            public enum CodingKeys: String, CodingKey {
+                case pinnedConversations
+            }
+            public init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.pinnedConversations = try container.decode(
+                    [Swift.String].self,
+                    forKey: .pinnedConversations
+                )
+                additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [
+                    "pinnedConversations"
+                ])
+            }
+            public func encode(to encoder: any Swift.Encoder) throws {
+                var container = encoder.container(keyedBy: CodingKeys.self)
+                try container.encode(
+                    self.pinnedConversations,
+                    forKey: .pinnedConversations
+                )
                 try encoder.encodeAdditionalProperties(additionalProperties)
             }
         }
@@ -6648,199 +4435,6 @@ extension Components {
                 case user
             }
         }
-        /// - Remark: Generated from `#/components/schemas/GroupActivity`.
-        public struct GroupActivity: Codable, Hashable, Sendable {
-            /// Bot-started turns since the owner's last message.
-            ///
-            /// - Remark: Generated from `#/components/schemas/GroupActivity/botTurns`.
-            public var botTurns: Swift.Double
-            /// - Remark: Generated from `#/components/schemas/GroupActivity/members`.
-            public var members: [Components.Schemas.GroupMemberActivity]
-            /// Bot-started turns used up the turn budget; the owner's next message resumes the group.
-            ///
-            /// - Remark: Generated from `#/components/schemas/GroupActivity/paused`.
-            public var paused: Swift.Bool
-            /// Creates a new `GroupActivity`.
-            ///
-            /// - Parameters:
-            ///   - botTurns: Bot-started turns since the owner's last message.
-            ///   - members:
-            ///   - paused: Bot-started turns used up the turn budget; the owner's next message resumes the group.
-            public init(
-                botTurns: Swift.Double,
-                members: [Components.Schemas.GroupMemberActivity],
-                paused: Swift.Bool
-            ) {
-                self.botTurns = botTurns
-                self.members = members
-                self.paused = paused
-            }
-            public enum CodingKeys: String, CodingKey {
-                case botTurns
-                case members
-                case paused
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/GroupChat`.
-        public struct GroupChat: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/GroupChat/createdAt`.
-            public var createdAt: Swift.String
-            /// - Remark: Generated from `#/components/schemas/GroupChat/id`.
-            public var id: Swift.String
-            /// Member bots in the order they joined.
-            ///
-            /// - Remark: Generated from `#/components/schemas/GroupChat/memberIds`.
-            public var memberIds: [Swift.String]
-            /// - Remark: Generated from `#/components/schemas/GroupChat/name`.
-            public var name: Swift.String
-            /// - Remark: Generated from `#/components/schemas/GroupChat/updatedAt`.
-            public var updatedAt: Swift.String
-            /// Creates a new `GroupChat`.
-            ///
-            /// - Parameters:
-            ///   - createdAt:
-            ///   - id:
-            ///   - memberIds: Member bots in the order they joined.
-            ///   - name:
-            ///   - updatedAt:
-            public init(
-                createdAt: Swift.String,
-                id: Swift.String,
-                memberIds: [Swift.String],
-                name: Swift.String,
-                updatedAt: Swift.String
-            ) {
-                self.createdAt = createdAt
-                self.id = id
-                self.memberIds = memberIds
-                self.name = name
-                self.updatedAt = updatedAt
-            }
-            public enum CodingKeys: String, CodingKey {
-                case createdAt
-                case id
-                case memberIds
-                case name
-                case updatedAt
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/GroupChatSnapshot`.
-        public struct GroupChatSnapshot: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/GroupChatSnapshot/value1`.
-            public var value1: Components.Schemas.TranscriptPage
-            /// - Remark: Generated from `#/components/schemas/GroupChatSnapshot/value2`.
-            public struct Value2Payload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/GroupChatSnapshot/value2/activity`.
-                public var activity: Components.Schemas.GroupActivity
-                /// - Remark: Generated from `#/components/schemas/GroupChatSnapshot/value2/groupChat`.
-                public var groupChat: Components.Schemas.GroupChat
-                /// - Remark: Generated from `#/components/schemas/GroupChatSnapshot/value2/updatedAt`.
-                public var updatedAt: Swift.Double
-                /// Creates a new `Value2Payload`.
-                ///
-                /// - Parameters:
-                ///   - activity:
-                ///   - groupChat:
-                ///   - updatedAt:
-                public init(
-                    activity: Components.Schemas.GroupActivity,
-                    groupChat: Components.Schemas.GroupChat,
-                    updatedAt: Swift.Double
-                ) {
-                    self.activity = activity
-                    self.groupChat = groupChat
-                    self.updatedAt = updatedAt
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case activity
-                    case groupChat
-                    case updatedAt
-                }
-            }
-            /// - Remark: Generated from `#/components/schemas/GroupChatSnapshot/value2`.
-            public var value2: Components.Schemas.GroupChatSnapshot.Value2Payload
-            /// Creates a new `GroupChatSnapshot`.
-            ///
-            /// - Parameters:
-            ///   - value1:
-            ///   - value2:
-            public init(
-                value1: Components.Schemas.TranscriptPage,
-                value2: Components.Schemas.GroupChatSnapshot.Value2Payload
-            ) {
-                self.value1 = value1
-                self.value2 = value2
-            }
-            public init(from decoder: any Swift.Decoder) throws {
-                self.value1 = try .init(from: decoder)
-                self.value2 = try .init(from: decoder)
-            }
-            public func encode(to encoder: any Swift.Encoder) throws {
-                try self.value1.encode(to: encoder)
-                try self.value2.encode(to: encoder)
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/GroupMemberActivity`.
-        public struct GroupMemberActivity: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/GroupMemberActivity/agentId`.
-            public var agentId: Swift.String
-            /// Why the member's latest turn failed.
-            ///
-            /// - Remark: Generated from `#/components/schemas/GroupMemberActivity/error`.
-            public var error: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/GroupMemberActivity/status`.
-            @frozen public enum StatusPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                case idle = "idle"
-                case queued = "queued"
-                case running = "running"
-                case disabled = "disabled"
-            }
-            /// - Remark: Generated from `#/components/schemas/GroupMemberActivity/status`.
-            public var status: Components.Schemas.GroupMemberActivity.StatusPayload
-            /// Creates a new `GroupMemberActivity`.
-            ///
-            /// - Parameters:
-            ///   - agentId:
-            ///   - error: Why the member's latest turn failed.
-            ///   - status:
-            public init(
-                agentId: Swift.String,
-                error: Swift.String? = nil,
-                status: Components.Schemas.GroupMemberActivity.StatusPayload
-            ) {
-                self.agentId = agentId
-                self.error = error
-                self.status = status
-            }
-            public enum CodingKeys: String, CodingKey {
-                case agentId
-                case error
-                case status
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/GroupMessageReceipt`.
-        public struct GroupMessageReceipt: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/GroupMessageReceipt/entryId`.
-            public var entryId: Swift.String
-            /// - Remark: Generated from `#/components/schemas/GroupMessageReceipt/requestId`.
-            public var requestId: Swift.String
-            /// Creates a new `GroupMessageReceipt`.
-            ///
-            /// - Parameters:
-            ///   - entryId:
-            ///   - requestId:
-            public init(
-                entryId: Swift.String,
-                requestId: Swift.String
-            ) {
-                self.entryId = entryId
-                self.requestId = requestId
-            }
-            public enum CodingKeys: String, CodingKey {
-                case entryId
-                case requestId
-            }
-        }
         /// - Remark: Generated from `#/components/schemas/Health`.
         public struct Health: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/Health/apiVersion`.
@@ -6870,132 +4464,6 @@ extension Components {
         }
         /// - Remark: Generated from `#/components/schemas/HeartbeatEvent`.
         public typealias HeartbeatEvent = OpenAPIRuntime.OpenAPIObjectContainer
-        /// - Remark: Generated from `#/components/schemas/HeldAction`.
-        public struct HeldAction: Codable, Hashable, Sendable {
-            /// The action in plain words.
-            ///
-            /// - Remark: Generated from `#/components/schemas/HeldAction/action`.
-            public var action: Swift.String
-            /// - Remark: Generated from `#/components/schemas/HeldAction/decidedAt`.
-            public var decidedAt: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/HeldAction/declineReason`.
-            public var declineReason: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/HeldAction/heldAt`.
-            public var heldAt: Swift.String
-            /// - Remark: Generated from `#/components/schemas/HeldAction/id`.
-            public var id: Swift.String
-            /// The desktop job's name.
-            ///
-            /// - Remark: Generated from `#/components/schemas/HeldAction/job`.
-            public var job: Swift.String
-            /// - Remark: Generated from `#/components/schemas/HeldAction/OwnerMessagesPayload`.
-            public struct OwnerMessagesPayloadPayload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/HeldAction/OwnerMessagesPayload/from`.
-                @frozen public enum FromPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                    case owner = "owner"
-                    case automation = "automation"
-                }
-                /// - Remark: Generated from `#/components/schemas/HeldAction/OwnerMessagesPayload/from`.
-                public var from: Components.Schemas.HeldAction.OwnerMessagesPayloadPayload.FromPayload
-                /// - Remark: Generated from `#/components/schemas/HeldAction/OwnerMessagesPayload/requestId`.
-                public var requestId: Swift.String
-                /// - Remark: Generated from `#/components/schemas/HeldAction/OwnerMessagesPayload/text`.
-                public var text: Swift.String
-                /// Creates a new `OwnerMessagesPayloadPayload`.
-                ///
-                /// - Parameters:
-                ///   - from:
-                ///   - requestId:
-                ///   - text:
-                public init(
-                    from: Components.Schemas.HeldAction.OwnerMessagesPayloadPayload.FromPayload,
-                    requestId: Swift.String,
-                    text: Swift.String
-                ) {
-                    self.from = from
-                    self.requestId = requestId
-                    self.text = text
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case from
-                    case requestId
-                    case text
-                }
-            }
-            /// The owner messages the action was checked against.
-            ///
-            /// - Remark: Generated from `#/components/schemas/HeldAction/ownerMessages`.
-            public typealias OwnerMessagesPayload = [Components.Schemas.HeldAction.OwnerMessagesPayloadPayload]
-            /// The owner messages the action was checked against.
-            ///
-            /// - Remark: Generated from `#/components/schemas/HeldAction/ownerMessages`.
-            public var ownerMessages: Components.Schemas.HeldAction.OwnerMessagesPayload
-            /// The URL of the page the job read last.
-            ///
-            /// - Remark: Generated from `#/components/schemas/HeldAction/page`.
-            public var page: Swift.String?
-            /// Why the intent check held it.
-            ///
-            /// - Remark: Generated from `#/components/schemas/HeldAction/reason`.
-            public var reason: Swift.String
-            /// - Remark: Generated from `#/components/schemas/HeldAction/status`.
-            @frozen public enum StatusPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                case pending = "pending"
-                case approved = "approved"
-                case declined = "declined"
-                case expired = "expired"
-            }
-            /// - Remark: Generated from `#/components/schemas/HeldAction/status`.
-            public var status: Components.Schemas.HeldAction.StatusPayload
-            /// Creates a new `HeldAction`.
-            ///
-            /// - Parameters:
-            ///   - action: The action in plain words.
-            ///   - decidedAt:
-            ///   - declineReason:
-            ///   - heldAt:
-            ///   - id:
-            ///   - job: The desktop job's name.
-            ///   - ownerMessages: The owner messages the action was checked against.
-            ///   - page: The URL of the page the job read last.
-            ///   - reason: Why the intent check held it.
-            ///   - status:
-            public init(
-                action: Swift.String,
-                decidedAt: Swift.String? = nil,
-                declineReason: Swift.String? = nil,
-                heldAt: Swift.String,
-                id: Swift.String,
-                job: Swift.String,
-                ownerMessages: Components.Schemas.HeldAction.OwnerMessagesPayload,
-                page: Swift.String? = nil,
-                reason: Swift.String,
-                status: Components.Schemas.HeldAction.StatusPayload
-            ) {
-                self.action = action
-                self.decidedAt = decidedAt
-                self.declineReason = declineReason
-                self.heldAt = heldAt
-                self.id = id
-                self.job = job
-                self.ownerMessages = ownerMessages
-                self.page = page
-                self.reason = reason
-                self.status = status
-            }
-            public enum CodingKeys: String, CodingKey {
-                case action
-                case decidedAt
-                case declineReason
-                case heldAt
-                case id
-                case job
-                case ownerMessages
-                case page
-                case reason
-                case status
-            }
-        }
         /// - Remark: Generated from `#/components/schemas/Invite`.
         public struct Invite: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/Invite/createdAt`.
@@ -7235,106 +4703,6 @@ extension Components {
                 case text
             }
         }
-        /// The model that judges now: a classifier, or a small chat model when no key reaches one. Null when no model is available; then only commit points are held.
-        ///
-        /// - Remark: Generated from `#/components/schemas/JudgeChoice`.
-        public struct JudgeChoice: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/JudgeChoice/kind`.
-            @frozen public enum KindPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                case classifier = "classifier"
-                case chat = "chat"
-            }
-            /// - Remark: Generated from `#/components/schemas/JudgeChoice/kind`.
-            public var kind: Components.Schemas.JudgeChoice.KindPayload
-            /// - Remark: Generated from `#/components/schemas/JudgeChoice/model`.
-            public var model: Swift.String
-            /// - Remark: Generated from `#/components/schemas/JudgeChoice/name`.
-            public var name: Swift.String
-            /// - Remark: Generated from `#/components/schemas/JudgeChoice/provider`.
-            public var provider: Swift.String
-            /// Creates a new `JudgeChoice`.
-            ///
-            /// - Parameters:
-            ///   - kind:
-            ///   - model:
-            ///   - name:
-            ///   - provider:
-            public init(
-                kind: Components.Schemas.JudgeChoice.KindPayload,
-                model: Swift.String,
-                name: Swift.String,
-                provider: Swift.String
-            ) {
-                self.kind = kind
-                self.model = model
-                self.name = name
-                self.provider = provider
-            }
-            public enum CodingKeys: String, CodingKey {
-                case kind
-                case model
-                case name
-                case provider
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/JudgeModel`.
-        public struct JudgeModel: Codable, Hashable, Sendable {
-            /// The classifier models the account's provider keys reach.
-            ///
-            /// - Remark: Generated from `#/components/schemas/JudgeModel/choices`.
-            public var choices: [Components.Schemas.JudgeChoice]
-            /// - Remark: Generated from `#/components/schemas/JudgeModel/effective`.
-            public var effective: Components.Schemas.JudgeChoice?
-            /// The owner's classifier; null uses the default, GPT-6 Luna through OpenAI Decisions.
-            ///
-            /// - Remark: Generated from `#/components/schemas/JudgeModel/judgeModel`.
-            public struct JudgeModelPayload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/JudgeModel/judgeModel/model`.
-                public var model: Swift.String
-                /// - Remark: Generated from `#/components/schemas/JudgeModel/judgeModel/provider`.
-                public var provider: Swift.String
-                /// Creates a new `JudgeModelPayload`.
-                ///
-                /// - Parameters:
-                ///   - model:
-                ///   - provider:
-                public init(
-                    model: Swift.String,
-                    provider: Swift.String
-                ) {
-                    self.model = model
-                    self.provider = provider
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case model
-                    case provider
-                }
-            }
-            /// The owner's classifier; null uses the default, GPT-6 Luna through OpenAI Decisions.
-            ///
-            /// - Remark: Generated from `#/components/schemas/JudgeModel/judgeModel`.
-            public var judgeModel: Components.Schemas.JudgeModel.JudgeModelPayload?
-            /// Creates a new `JudgeModel`.
-            ///
-            /// - Parameters:
-            ///   - choices: The classifier models the account's provider keys reach.
-            ///   - effective:
-            ///   - judgeModel: The owner's classifier; null uses the default, GPT-6 Luna through OpenAI Decisions.
-            public init(
-                choices: [Components.Schemas.JudgeChoice],
-                effective: Components.Schemas.JudgeChoice? = nil,
-                judgeModel: Components.Schemas.JudgeModel.JudgeModelPayload? = nil
-            ) {
-                self.choices = choices
-                self.effective = effective
-                self.judgeModel = judgeModel
-            }
-            public enum CodingKeys: String, CodingKey {
-                case choices
-                case effective
-                case judgeModel
-            }
-        }
         /// - Remark: Generated from `#/components/schemas/LearnedChange`.
         public struct LearnedChange: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/LearnedChange/action`.
@@ -7357,47 +4725,96 @@ extension Components {
             public var actor: Components.Schemas.LearnedChange.ActorPayload
             /// - Remark: Generated from `#/components/schemas/LearnedChange/after`.
             public struct AfterPayload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/LearnedChange/after/value1`.
-                public var value1: Components.Schemas.SkillPackage?
-                /// - Remark: Generated from `#/components/schemas/LearnedChange/after/value2`.
-                public var value2: Components.Schemas.Memory?
+                /// - Remark: Generated from `#/components/schemas/LearnedChange/after/agentId`.
+                public var agentId: Swift.String?
+                /// - Remark: Generated from `#/components/schemas/LearnedChange/after/createdAt`.
+                public var createdAt: Swift.String
+                /// - Remark: Generated from `#/components/schemas/LearnedChange/after/createdBy`.
+                @frozen public enum CreatedByPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case owner = "owner"
+                    case bot = "bot"
+                }
+                /// - Remark: Generated from `#/components/schemas/LearnedChange/after/createdBy`.
+                public var createdBy: Components.Schemas.LearnedChange.AfterPayload.CreatedByPayload
+                /// - Remark: Generated from `#/components/schemas/LearnedChange/after/description`.
+                public var description: Swift.String
+                /// - Remark: Generated from `#/components/schemas/LearnedChange/after/documents`.
+                public var documents: [Components.Schemas.SkillDocument]
+                /// - Remark: Generated from `#/components/schemas/LearnedChange/after/id`.
+                public var id: Swift.String
+                /// - Remark: Generated from `#/components/schemas/LearnedChange/after/instructions`.
+                public var instructions: Swift.String
+                /// - Remark: Generated from `#/components/schemas/LearnedChange/after/lastUsedAt`.
+                public var lastUsedAt: Swift.String?
+                /// - Remark: Generated from `#/components/schemas/LearnedChange/after/name`.
+                public var name: Swift.String
+                /// - Remark: Generated from `#/components/schemas/LearnedChange/after/pinned`.
+                public var pinned: Swift.Bool
+                /// - Remark: Generated from `#/components/schemas/LearnedChange/after/sourceExecutionId`.
+                public var sourceExecutionId: Swift.String?
+                /// - Remark: Generated from `#/components/schemas/LearnedChange/after/updatedAt`.
+                public var updatedAt: Swift.String
+                /// - Remark: Generated from `#/components/schemas/LearnedChange/after/useCount`.
+                public var useCount: Swift.Int
                 /// Creates a new `AfterPayload`.
                 ///
                 /// - Parameters:
-                ///   - value1:
-                ///   - value2:
+                ///   - agentId:
+                ///   - createdAt:
+                ///   - createdBy:
+                ///   - description:
+                ///   - documents:
+                ///   - id:
+                ///   - instructions:
+                ///   - lastUsedAt:
+                ///   - name:
+                ///   - pinned:
+                ///   - sourceExecutionId:
+                ///   - updatedAt:
+                ///   - useCount:
                 public init(
-                    value1: Components.Schemas.SkillPackage? = nil,
-                    value2: Components.Schemas.Memory? = nil
+                    agentId: Swift.String? = nil,
+                    createdAt: Swift.String,
+                    createdBy: Components.Schemas.LearnedChange.AfterPayload.CreatedByPayload,
+                    description: Swift.String,
+                    documents: [Components.Schemas.SkillDocument],
+                    id: Swift.String,
+                    instructions: Swift.String,
+                    lastUsedAt: Swift.String? = nil,
+                    name: Swift.String,
+                    pinned: Swift.Bool,
+                    sourceExecutionId: Swift.String? = nil,
+                    updatedAt: Swift.String,
+                    useCount: Swift.Int
                 ) {
-                    self.value1 = value1
-                    self.value2 = value2
+                    self.agentId = agentId
+                    self.createdAt = createdAt
+                    self.createdBy = createdBy
+                    self.description = description
+                    self.documents = documents
+                    self.id = id
+                    self.instructions = instructions
+                    self.lastUsedAt = lastUsedAt
+                    self.name = name
+                    self.pinned = pinned
+                    self.sourceExecutionId = sourceExecutionId
+                    self.updatedAt = updatedAt
+                    self.useCount = useCount
                 }
-                public init(from decoder: any Swift.Decoder) throws {
-                    var errors: [any Swift.Error] = []
-                    do {
-                        self.value1 = try .init(from: decoder)
-                    } catch {
-                        errors.append(error)
-                    }
-                    do {
-                        self.value2 = try .init(from: decoder)
-                    } catch {
-                        errors.append(error)
-                    }
-                    try Swift.DecodingError.verifyAtLeastOneSchemaIsNotNil(
-                        [
-                            self.value1,
-                            self.value2
-                        ],
-                        type: Self.self,
-                        codingPath: decoder.codingPath,
-                        errors: errors
-                    )
-                }
-                public func encode(to encoder: any Swift.Encoder) throws {
-                    try self.value1?.encode(to: encoder)
-                    try self.value2?.encode(to: encoder)
+                public enum CodingKeys: String, CodingKey {
+                    case agentId
+                    case createdAt
+                    case createdBy
+                    case description
+                    case documents
+                    case id
+                    case instructions
+                    case lastUsedAt
+                    case name
+                    case pinned
+                    case sourceExecutionId
+                    case updatedAt
+                    case useCount
                 }
             }
             /// - Remark: Generated from `#/components/schemas/LearnedChange/after`.
@@ -7406,47 +4823,96 @@ extension Components {
             public var agentId: Swift.String?
             /// - Remark: Generated from `#/components/schemas/LearnedChange/before`.
             public struct BeforePayload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/LearnedChange/before/value1`.
-                public var value1: Components.Schemas.SkillPackage?
-                /// - Remark: Generated from `#/components/schemas/LearnedChange/before/value2`.
-                public var value2: Components.Schemas.Memory?
+                /// - Remark: Generated from `#/components/schemas/LearnedChange/before/agentId`.
+                public var agentId: Swift.String?
+                /// - Remark: Generated from `#/components/schemas/LearnedChange/before/createdAt`.
+                public var createdAt: Swift.String
+                /// - Remark: Generated from `#/components/schemas/LearnedChange/before/createdBy`.
+                @frozen public enum CreatedByPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                    case owner = "owner"
+                    case bot = "bot"
+                }
+                /// - Remark: Generated from `#/components/schemas/LearnedChange/before/createdBy`.
+                public var createdBy: Components.Schemas.LearnedChange.BeforePayload.CreatedByPayload
+                /// - Remark: Generated from `#/components/schemas/LearnedChange/before/description`.
+                public var description: Swift.String
+                /// - Remark: Generated from `#/components/schemas/LearnedChange/before/documents`.
+                public var documents: [Components.Schemas.SkillDocument]
+                /// - Remark: Generated from `#/components/schemas/LearnedChange/before/id`.
+                public var id: Swift.String
+                /// - Remark: Generated from `#/components/schemas/LearnedChange/before/instructions`.
+                public var instructions: Swift.String
+                /// - Remark: Generated from `#/components/schemas/LearnedChange/before/lastUsedAt`.
+                public var lastUsedAt: Swift.String?
+                /// - Remark: Generated from `#/components/schemas/LearnedChange/before/name`.
+                public var name: Swift.String
+                /// - Remark: Generated from `#/components/schemas/LearnedChange/before/pinned`.
+                public var pinned: Swift.Bool
+                /// - Remark: Generated from `#/components/schemas/LearnedChange/before/sourceExecutionId`.
+                public var sourceExecutionId: Swift.String?
+                /// - Remark: Generated from `#/components/schemas/LearnedChange/before/updatedAt`.
+                public var updatedAt: Swift.String
+                /// - Remark: Generated from `#/components/schemas/LearnedChange/before/useCount`.
+                public var useCount: Swift.Int
                 /// Creates a new `BeforePayload`.
                 ///
                 /// - Parameters:
-                ///   - value1:
-                ///   - value2:
+                ///   - agentId:
+                ///   - createdAt:
+                ///   - createdBy:
+                ///   - description:
+                ///   - documents:
+                ///   - id:
+                ///   - instructions:
+                ///   - lastUsedAt:
+                ///   - name:
+                ///   - pinned:
+                ///   - sourceExecutionId:
+                ///   - updatedAt:
+                ///   - useCount:
                 public init(
-                    value1: Components.Schemas.SkillPackage? = nil,
-                    value2: Components.Schemas.Memory? = nil
+                    agentId: Swift.String? = nil,
+                    createdAt: Swift.String,
+                    createdBy: Components.Schemas.LearnedChange.BeforePayload.CreatedByPayload,
+                    description: Swift.String,
+                    documents: [Components.Schemas.SkillDocument],
+                    id: Swift.String,
+                    instructions: Swift.String,
+                    lastUsedAt: Swift.String? = nil,
+                    name: Swift.String,
+                    pinned: Swift.Bool,
+                    sourceExecutionId: Swift.String? = nil,
+                    updatedAt: Swift.String,
+                    useCount: Swift.Int
                 ) {
-                    self.value1 = value1
-                    self.value2 = value2
+                    self.agentId = agentId
+                    self.createdAt = createdAt
+                    self.createdBy = createdBy
+                    self.description = description
+                    self.documents = documents
+                    self.id = id
+                    self.instructions = instructions
+                    self.lastUsedAt = lastUsedAt
+                    self.name = name
+                    self.pinned = pinned
+                    self.sourceExecutionId = sourceExecutionId
+                    self.updatedAt = updatedAt
+                    self.useCount = useCount
                 }
-                public init(from decoder: any Swift.Decoder) throws {
-                    var errors: [any Swift.Error] = []
-                    do {
-                        self.value1 = try .init(from: decoder)
-                    } catch {
-                        errors.append(error)
-                    }
-                    do {
-                        self.value2 = try .init(from: decoder)
-                    } catch {
-                        errors.append(error)
-                    }
-                    try Swift.DecodingError.verifyAtLeastOneSchemaIsNotNil(
-                        [
-                            self.value1,
-                            self.value2
-                        ],
-                        type: Self.self,
-                        codingPath: decoder.codingPath,
-                        errors: errors
-                    )
-                }
-                public func encode(to encoder: any Swift.Encoder) throws {
-                    try self.value1?.encode(to: encoder)
-                    try self.value2?.encode(to: encoder)
+                public enum CodingKeys: String, CodingKey {
+                    case agentId
+                    case createdAt
+                    case createdBy
+                    case description
+                    case documents
+                    case id
+                    case instructions
+                    case lastUsedAt
+                    case name
+                    case pinned
+                    case sourceExecutionId
+                    case updatedAt
+                    case useCount
                 }
             }
             /// - Remark: Generated from `#/components/schemas/LearnedChange/before`.
@@ -7463,27 +4929,21 @@ extension Components {
                 public var conversationId: Swift.String?
                 /// - Remark: Generated from `#/components/schemas/LearnedChange/source/executionId`.
                 public var executionId: Swift.String?
-                /// - Remark: Generated from `#/components/schemas/LearnedChange/source/groupId`.
-                public var groupId: Swift.String?
                 /// Creates a new `SourcePayload`.
                 ///
                 /// - Parameters:
                 ///   - conversationId:
                 ///   - executionId:
-                ///   - groupId:
                 public init(
                     conversationId: Swift.String? = nil,
-                    executionId: Swift.String? = nil,
-                    groupId: Swift.String? = nil
+                    executionId: Swift.String? = nil
                 ) {
                     self.conversationId = conversationId
                     self.executionId = executionId
-                    self.groupId = groupId
                 }
                 public enum CodingKeys: String, CodingKey {
                     case conversationId
                     case executionId
-                    case groupId
                 }
             }
             /// - Remark: Generated from `#/components/schemas/LearnedChange/source`.
@@ -7491,7 +4951,6 @@ extension Components {
             /// - Remark: Generated from `#/components/schemas/LearnedChange/target`.
             @frozen public enum TargetPayload: String, Codable, Hashable, Sendable, CaseIterable {
                 case skill = "skill"
-                case memory = "memory"
             }
             /// - Remark: Generated from `#/components/schemas/LearnedChange/target`.
             public var target: Components.Schemas.LearnedChange.TargetPayload
@@ -7550,108 +5009,6 @@ extension Components {
                 case targetId
             }
         }
-        /// A bot's review of one of its turns changed its skills or memory, sent as the `learned` event on /v1/events. Clients show a short notice in the bot chat and link to the change record.
-        ///
-        /// - Remark: Generated from `#/components/schemas/LearnedEvent`.
-        public struct LearnedEvent: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/LearnedEvent/agentId`.
-            public var agentId: Swift.String
-            /// - Remark: Generated from `#/components/schemas/LearnedEvent/agentName`.
-            public var agentName: Swift.String
-            /// - Remark: Generated from `#/components/schemas/LearnedEvent/ChangesPayload`.
-            public struct ChangesPayloadPayload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/LearnedEvent/ChangesPayload/action`.
-                @frozen public enum ActionPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                    case create = "create"
-                    case update = "update"
-                    case delete = "delete"
-                    case revert = "revert"
-                }
-                /// - Remark: Generated from `#/components/schemas/LearnedEvent/ChangesPayload/action`.
-                public var action: Components.Schemas.LearnedEvent.ChangesPayloadPayload.ActionPayload
-                /// - Remark: Generated from `#/components/schemas/LearnedEvent/ChangesPayload/changeId`.
-                public var changeId: Swift.String
-                /// - Remark: Generated from `#/components/schemas/LearnedEvent/ChangesPayload/name`.
-                public var name: Swift.String
-                /// - Remark: Generated from `#/components/schemas/LearnedEvent/ChangesPayload/target`.
-                @frozen public enum TargetPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                    case skill = "skill"
-                    case memory = "memory"
-                }
-                /// - Remark: Generated from `#/components/schemas/LearnedEvent/ChangesPayload/target`.
-                public var target: Components.Schemas.LearnedEvent.ChangesPayloadPayload.TargetPayload
-                /// Creates a new `ChangesPayloadPayload`.
-                ///
-                /// - Parameters:
-                ///   - action:
-                ///   - changeId:
-                ///   - name:
-                ///   - target:
-                public init(
-                    action: Components.Schemas.LearnedEvent.ChangesPayloadPayload.ActionPayload,
-                    changeId: Swift.String,
-                    name: Swift.String,
-                    target: Components.Schemas.LearnedEvent.ChangesPayloadPayload.TargetPayload
-                ) {
-                    self.action = action
-                    self.changeId = changeId
-                    self.name = name
-                    self.target = target
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case action
-                    case changeId
-                    case name
-                    case target
-                }
-            }
-            /// - Remark: Generated from `#/components/schemas/LearnedEvent/changes`.
-            public typealias ChangesPayload = [Components.Schemas.LearnedEvent.ChangesPayloadPayload]
-            /// - Remark: Generated from `#/components/schemas/LearnedEvent/changes`.
-            public var changes: Components.Schemas.LearnedEvent.ChangesPayload
-            /// - Remark: Generated from `#/components/schemas/LearnedEvent/createdAt`.
-            public var createdAt: Swift.String
-            /// - Remark: Generated from `#/components/schemas/LearnedEvent/executionId`.
-            public var executionId: Swift.String
-            /// - Remark: Generated from `#/components/schemas/LearnedEvent/type`.
-            @frozen public enum _TypePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                case learned = "learned"
-            }
-            /// - Remark: Generated from `#/components/schemas/LearnedEvent/type`.
-            public var _type: Components.Schemas.LearnedEvent._TypePayload
-            /// Creates a new `LearnedEvent`.
-            ///
-            /// - Parameters:
-            ///   - agentId:
-            ///   - agentName:
-            ///   - changes:
-            ///   - createdAt:
-            ///   - executionId:
-            ///   - _type:
-            public init(
-                agentId: Swift.String,
-                agentName: Swift.String,
-                changes: Components.Schemas.LearnedEvent.ChangesPayload,
-                createdAt: Swift.String,
-                executionId: Swift.String,
-                _type: Components.Schemas.LearnedEvent._TypePayload
-            ) {
-                self.agentId = agentId
-                self.agentName = agentName
-                self.changes = changes
-                self.createdAt = createdAt
-                self.executionId = executionId
-                self._type = _type
-            }
-            public enum CodingKeys: String, CodingKey {
-                case agentId
-                case agentName
-                case changes
-                case createdAt
-                case executionId
-                case _type = "type"
-            }
-        }
         /// - Remark: Generated from `#/components/schemas/LibraryFile`.
         public struct LibraryFile: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/LibraryFile/createdAt`.
@@ -7694,155 +5051,54 @@ extension Components {
             }
         }
         /// - Remark: Generated from `#/components/schemas/ListedSkill`.
-        @frozen public enum ListedSkill: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/ListedSkill/case1`.
-            public struct Case1Payload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/ListedSkill/case1/value1`.
-                public var value1: Components.Schemas.Skill
-                /// - Remark: Generated from `#/components/schemas/ListedSkill/case1/value2`.
-                public struct Value2Payload: Codable, Hashable, Sendable {
-                    /// - Remark: Generated from `#/components/schemas/ListedSkill/case1/value2/description`.
-                    public var description: Swift.String?
-                    /// - Remark: Generated from `#/components/schemas/ListedSkill/case1/value2/origin`.
-                    public var origin: Components.Schemas.SkillOrigin?
-                    /// - Remark: Generated from `#/components/schemas/ListedSkill/case1/value2/source`.
-                    @frozen public enum SourcePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                        case shared = "shared"
-                    }
-                    /// - Remark: Generated from `#/components/schemas/ListedSkill/case1/value2/source`.
-                    public var source: Components.Schemas.ListedSkill.Case1Payload.Value2Payload.SourcePayload
-                    /// - Remark: Generated from `#/components/schemas/ListedSkill/case1/value2/update`.
-                    public var update: Components.Schemas.SkillUpdate?
-                    /// Creates a new `Value2Payload`.
-                    ///
-                    /// - Parameters:
-                    ///   - description:
-                    ///   - origin:
-                    ///   - source:
-                    ///   - update:
-                    public init(
-                        description: Swift.String? = nil,
-                        origin: Components.Schemas.SkillOrigin? = nil,
-                        source: Components.Schemas.ListedSkill.Case1Payload.Value2Payload.SourcePayload,
-                        update: Components.Schemas.SkillUpdate? = nil
-                    ) {
-                        self.description = description
-                        self.origin = origin
-                        self.source = source
-                        self.update = update
-                    }
-                    public enum CodingKeys: String, CodingKey {
-                        case description
-                        case origin
-                        case source
-                        case update
-                    }
-                }
-                /// - Remark: Generated from `#/components/schemas/ListedSkill/case1/value2`.
-                public var value2: Components.Schemas.ListedSkill.Case1Payload.Value2Payload
-                /// Creates a new `Case1Payload`.
-                ///
-                /// - Parameters:
-                ///   - value1:
-                ///   - value2:
-                public init(
-                    value1: Components.Schemas.Skill,
-                    value2: Components.Schemas.ListedSkill.Case1Payload.Value2Payload
-                ) {
-                    self.value1 = value1
-                    self.value2 = value2
-                }
-                public init(from decoder: any Swift.Decoder) throws {
-                    self.value1 = try .init(from: decoder)
-                    self.value2 = try .init(from: decoder)
-                }
-                public func encode(to encoder: any Swift.Encoder) throws {
-                    try self.value1.encode(to: encoder)
-                    try self.value2.encode(to: encoder)
-                }
+        public struct ListedSkill: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ListedSkill/description`.
+            public var description: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ListedSkill/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ListedSkill/instructions`.
+            public var instructions: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ListedSkill/name`.
+            public var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ListedSkill/path`.
+            public var path: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ListedSkill/source`.
+            @frozen public enum SourcePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case bundled = "bundled"
             }
-            /// - Remark: Generated from `#/components/schemas/ListedSkill/case1`.
-            case case1(Components.Schemas.ListedSkill.Case1Payload)
-            /// - Remark: Generated from `#/components/schemas/ListedSkill/case2`.
-            public struct Case2Payload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/ListedSkill/case2/description`.
-                public var description: Swift.String?
-                /// - Remark: Generated from `#/components/schemas/ListedSkill/case2/id`.
-                public var id: Swift.String
-                /// - Remark: Generated from `#/components/schemas/ListedSkill/case2/instructions`.
-                public var instructions: Swift.String
-                /// - Remark: Generated from `#/components/schemas/ListedSkill/case2/name`.
-                public var name: Swift.String
-                /// - Remark: Generated from `#/components/schemas/ListedSkill/case2/path`.
-                public var path: Swift.String
-                /// - Remark: Generated from `#/components/schemas/ListedSkill/case2/source`.
-                @frozen public enum SourcePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                    case bundled = "bundled"
-                }
-                /// - Remark: Generated from `#/components/schemas/ListedSkill/case2/source`.
-                public var source: Components.Schemas.ListedSkill.Case2Payload.SourcePayload
-                /// Creates a new `Case2Payload`.
-                ///
-                /// - Parameters:
-                ///   - description:
-                ///   - id:
-                ///   - instructions:
-                ///   - name:
-                ///   - path:
-                ///   - source:
-                public init(
-                    description: Swift.String? = nil,
-                    id: Swift.String,
-                    instructions: Swift.String,
-                    name: Swift.String,
-                    path: Swift.String,
-                    source: Components.Schemas.ListedSkill.Case2Payload.SourcePayload
-                ) {
-                    self.description = description
-                    self.id = id
-                    self.instructions = instructions
-                    self.name = name
-                    self.path = path
-                    self.source = source
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case description
-                    case id
-                    case instructions
-                    case name
-                    case path
-                    case source
-                }
+            /// - Remark: Generated from `#/components/schemas/ListedSkill/source`.
+            public var source: Components.Schemas.ListedSkill.SourcePayload
+            /// Creates a new `ListedSkill`.
+            ///
+            /// - Parameters:
+            ///   - description:
+            ///   - id:
+            ///   - instructions:
+            ///   - name:
+            ///   - path:
+            ///   - source:
+            public init(
+                description: Swift.String? = nil,
+                id: Swift.String,
+                instructions: Swift.String,
+                name: Swift.String,
+                path: Swift.String,
+                source: Components.Schemas.ListedSkill.SourcePayload
+            ) {
+                self.description = description
+                self.id = id
+                self.instructions = instructions
+                self.name = name
+                self.path = path
+                self.source = source
             }
-            /// - Remark: Generated from `#/components/schemas/ListedSkill/case2`.
-            case case2(Components.Schemas.ListedSkill.Case2Payload)
-            public init(from decoder: any Swift.Decoder) throws {
-                var errors: [any Swift.Error] = []
-                do {
-                    self = .case1(try .init(from: decoder))
-                    return
-                } catch {
-                    errors.append(error)
-                }
-                do {
-                    self = .case2(try .init(from: decoder))
-                    return
-                } catch {
-                    errors.append(error)
-                }
-                throw Swift.DecodingError.failedToDecodeOneOfSchema(
-                    type: Self.self,
-                    codingPath: decoder.codingPath,
-                    errors: errors
-                )
-            }
-            public func encode(to encoder: any Swift.Encoder) throws {
-                switch self {
-                case let .case1(value):
-                    try value.encode(to: encoder)
-                case let .case2(value):
-                    try value.encode(to: encoder)
-                }
+            public enum CodingKeys: String, CodingKey {
+                case description
+                case id
+                case instructions
+                case name
+                case path
+                case source
             }
         }
         /// - Remark: Generated from `#/components/schemas/Login`.
@@ -8248,178 +5504,11 @@ extension Components {
                 try self.value2.encode(to: encoder)
             }
         }
-        /// - Remark: Generated from `#/components/schemas/Memory`.
-        public struct Memory: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/Memory/agentId`.
-            public var agentId: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/Memory/content`.
-            public var content: Swift.String
-            /// - Remark: Generated from `#/components/schemas/Memory/createdAt`.
-            public var createdAt: Swift.String
-            /// - Remark: Generated from `#/components/schemas/Memory/id`.
-            public var id: Swift.String
-            /// Where the memory was saved: the owner's bot chat, the owner directly, a scheduled task, another bot's request, or a group chat.
-            ///
-            /// - Remark: Generated from `#/components/schemas/Memory/source`.
-            public struct SourcePayload: Codable, Hashable, Sendable {
-                /// For `bot`.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Memory/source/agentId`.
-                public var agentId: Swift.String?
-                /// For `group`.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Memory/source/groupId`.
-                public var groupId: Swift.String?
-                /// - Remark: Generated from `#/components/schemas/Memory/source/kind`.
-                @frozen public enum KindPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                    case chat = "chat"
-                    case owner = "owner"
-                    case task = "task"
-                    case bot = "bot"
-                    case group = "group"
-                }
-                /// - Remark: Generated from `#/components/schemas/Memory/source/kind`.
-                public var kind: Components.Schemas.Memory.SourcePayload.KindPayload
-                /// The task, bot, or group chat, as named when the memory was saved.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Memory/source/name`.
-                public var name: Swift.String?
-                /// For `task`.
-                ///
-                /// - Remark: Generated from `#/components/schemas/Memory/source/scheduleId`.
-                public var scheduleId: Swift.String?
-                /// Creates a new `SourcePayload`.
-                ///
-                /// - Parameters:
-                ///   - agentId: For `bot`.
-                ///   - groupId: For `group`.
-                ///   - kind:
-                ///   - name: The task, bot, or group chat, as named when the memory was saved.
-                ///   - scheduleId: For `task`.
-                public init(
-                    agentId: Swift.String? = nil,
-                    groupId: Swift.String? = nil,
-                    kind: Components.Schemas.Memory.SourcePayload.KindPayload,
-                    name: Swift.String? = nil,
-                    scheduleId: Swift.String? = nil
-                ) {
-                    self.agentId = agentId
-                    self.groupId = groupId
-                    self.kind = kind
-                    self.name = name
-                    self.scheduleId = scheduleId
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case agentId
-                    case groupId
-                    case kind
-                    case name
-                    case scheduleId
-                }
-            }
-            /// Where the memory was saved: the owner's bot chat, the owner directly, a scheduled task, another bot's request, or a group chat.
-            ///
-            /// - Remark: Generated from `#/components/schemas/Memory/source`.
-            public var source: Components.Schemas.Memory.SourcePayload?
-            /// - Remark: Generated from `#/components/schemas/Memory/updatedAt`.
-            public var updatedAt: Swift.String
-            /// Creates a new `Memory`.
-            ///
-            /// - Parameters:
-            ///   - agentId:
-            ///   - content:
-            ///   - createdAt:
-            ///   - id:
-            ///   - source: Where the memory was saved: the owner's bot chat, the owner directly, a scheduled task, another bot's request, or a group chat.
-            ///   - updatedAt:
-            public init(
-                agentId: Swift.String? = nil,
-                content: Swift.String,
-                createdAt: Swift.String,
-                id: Swift.String,
-                source: Components.Schemas.Memory.SourcePayload? = nil,
-                updatedAt: Swift.String
-            ) {
-                self.agentId = agentId
-                self.content = content
-                self.createdAt = createdAt
-                self.id = id
-                self.source = source
-                self.updatedAt = updatedAt
-            }
-            public enum CodingKeys: String, CodingKey {
-                case agentId
-                case content
-                case createdAt
-                case id
-                case source
-                case updatedAt
-            }
-        }
-        /// Where the memory was saved: the owner's bot chat, the owner directly, a scheduled task, another bot's request, or a group chat.
-        ///
-        /// - Remark: Generated from `#/components/schemas/MemorySource`.
-        public struct MemorySource: Codable, Hashable, Sendable {
-            /// For `bot`.
-            ///
-            /// - Remark: Generated from `#/components/schemas/MemorySource/agentId`.
-            public var agentId: Swift.String?
-            /// For `group`.
-            ///
-            /// - Remark: Generated from `#/components/schemas/MemorySource/groupId`.
-            public var groupId: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/MemorySource/kind`.
-            @frozen public enum KindPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                case chat = "chat"
-                case owner = "owner"
-                case task = "task"
-                case bot = "bot"
-                case group = "group"
-            }
-            /// - Remark: Generated from `#/components/schemas/MemorySource/kind`.
-            public var kind: Components.Schemas.MemorySource.KindPayload
-            /// The task, bot, or group chat, as named when the memory was saved.
-            ///
-            /// - Remark: Generated from `#/components/schemas/MemorySource/name`.
-            public var name: Swift.String?
-            /// For `task`.
-            ///
-            /// - Remark: Generated from `#/components/schemas/MemorySource/scheduleId`.
-            public var scheduleId: Swift.String?
-            /// Creates a new `MemorySource`.
-            ///
-            /// - Parameters:
-            ///   - agentId: For `bot`.
-            ///   - groupId: For `group`.
-            ///   - kind:
-            ///   - name: The task, bot, or group chat, as named when the memory was saved.
-            ///   - scheduleId: For `task`.
-            public init(
-                agentId: Swift.String? = nil,
-                groupId: Swift.String? = nil,
-                kind: Components.Schemas.MemorySource.KindPayload,
-                name: Swift.String? = nil,
-                scheduleId: Swift.String? = nil
-            ) {
-                self.agentId = agentId
-                self.groupId = groupId
-                self.kind = kind
-                self.name = name
-                self.scheduleId = scheduleId
-            }
-            public enum CodingKeys: String, CodingKey {
-                case agentId
-                case groupId
-                case kind
-                case name
-                case scheduleId
-            }
-        }
         /// - Remark: Generated from `#/components/schemas/MessageOrigin`.
         public struct MessageOrigin: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/MessageOrigin/agentId`.
             public var agentId: Swift.String?
-            /// Where the message came from: owner, task, event (an event automation's prompt), script (a script task's result), credential, bot, group, call (a voice gateway call ended, which starts a bot turn), call_request (the owner declined a call request), or callee (what the callee of an outside call said, in that call's conversation only). Clients may receive other values later.
+            /// Where the message came from: owner, task, event (an event automation's prompt), script (a script task's result), credential, or bot. Clients may receive other values later.
             ///
             /// - Remark: Generated from `#/components/schemas/MessageOrigin/kind`.
             public var kind: Swift.String
@@ -8429,7 +5518,7 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/MessageOrigin/source`.
             public var source: Swift.String?
-            /// On an owner message sent through a message gateway: the gateway's ID, such as `discord`. On a spoken message from a voice gateway call: `voice`.
+            /// On an owner message sent through a message gateway: the gateway's ID, such as `discord`.
             ///
             /// - Remark: Generated from `#/components/schemas/MessageOrigin/via`.
             public var via: Swift.String?
@@ -8437,10 +5526,10 @@ extension Components {
             ///
             /// - Parameters:
             ///   - agentId:
-            ///   - kind: Where the message came from: owner, task, event (an event automation's prompt), script (a script task's result), credential, bot, group, call (a voice gateway call ended, which starts a bot turn), call_request (the owner declined a call request), or callee (what the callee of an outside call said, in that call's conversation only). Clients may receive other values later.
+            ///   - kind: Where the message came from: owner, task, event (an event automation's prompt), script (a script task's result), credential, or bot. Clients may receive other values later.
             ///   - name:
             ///   - source: On an event automation's message: the name of the event source whose event started it.
-            ///   - via: On an owner message sent through a message gateway: the gateway's ID, such as `discord`. On a spoken message from a voice gateway call: `voice`.
+            ///   - via: On an owner message sent through a message gateway: the gateway's ID, such as `discord`.
             public init(
                 agentId: Swift.String? = nil,
                 kind: Swift.String,
@@ -8491,6 +5580,10 @@ extension Components {
             public var contextWindow: Swift.Double
             /// - Remark: Generated from `#/components/schemas/Model/id`.
             public var id: Swift.String
+            /// Whether this model reads images. True when the provider's catalog lists no input types.
+            ///
+            /// - Remark: Generated from `#/components/schemas/Model/images`.
+            public var images: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/Model/name`.
             public var name: Swift.String
             /// - Remark: Generated from `#/components/schemas/Model/provider`.
@@ -8520,6 +5613,7 @@ extension Components {
             /// - Parameters:
             ///   - contextWindow:
             ///   - id:
+            ///   - images: Whether this model reads images. True when the provider's catalog lists no input types.
             ///   - name:
             ///   - provider:
             ///   - reasoning:
@@ -8527,6 +5621,7 @@ extension Components {
             public init(
                 contextWindow: Swift.Double,
                 id: Swift.String,
+                images: Swift.Bool,
                 name: Swift.String,
                 provider: Swift.String,
                 reasoning: Swift.Bool,
@@ -8534,6 +5629,7 @@ extension Components {
             ) {
                 self.contextWindow = contextWindow
                 self.id = id
+                self.images = images
                 self.name = name
                 self.provider = provider
                 self.reasoning = reasoning
@@ -8542,6 +5638,7 @@ extension Components {
             public enum CodingKeys: String, CodingKey {
                 case contextWindow
                 case id
+                case images
                 case name
                 case provider
                 case reasoning
@@ -8635,7 +5732,6 @@ extension Components {
             /// - Remark: Generated from `#/components/schemas/PasswordManager/id`.
             @frozen public enum IdPayload: String, Codable, Hashable, Sendable, CaseIterable {
                 case _1password = "1password"
-                case bitwarden = "bitwarden"
             }
             /// - Remark: Generated from `#/components/schemas/PasswordManager/id`.
             public var id: Components.Schemas.PasswordManager.IdPayload
@@ -8689,51 +5785,21 @@ extension Components {
                 case passwordManagers
             }
         }
-        /// - Remark: Generated from `#/components/schemas/PendingSkillUpdate`.
-        public struct PendingSkillUpdate: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/PendingSkillUpdate/commit`.
-            public var commit: Swift.String
-            /// - Remark: Generated from `#/components/schemas/PendingSkillUpdate/description`.
-            public var description: Swift.String
-            /// - Remark: Generated from `#/components/schemas/PendingSkillUpdate/documents`.
-            public var documents: [Components.Schemas.SkillDocument]
-            /// - Remark: Generated from `#/components/schemas/PendingSkillUpdate/instructions`.
-            public var instructions: Swift.String
-            /// - Remark: Generated from `#/components/schemas/PendingSkillUpdate/name`.
-            public var name: Swift.String
-            /// - Remark: Generated from `#/components/schemas/PendingSkillUpdate/skipped`.
-            public var skipped: [Swift.String]
-            /// Creates a new `PendingSkillUpdate`.
+        /// The account's pinned conversations changed, sent as the `pins` event on /v1/events with the whole list, first pin first. Not replayed: read the session on connect.
+        ///
+        /// - Remark: Generated from `#/components/schemas/PinsEvent`.
+        public struct PinsEvent: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PinsEvent/pinnedConversations`.
+            public var pinnedConversations: [Swift.String]
+            /// Creates a new `PinsEvent`.
             ///
             /// - Parameters:
-            ///   - commit:
-            ///   - description:
-            ///   - documents:
-            ///   - instructions:
-            ///   - name:
-            ///   - skipped:
-            public init(
-                commit: Swift.String,
-                description: Swift.String,
-                documents: [Components.Schemas.SkillDocument],
-                instructions: Swift.String,
-                name: Swift.String,
-                skipped: [Swift.String]
-            ) {
-                self.commit = commit
-                self.description = description
-                self.documents = documents
-                self.instructions = instructions
-                self.name = name
-                self.skipped = skipped
+            ///   - pinnedConversations:
+            public init(pinnedConversations: [Swift.String]) {
+                self.pinnedConversations = pinnedConversations
             }
             public enum CodingKeys: String, CodingKey {
-                case commit
-                case description
-                case documents
-                case instructions
-                case name
-                case skipped
+                case pinnedConversations
             }
         }
         /// - Remark: Generated from `#/components/schemas/PluginSetting`.
@@ -8848,12 +5914,10 @@ extension Components {
         }
         /// - Remark: Generated from `#/components/schemas/Provider`.
         public struct Provider: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/Provider/activeLoginId`.
-            public var activeLoginId: Swift.String?
             /// - Remark: Generated from `#/components/schemas/Provider/apiKey`.
             public var apiKey: Components.Schemas.SecretStatus
-            /// - Remark: Generated from `#/components/schemas/Provider/authMethods`.
-            public var authMethods: [Components.Schemas.ProviderLoginMethod]
+            /// - Remark: Generated from `#/components/schemas/Provider/baseUrl`.
+            public var baseUrl: Swift.String?
             /// - Remark: Generated from `#/components/schemas/Provider/configured`.
             public var configured: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/Provider/credentialType`.
@@ -8864,51 +5928,47 @@ extension Components {
             }
             /// - Remark: Generated from `#/components/schemas/Provider/credentialType`.
             public var credentialType: Components.Schemas.Provider.CredentialTypePayload?
-            /// - Remark: Generated from `#/components/schemas/Provider/externalAuth`.
-            public var externalAuth: Components.Schemas.ProviderExternalAuth?
             /// - Remark: Generated from `#/components/schemas/Provider/name`.
             public var name: Swift.String
             /// - Remark: Generated from `#/components/schemas/Provider/provider`.
             public var provider: Swift.String
+            /// - Remark: Generated from `#/components/schemas/Provider/requiresBaseUrl`.
+            public var requiresBaseUrl: Swift.Bool
             /// Creates a new `Provider`.
             ///
             /// - Parameters:
-            ///   - activeLoginId:
             ///   - apiKey:
-            ///   - authMethods:
+            ///   - baseUrl:
             ///   - configured:
             ///   - credentialType:
-            ///   - externalAuth:
             ///   - name:
             ///   - provider:
+            ///   - requiresBaseUrl:
             public init(
-                activeLoginId: Swift.String? = nil,
                 apiKey: Components.Schemas.SecretStatus,
-                authMethods: [Components.Schemas.ProviderLoginMethod],
+                baseUrl: Swift.String? = nil,
                 configured: Swift.Bool,
                 credentialType: Components.Schemas.Provider.CredentialTypePayload? = nil,
-                externalAuth: Components.Schemas.ProviderExternalAuth? = nil,
                 name: Swift.String,
-                provider: Swift.String
+                provider: Swift.String,
+                requiresBaseUrl: Swift.Bool
             ) {
-                self.activeLoginId = activeLoginId
                 self.apiKey = apiKey
-                self.authMethods = authMethods
+                self.baseUrl = baseUrl
                 self.configured = configured
                 self.credentialType = credentialType
-                self.externalAuth = externalAuth
                 self.name = name
                 self.provider = provider
+                self.requiresBaseUrl = requiresBaseUrl
             }
             public enum CodingKeys: String, CodingKey {
-                case activeLoginId
                 case apiKey
-                case authMethods
+                case baseUrl
                 case configured
                 case credentialType
-                case externalAuth
                 case name
                 case provider
+                case requiresBaseUrl
             }
         }
         /// - Remark: Generated from `#/components/schemas/ProviderConfigured`.
@@ -8932,492 +5992,6 @@ extension Components {
             public enum CodingKeys: String, CodingKey {
                 case configured
                 case provider
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/ProviderExternalAuth`.
-        public struct ProviderExternalAuth: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/ProviderExternalAuth/cliVersion`.
-            public var cliVersion: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/ProviderExternalAuth/message`.
-            public var message: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/ProviderExternalAuth/signInCommand`.
-            public var signInCommand: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/ProviderExternalAuth/signOutCommand`.
-            public var signOutCommand: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/ProviderExternalAuth/status`.
-            @frozen public enum StatusPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                case signedIn = "signed_in"
-                case signedOut = "signed_out"
-                case cliMissing = "cli_missing"
-                case error = "error"
-            }
-            /// - Remark: Generated from `#/components/schemas/ProviderExternalAuth/status`.
-            public var status: Components.Schemas.ProviderExternalAuth.StatusPayload
-            /// Creates a new `ProviderExternalAuth`.
-            ///
-            /// - Parameters:
-            ///   - cliVersion:
-            ///   - message:
-            ///   - signInCommand:
-            ///   - signOutCommand:
-            ///   - status:
-            public init(
-                cliVersion: Swift.String? = nil,
-                message: Swift.String? = nil,
-                signInCommand: Swift.String? = nil,
-                signOutCommand: Swift.String? = nil,
-                status: Components.Schemas.ProviderExternalAuth.StatusPayload
-            ) {
-                self.cliVersion = cliVersion
-                self.message = message
-                self.signInCommand = signInCommand
-                self.signOutCommand = signOutCommand
-                self.status = status
-            }
-            public enum CodingKeys: String, CodingKey {
-                case cliVersion
-                case message
-                case signInCommand
-                case signOutCommand
-                case status
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent`.
-        @frozen public enum ProviderLoginEvent: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent/case1`.
-            public struct Case1Payload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent/case1/LinksPayload`.
-                public struct LinksPayloadPayload: Codable, Hashable, Sendable {
-                    /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent/case1/LinksPayload/label`.
-                    public var label: Swift.String?
-                    /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent/case1/LinksPayload/url`.
-                    public var url: Swift.String
-                    /// Creates a new `LinksPayloadPayload`.
-                    ///
-                    /// - Parameters:
-                    ///   - label:
-                    ///   - url:
-                    public init(
-                        label: Swift.String? = nil,
-                        url: Swift.String
-                    ) {
-                        self.label = label
-                        self.url = url
-                    }
-                    public enum CodingKeys: String, CodingKey {
-                        case label
-                        case url
-                    }
-                }
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent/case1/links`.
-                public typealias LinksPayload = [Components.Schemas.ProviderLoginEvent.Case1Payload.LinksPayloadPayload]
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent/case1/links`.
-                public var links: Components.Schemas.ProviderLoginEvent.Case1Payload.LinksPayload?
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent/case1/message`.
-                public var message: Swift.String
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent/case1/type`.
-                @frozen public enum _TypePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                    case info = "info"
-                }
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent/case1/type`.
-                public var _type: Components.Schemas.ProviderLoginEvent.Case1Payload._TypePayload
-                /// Creates a new `Case1Payload`.
-                ///
-                /// - Parameters:
-                ///   - links:
-                ///   - message:
-                ///   - _type:
-                public init(
-                    links: Components.Schemas.ProviderLoginEvent.Case1Payload.LinksPayload? = nil,
-                    message: Swift.String,
-                    _type: Components.Schemas.ProviderLoginEvent.Case1Payload._TypePayload
-                ) {
-                    self.links = links
-                    self.message = message
-                    self._type = _type
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case links
-                    case message
-                    case _type = "type"
-                }
-            }
-            /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent/case1`.
-            case case1(Components.Schemas.ProviderLoginEvent.Case1Payload)
-            /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent/case2`.
-            public struct Case2Payload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent/case2/instructions`.
-                public var instructions: Swift.String?
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent/case2/type`.
-                @frozen public enum _TypePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                    case authUrl = "auth_url"
-                }
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent/case2/type`.
-                public var _type: Components.Schemas.ProviderLoginEvent.Case2Payload._TypePayload
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent/case2/url`.
-                public var url: Swift.String
-                /// Creates a new `Case2Payload`.
-                ///
-                /// - Parameters:
-                ///   - instructions:
-                ///   - _type:
-                ///   - url:
-                public init(
-                    instructions: Swift.String? = nil,
-                    _type: Components.Schemas.ProviderLoginEvent.Case2Payload._TypePayload,
-                    url: Swift.String
-                ) {
-                    self.instructions = instructions
-                    self._type = _type
-                    self.url = url
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case instructions
-                    case _type = "type"
-                    case url
-                }
-            }
-            /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent/case2`.
-            case case2(Components.Schemas.ProviderLoginEvent.Case2Payload)
-            /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent/case3`.
-            public struct Case3Payload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent/case3/expiresInSeconds`.
-                public var expiresInSeconds: Swift.Double?
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent/case3/intervalSeconds`.
-                public var intervalSeconds: Swift.Double?
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent/case3/type`.
-                @frozen public enum _TypePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                    case deviceCode = "device_code"
-                }
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent/case3/type`.
-                public var _type: Components.Schemas.ProviderLoginEvent.Case3Payload._TypePayload
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent/case3/userCode`.
-                public var userCode: Swift.String
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent/case3/verificationUri`.
-                public var verificationUri: Swift.String
-                /// Creates a new `Case3Payload`.
-                ///
-                /// - Parameters:
-                ///   - expiresInSeconds:
-                ///   - intervalSeconds:
-                ///   - _type:
-                ///   - userCode:
-                ///   - verificationUri:
-                public init(
-                    expiresInSeconds: Swift.Double? = nil,
-                    intervalSeconds: Swift.Double? = nil,
-                    _type: Components.Schemas.ProviderLoginEvent.Case3Payload._TypePayload,
-                    userCode: Swift.String,
-                    verificationUri: Swift.String
-                ) {
-                    self.expiresInSeconds = expiresInSeconds
-                    self.intervalSeconds = intervalSeconds
-                    self._type = _type
-                    self.userCode = userCode
-                    self.verificationUri = verificationUri
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case expiresInSeconds
-                    case intervalSeconds
-                    case _type = "type"
-                    case userCode
-                    case verificationUri
-                }
-            }
-            /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent/case3`.
-            case case3(Components.Schemas.ProviderLoginEvent.Case3Payload)
-            /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent/case4`.
-            public struct Case4Payload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent/case4/message`.
-                public var message: Swift.String
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent/case4/type`.
-                @frozen public enum _TypePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                    case progress = "progress"
-                }
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent/case4/type`.
-                public var _type: Components.Schemas.ProviderLoginEvent.Case4Payload._TypePayload
-                /// Creates a new `Case4Payload`.
-                ///
-                /// - Parameters:
-                ///   - message:
-                ///   - _type:
-                public init(
-                    message: Swift.String,
-                    _type: Components.Schemas.ProviderLoginEvent.Case4Payload._TypePayload
-                ) {
-                    self.message = message
-                    self._type = _type
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case message
-                    case _type = "type"
-                }
-            }
-            /// - Remark: Generated from `#/components/schemas/ProviderLoginEvent/case4`.
-            case case4(Components.Schemas.ProviderLoginEvent.Case4Payload)
-            public init(from decoder: any Swift.Decoder) throws {
-                var errors: [any Swift.Error] = []
-                do {
-                    self = .case1(try .init(from: decoder))
-                    return
-                } catch {
-                    errors.append(error)
-                }
-                do {
-                    self = .case2(try .init(from: decoder))
-                    return
-                } catch {
-                    errors.append(error)
-                }
-                do {
-                    self = .case3(try .init(from: decoder))
-                    return
-                } catch {
-                    errors.append(error)
-                }
-                do {
-                    self = .case4(try .init(from: decoder))
-                    return
-                } catch {
-                    errors.append(error)
-                }
-                throw Swift.DecodingError.failedToDecodeOneOfSchema(
-                    type: Self.self,
-                    codingPath: decoder.codingPath,
-                    errors: errors
-                )
-            }
-            public func encode(to encoder: any Swift.Encoder) throws {
-                switch self {
-                case let .case1(value):
-                    try value.encode(to: encoder)
-                case let .case2(value):
-                    try value.encode(to: encoder)
-                case let .case3(value):
-                    try value.encode(to: encoder)
-                case let .case4(value):
-                    try value.encode(to: encoder)
-                }
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/ProviderLoginMethod`.
-        public struct ProviderLoginMethod: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/ProviderLoginMethod/label`.
-            public var label: Swift.String
-            /// - Remark: Generated from `#/components/schemas/ProviderLoginMethod/subscription`.
-            public var subscription: Swift.Bool
-            /// - Remark: Generated from `#/components/schemas/ProviderLoginMethod/type`.
-            @frozen public enum _TypePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                case apiKey = "api_key"
-                case oauth = "oauth"
-            }
-            /// - Remark: Generated from `#/components/schemas/ProviderLoginMethod/type`.
-            public var _type: Components.Schemas.ProviderLoginMethod._TypePayload
-            /// Creates a new `ProviderLoginMethod`.
-            ///
-            /// - Parameters:
-            ///   - label:
-            ///   - subscription:
-            ///   - _type:
-            public init(
-                label: Swift.String,
-                subscription: Swift.Bool,
-                _type: Components.Schemas.ProviderLoginMethod._TypePayload
-            ) {
-                self.label = label
-                self.subscription = subscription
-                self._type = _type
-            }
-            public enum CodingKeys: String, CodingKey {
-                case label
-                case subscription
-                case _type = "type"
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/ProviderLoginSession`.
-        public struct ProviderLoginSession: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/ProviderLoginSession/createdAt`.
-            public var createdAt: Swift.Double
-            /// - Remark: Generated from `#/components/schemas/ProviderLoginSession/events`.
-            public var events: [Components.Schemas.ProviderLoginEvent]
-            /// - Remark: Generated from `#/components/schemas/ProviderLoginSession/expiresAt`.
-            public var expiresAt: Swift.Double
-            /// - Remark: Generated from `#/components/schemas/ProviderLoginSession/failure`.
-            public struct FailurePayload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginSession/failure/code`.
-                @frozen public enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                    case providerFailure = "provider_failure"
-                    case callbackUnavailable = "callback_unavailable"
-                    case storageFailure = "storage_failure"
-                }
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginSession/failure/code`.
-                public var code: Components.Schemas.ProviderLoginSession.FailurePayload.CodePayload
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginSession/failure/message`.
-                public var message: Swift.String
-                /// Creates a new `FailurePayload`.
-                ///
-                /// - Parameters:
-                ///   - code:
-                ///   - message:
-                public init(
-                    code: Components.Schemas.ProviderLoginSession.FailurePayload.CodePayload,
-                    message: Swift.String
-                ) {
-                    self.code = code
-                    self.message = message
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case code
-                    case message
-                }
-            }
-            /// - Remark: Generated from `#/components/schemas/ProviderLoginSession/failure`.
-            public var failure: Components.Schemas.ProviderLoginSession.FailurePayload?
-            /// - Remark: Generated from `#/components/schemas/ProviderLoginSession/id`.
-            public var id: Swift.String
-            /// - Remark: Generated from `#/components/schemas/ProviderLoginSession/method`.
-            @frozen public enum MethodPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                case apiKey = "api_key"
-                case oauth = "oauth"
-            }
-            /// - Remark: Generated from `#/components/schemas/ProviderLoginSession/method`.
-            public var method: Components.Schemas.ProviderLoginSession.MethodPayload
-            /// - Remark: Generated from `#/components/schemas/ProviderLoginSession/prompt`.
-            public struct PromptPayload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginSession/prompt/id`.
-                public var id: Swift.String
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginSession/prompt/message`.
-                public var message: Swift.String
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginSession/prompt/OptionsPayload`.
-                public struct OptionsPayloadPayload: Codable, Hashable, Sendable {
-                    /// - Remark: Generated from `#/components/schemas/ProviderLoginSession/prompt/OptionsPayload/description`.
-                    public var description: Swift.String?
-                    /// - Remark: Generated from `#/components/schemas/ProviderLoginSession/prompt/OptionsPayload/id`.
-                    public var id: Swift.String
-                    /// - Remark: Generated from `#/components/schemas/ProviderLoginSession/prompt/OptionsPayload/label`.
-                    public var label: Swift.String
-                    /// Creates a new `OptionsPayloadPayload`.
-                    ///
-                    /// - Parameters:
-                    ///   - description:
-                    ///   - id:
-                    ///   - label:
-                    public init(
-                        description: Swift.String? = nil,
-                        id: Swift.String,
-                        label: Swift.String
-                    ) {
-                        self.description = description
-                        self.id = id
-                        self.label = label
-                    }
-                    public enum CodingKeys: String, CodingKey {
-                        case description
-                        case id
-                        case label
-                    }
-                }
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginSession/prompt/options`.
-                public typealias OptionsPayload = [Components.Schemas.ProviderLoginSession.PromptPayload.OptionsPayloadPayload]
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginSession/prompt/options`.
-                public var options: Components.Schemas.ProviderLoginSession.PromptPayload.OptionsPayload?
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginSession/prompt/placeholder`.
-                public var placeholder: Swift.String?
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginSession/prompt/type`.
-                @frozen public enum _TypePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                    case text = "text"
-                    case secret = "secret"
-                    case select = "select"
-                    case manualCode = "manual_code"
-                }
-                /// - Remark: Generated from `#/components/schemas/ProviderLoginSession/prompt/type`.
-                public var _type: Components.Schemas.ProviderLoginSession.PromptPayload._TypePayload
-                /// Creates a new `PromptPayload`.
-                ///
-                /// - Parameters:
-                ///   - id:
-                ///   - message:
-                ///   - options:
-                ///   - placeholder:
-                ///   - _type:
-                public init(
-                    id: Swift.String,
-                    message: Swift.String,
-                    options: Components.Schemas.ProviderLoginSession.PromptPayload.OptionsPayload? = nil,
-                    placeholder: Swift.String? = nil,
-                    _type: Components.Schemas.ProviderLoginSession.PromptPayload._TypePayload
-                ) {
-                    self.id = id
-                    self.message = message
-                    self.options = options
-                    self.placeholder = placeholder
-                    self._type = _type
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case id
-                    case message
-                    case options
-                    case placeholder
-                    case _type = "type"
-                }
-            }
-            /// - Remark: Generated from `#/components/schemas/ProviderLoginSession/prompt`.
-            public var prompt: Components.Schemas.ProviderLoginSession.PromptPayload?
-            /// - Remark: Generated from `#/components/schemas/ProviderLoginSession/provider`.
-            public var provider: Swift.String
-            /// - Remark: Generated from `#/components/schemas/ProviderLoginSession/status`.
-            @frozen public enum StatusPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                case pending = "pending"
-                case succeeded = "succeeded"
-                case failed = "failed"
-                case cancelled = "cancelled"
-                case expired = "expired"
-            }
-            /// - Remark: Generated from `#/components/schemas/ProviderLoginSession/status`.
-            public var status: Components.Schemas.ProviderLoginSession.StatusPayload
-            /// Creates a new `ProviderLoginSession`.
-            ///
-            /// - Parameters:
-            ///   - createdAt:
-            ///   - events:
-            ///   - expiresAt:
-            ///   - failure:
-            ///   - id:
-            ///   - method:
-            ///   - prompt:
-            ///   - provider:
-            ///   - status:
-            public init(
-                createdAt: Swift.Double,
-                events: [Components.Schemas.ProviderLoginEvent],
-                expiresAt: Swift.Double,
-                failure: Components.Schemas.ProviderLoginSession.FailurePayload? = nil,
-                id: Swift.String,
-                method: Components.Schemas.ProviderLoginSession.MethodPayload,
-                prompt: Components.Schemas.ProviderLoginSession.PromptPayload? = nil,
-                provider: Swift.String,
-                status: Components.Schemas.ProviderLoginSession.StatusPayload
-            ) {
-                self.createdAt = createdAt
-                self.events = events
-                self.expiresAt = expiresAt
-                self.failure = failure
-                self.id = id
-                self.method = method
-                self.prompt = prompt
-                self.provider = provider
-                self.status = status
-            }
-            public enum CodingKeys: String, CodingKey {
-                case createdAt
-                case events
-                case expiresAt
-                case failure
-                case id
-                case method
-                case prompt
-                case provider
-                case status
             }
         }
         /// - Remark: Generated from `#/components/schemas/PushDeviceRegistration`.
@@ -9569,17 +6143,11 @@ extension Components {
             public var eventId: Swift.String
             /// - Remark: Generated from `#/components/schemas/ReplyEvent/executionId`.
             public var executionId: Swift.String?
-            /// Set when a bot answered in a group chat; open the group rather than the bot chat.
-            ///
-            /// - Remark: Generated from `#/components/schemas/ReplyEvent/groupId`.
-            public var groupId: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/ReplyEvent/groupName`.
-            public var groupName: Swift.String?
             /// The job whose report the bot answered, for origin coding or desktop. A desktop job's report often asks for the owner; clients may open the bot desktop.
             ///
             /// - Remark: Generated from `#/components/schemas/ReplyEvent/jobName`.
             public var jobName: Swift.String?
-            /// What the bot answered: owner (a message from the owner), task (a scheduled task), script (a script task's result), bot (another bot's request), group (a group chat turn), or coding or desktop (a job's report; jobName names the job). Clients may receive other values later.
+            /// What the bot answered: owner (a message from the owner), task (a scheduled task), script (a script task's result), bot (another bot's request), or coding or desktop (a job's report; jobName names the job). Clients may receive other values later.
             ///
             /// - Remark: Generated from `#/components/schemas/ReplyEvent/origin`.
             public var origin: Swift.String
@@ -9614,10 +6182,8 @@ extension Components {
             ///   - entryId:
             ///   - eventId:
             ///   - executionId:
-            ///   - groupId: Set when a bot answered in a group chat; open the group rather than the bot chat.
-            ///   - groupName:
             ///   - jobName: The job whose report the bot answered, for origin coding or desktop. A desktop job's report often asks for the owner; clients may open the bot desktop.
-            ///   - origin: What the bot answered: owner (a message from the owner), task (a scheduled task), script (a script task's result), bot (another bot's request), group (a group chat turn), or coding or desktop (a job's report; jobName names the job). Clients may receive other values later.
+            ///   - origin: What the bot answered: owner (a message from the owner), task (a scheduled task), script (a script task's result), bot (another bot's request), or coding or desktop (a job's report; jobName names the job). Clients may receive other values later.
             ///   - preview:
             ///   - serverId:
             ///   - _type:
@@ -9629,8 +6195,6 @@ extension Components {
                 entryId: Swift.String? = nil,
                 eventId: Swift.String,
                 executionId: Swift.String? = nil,
-                groupId: Swift.String? = nil,
-                groupName: Swift.String? = nil,
                 jobName: Swift.String? = nil,
                 origin: Swift.String,
                 preview: Swift.String,
@@ -9644,8 +6208,6 @@ extension Components {
                 self.entryId = entryId
                 self.eventId = eventId
                 self.executionId = executionId
-                self.groupId = groupId
-                self.groupName = groupName
                 self.jobName = jobName
                 self.origin = origin
                 self.preview = preview
@@ -9660,8 +6222,6 @@ extension Components {
                 case entryId
                 case eventId
                 case executionId
-                case groupId
-                case groupName
                 case jobName
                 case origin
                 case preview
@@ -9670,39 +6230,805 @@ extension Components {
                 case waitingFor
             }
         }
-        /// - Remark: Generated from `#/components/schemas/ReviewResult`.
-        public struct ReviewResult: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/ReviewResult/agentId`.
-            public var agentId: Swift.String
-            /// - Remark: Generated from `#/components/schemas/ReviewResult/changes`.
-            public var changes: [Components.Schemas.LearnedChange]
-            /// - Remark: Generated from `#/components/schemas/ReviewResult/createdAt`.
-            public var createdAt: Swift.String
-            /// - Remark: Generated from `#/components/schemas/ReviewResult/executionId`.
-            public var executionId: Swift.String
-            /// Creates a new `ReviewResult`.
+        /// - Remark: Generated from `#/components/schemas/RescueArtifact`.
+        public struct RescueArtifact: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RescueArtifact/name`.
+            public var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RescueArtifact/sha256`.
+            public var sha256: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RescueArtifact/size`.
+            public var size: Swift.Int
+            /// Creates a new `RescueArtifact`.
             ///
             /// - Parameters:
-            ///   - agentId:
-            ///   - changes:
-            ///   - createdAt:
-            ///   - executionId:
+            ///   - name:
+            ///   - sha256:
+            ///   - size:
             public init(
-                agentId: Swift.String,
-                changes: [Components.Schemas.LearnedChange],
-                createdAt: Swift.String,
-                executionId: Swift.String
+                name: Swift.String,
+                sha256: Swift.String,
+                size: Swift.Int
             ) {
-                self.agentId = agentId
-                self.changes = changes
-                self.createdAt = createdAt
-                self.executionId = executionId
+                self.name = name
+                self.sha256 = sha256
+                self.size = size
             }
             public enum CodingKeys: String, CodingKey {
-                case agentId
-                case changes
+                case name
+                case sha256
+                case size
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/RescueBot`.
+        public struct RescueBot: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RescueBot/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RescueBot/name`.
+            public var name: Swift.String
+            /// Creates a new `RescueBot`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - name:
+            public init(
+                id: Swift.String,
+                name: Swift.String
+            ) {
+                self.id = id
+                self.name = name
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case name
+            }
+            public init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.id = try container.decode(
+                    Swift.String.self,
+                    forKey: .id
+                )
+                self.name = try container.decode(
+                    Swift.String.self,
+                    forKey: .name
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "id",
+                    "name"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/RescueBots`.
+        public struct RescueBots: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RescueBots/bots`.
+            public var bots: [Components.Schemas.RescueBot]
+            /// Creates a new `RescueBots`.
+            ///
+            /// - Parameters:
+            ///   - bots:
+            public init(bots: [Components.Schemas.RescueBot]) {
+                self.bots = bots
+            }
+            public enum CodingKeys: String, CodingKey {
+                case bots
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/RescueCompletedTask`.
+        public struct RescueCompletedTask: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RescueCompletedTask/driver`.
+            @frozen public enum DriverPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case user = "user"
+                case bot = "bot"
+            }
+            /// - Remark: Generated from `#/components/schemas/RescueCompletedTask/driver`.
+            public var driver: Components.Schemas.RescueCompletedTask.DriverPayload
+            /// - Remark: Generated from `#/components/schemas/RescueCompletedTask/execution`.
+            @frozen public enum ExecutionPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case glia = "glia"
+                case laptop = "laptop"
+                case bot = "bot"
+            }
+            /// - Remark: Generated from `#/components/schemas/RescueCompletedTask/execution`.
+            public var execution: Components.Schemas.RescueCompletedTask.ExecutionPayload
+            /// - Remark: Generated from `#/components/schemas/RescueCompletedTask/gliaTaskId`.
+            public var gliaTaskId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RescueCompletedTask/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RescueCompletedTask/saveState`.
+            @frozen public enum SaveStatePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case saved = "saved"
+            }
+            /// - Remark: Generated from `#/components/schemas/RescueCompletedTask/saveState`.
+            public var saveState: Components.Schemas.RescueCompletedTask.SaveStatePayload
+            /// - Remark: Generated from `#/components/schemas/RescueCompletedTask/savedAt`.
+            public var savedAt: Swift.String
+            /// Creates a new `RescueCompletedTask`.
+            ///
+            /// - Parameters:
+            ///   - driver:
+            ///   - execution:
+            ///   - gliaTaskId:
+            ///   - id:
+            ///   - saveState:
+            ///   - savedAt:
+            public init(
+                driver: Components.Schemas.RescueCompletedTask.DriverPayload,
+                execution: Components.Schemas.RescueCompletedTask.ExecutionPayload,
+                gliaTaskId: Swift.String,
+                id: Swift.String,
+                saveState: Components.Schemas.RescueCompletedTask.SaveStatePayload,
+                savedAt: Swift.String
+            ) {
+                self.driver = driver
+                self.execution = execution
+                self.gliaTaskId = gliaTaskId
+                self.id = id
+                self.saveState = saveState
+                self.savedAt = savedAt
+            }
+            public enum CodingKeys: String, CodingKey {
+                case driver
+                case execution
+                case gliaTaskId
+                case id
+                case saveState
+                case savedAt
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/RescueConnection`.
+        public struct RescueConnection: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RescueConnection/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RescueConnection/issuedAt`.
+            public var issuedAt: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RescueConnection/label`.
+            public var label: Swift.String
+            /// Creates a new `RescueConnection`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - issuedAt:
+            ///   - label:
+            public init(
+                id: Swift.String,
+                issuedAt: Swift.String,
+                label: Swift.String
+            ) {
+                self.id = id
+                self.issuedAt = issuedAt
+                self.label = label
+            }
+            public enum CodingKeys: String, CodingKey {
+                case id
+                case issuedAt
+                case label
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/RescueConnectionStatus`.
+        public struct RescueConnectionStatus: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RescueConnectionStatus/connected`.
+            public var connected: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/RescueConnectionStatus/connectionId`.
+            public var connectionId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/RescueConnectionStatus/connections`.
+            public var connections: [Components.Schemas.RescueConnection]
+            /// - Remark: Generated from `#/components/schemas/RescueConnectionStatus/issuedAt`.
+            public var issuedAt: Swift.String?
+            /// Creates a new `RescueConnectionStatus`.
+            ///
+            /// - Parameters:
+            ///   - connected:
+            ///   - connectionId:
+            ///   - connections:
+            ///   - issuedAt:
+            public init(
+                connected: Swift.Bool,
+                connectionId: Swift.String? = nil,
+                connections: [Components.Schemas.RescueConnection],
+                issuedAt: Swift.String? = nil
+            ) {
+                self.connected = connected
+                self.connectionId = connectionId
+                self.connections = connections
+                self.issuedAt = issuedAt
+            }
+            public enum CodingKeys: String, CodingKey {
+                case connected
+                case connectionId
+                case connections
+                case issuedAt
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/RescueConnectionToken`.
+        public struct RescueConnectionToken: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RescueConnectionToken/connectionId`.
+            public var connectionId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RescueConnectionToken/issuedAt`.
+            public var issuedAt: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RescueConnectionToken/token`.
+            public var token: Swift.String
+            /// Creates a new `RescueConnectionToken`.
+            ///
+            /// - Parameters:
+            ///   - connectionId:
+            ///   - issuedAt:
+            ///   - token:
+            public init(
+                connectionId: Swift.String,
+                issuedAt: Swift.String,
+                token: Swift.String
+            ) {
+                self.connectionId = connectionId
+                self.issuedAt = issuedAt
+                self.token = token
+            }
+            public enum CodingKeys: String, CodingKey {
+                case connectionId
+                case issuedAt
+                case token
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/RescueContinuedInWorkspace`.
+        public struct RescueContinuedInWorkspace: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RescueContinuedInWorkspace/botId`.
+            public var botId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RescueContinuedInWorkspace/controlEpoch`.
+            public var controlEpoch: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/RescueContinuedInWorkspace/driver`.
+            @frozen public enum DriverPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case user = "user"
+                case bot = "bot"
+            }
+            /// - Remark: Generated from `#/components/schemas/RescueContinuedInWorkspace/driver`.
+            public var driver: Components.Schemas.RescueContinuedInWorkspace.DriverPayload
+            /// - Remark: Generated from `#/components/schemas/RescueContinuedInWorkspace/execution`.
+            @frozen public enum ExecutionPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case glia = "glia"
+                case botWorkspace = "bot_workspace"
+            }
+            /// - Remark: Generated from `#/components/schemas/RescueContinuedInWorkspace/execution`.
+            public var execution: Components.Schemas.RescueContinuedInWorkspace.ExecutionPayload
+            /// - Remark: Generated from `#/components/schemas/RescueContinuedInWorkspace/gliaTaskId`.
+            public var gliaTaskId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RescueContinuedInWorkspace/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RescueContinuedInWorkspace/pendingExecution`.
+            @frozen public enum PendingExecutionPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case botWorkspace = "bot_workspace"
+            }
+            /// - Remark: Generated from `#/components/schemas/RescueContinuedInWorkspace/pendingExecution`.
+            public var pendingExecution: Components.Schemas.RescueContinuedInWorkspace.PendingExecutionPayload?
+            /// Creates a new `RescueContinuedInWorkspace`.
+            ///
+            /// - Parameters:
+            ///   - botId:
+            ///   - controlEpoch:
+            ///   - driver:
+            ///   - execution:
+            ///   - gliaTaskId:
+            ///   - id:
+            ///   - pendingExecution:
+            public init(
+                botId: Swift.String,
+                controlEpoch: Swift.Int,
+                driver: Components.Schemas.RescueContinuedInWorkspace.DriverPayload,
+                execution: Components.Schemas.RescueContinuedInWorkspace.ExecutionPayload,
+                gliaTaskId: Swift.String,
+                id: Swift.String,
+                pendingExecution: Components.Schemas.RescueContinuedInWorkspace.PendingExecutionPayload? = nil
+            ) {
+                self.botId = botId
+                self.controlEpoch = controlEpoch
+                self.driver = driver
+                self.execution = execution
+                self.gliaTaskId = gliaTaskId
+                self.id = id
+                self.pendingExecution = pendingExecution
+            }
+            public enum CodingKeys: String, CodingKey {
+                case botId
+                case controlEpoch
+                case driver
+                case execution
+                case gliaTaskId
+                case id
+                case pendingExecution
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/RescueControlTaken`.
+        public struct RescueControlTaken: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RescueControlTaken/controlEpoch`.
+            public var controlEpoch: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/RescueControlTaken/driver`.
+            @frozen public enum DriverPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case user = "user"
+            }
+            /// - Remark: Generated from `#/components/schemas/RescueControlTaken/driver`.
+            public var driver: Components.Schemas.RescueControlTaken.DriverPayload
+            /// - Remark: Generated from `#/components/schemas/RescueControlTaken/id`.
+            public var id: Swift.String
+            /// Creates a new `RescueControlTaken`.
+            ///
+            /// - Parameters:
+            ///   - controlEpoch:
+            ///   - driver:
+            ///   - id:
+            public init(
+                controlEpoch: Swift.Int,
+                driver: Components.Schemas.RescueControlTaken.DriverPayload,
+                id: Swift.String
+            ) {
+                self.controlEpoch = controlEpoch
+                self.driver = driver
+                self.id = id
+            }
+            public enum CodingKeys: String, CodingKey {
+                case controlEpoch
+                case driver
+                case id
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/RescueCreatedTask`.
+        public struct RescueCreatedTask: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RescueCreatedTask/controlEpoch`.
+            public var controlEpoch: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/RescueCreatedTask/controlToken`.
+            public var controlToken: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RescueCreatedTask/driver`.
+            @frozen public enum DriverPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case user = "user"
+            }
+            /// - Remark: Generated from `#/components/schemas/RescueCreatedTask/driver`.
+            public var driver: Components.Schemas.RescueCreatedTask.DriverPayload
+            /// - Remark: Generated from `#/components/schemas/RescueCreatedTask/execution`.
+            @frozen public enum ExecutionPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case glia = "glia"
+            }
+            /// - Remark: Generated from `#/components/schemas/RescueCreatedTask/execution`.
+            public var execution: Components.Schemas.RescueCreatedTask.ExecutionPayload
+            /// - Remark: Generated from `#/components/schemas/RescueCreatedTask/gliaTaskId`.
+            public var gliaTaskId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RescueCreatedTask/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RescueCreatedTask/saveState`.
+            @frozen public enum SaveStatePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case none = "none"
+            }
+            /// - Remark: Generated from `#/components/schemas/RescueCreatedTask/saveState`.
+            public var saveState: Components.Schemas.RescueCreatedTask.SaveStatePayload
+            /// - Remark: Generated from `#/components/schemas/RescueCreatedTask/uploadToken`.
+            public var uploadToken: Swift.String
+            /// Creates a new `RescueCreatedTask`.
+            ///
+            /// - Parameters:
+            ///   - controlEpoch:
+            ///   - controlToken:
+            ///   - driver:
+            ///   - execution:
+            ///   - gliaTaskId:
+            ///   - id:
+            ///   - saveState:
+            ///   - uploadToken:
+            public init(
+                controlEpoch: Swift.Double,
+                controlToken: Swift.String,
+                driver: Components.Schemas.RescueCreatedTask.DriverPayload,
+                execution: Components.Schemas.RescueCreatedTask.ExecutionPayload,
+                gliaTaskId: Swift.String,
+                id: Swift.String,
+                saveState: Components.Schemas.RescueCreatedTask.SaveStatePayload,
+                uploadToken: Swift.String
+            ) {
+                self.controlEpoch = controlEpoch
+                self.controlToken = controlToken
+                self.driver = driver
+                self.execution = execution
+                self.gliaTaskId = gliaTaskId
+                self.id = id
+                self.saveState = saveState
+                self.uploadToken = uploadToken
+            }
+            public enum CodingKeys: String, CodingKey {
+                case controlEpoch
+                case controlToken
+                case driver
+                case execution
+                case gliaTaskId
+                case id
+                case saveState
+                case uploadToken
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/RescueDelegated`.
+        public struct RescueDelegated: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RescueDelegated/botId`.
+            public var botId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RescueDelegated/controlEpoch`.
+            public var controlEpoch: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/RescueDelegated/driver`.
+            @frozen public enum DriverPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case bot = "bot"
+            }
+            /// - Remark: Generated from `#/components/schemas/RescueDelegated/driver`.
+            public var driver: Components.Schemas.RescueDelegated.DriverPayload
+            /// - Remark: Generated from `#/components/schemas/RescueDelegated/id`.
+            public var id: Swift.String
+            /// Creates a new `RescueDelegated`.
+            ///
+            /// - Parameters:
+            ///   - botId:
+            ///   - controlEpoch:
+            ///   - driver:
+            ///   - id:
+            public init(
+                botId: Swift.String,
+                controlEpoch: Swift.Int,
+                driver: Components.Schemas.RescueDelegated.DriverPayload,
+                id: Swift.String
+            ) {
+                self.botId = botId
+                self.controlEpoch = controlEpoch
+                self.driver = driver
+                self.id = id
+            }
+            public enum CodingKeys: String, CodingKey {
+                case botId
+                case controlEpoch
+                case driver
+                case id
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/RescueEpochConflict`.
+        public struct RescueEpochConflict: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RescueEpochConflict/controlEpoch`.
+            public var controlEpoch: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/RescueEpochConflict/driver`.
+            @frozen public enum DriverPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case user = "user"
+                case bot = "bot"
+            }
+            /// - Remark: Generated from `#/components/schemas/RescueEpochConflict/driver`.
+            public var driver: Components.Schemas.RescueEpochConflict.DriverPayload
+            /// - Remark: Generated from `#/components/schemas/RescueEpochConflict/error`.
+            @frozen public enum _ErrorPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case epochConflict = "epoch_conflict"
+            }
+            /// - Remark: Generated from `#/components/schemas/RescueEpochConflict/error`.
+            public var error: Components.Schemas.RescueEpochConflict._ErrorPayload
+            /// Creates a new `RescueEpochConflict`.
+            ///
+            /// - Parameters:
+            ///   - controlEpoch:
+            ///   - driver:
+            ///   - error:
+            public init(
+                controlEpoch: Swift.Int,
+                driver: Components.Schemas.RescueEpochConflict.DriverPayload,
+                error: Components.Schemas.RescueEpochConflict._ErrorPayload
+            ) {
+                self.controlEpoch = controlEpoch
+                self.driver = driver
+                self.error = error
+            }
+            public enum CodingKeys: String, CodingKey {
+                case controlEpoch
+                case driver
+                case error
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/RescueLiveTask`.
+        public struct RescueLiveTask: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RescueLiveTask/connected`.
+            public var connected: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/RescueLiveTask/controlEpoch`.
+            public var controlEpoch: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/RescueLiveTask/driver`.
+            @frozen public enum DriverPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case user = "user"
+                case bot = "bot"
+            }
+            /// - Remark: Generated from `#/components/schemas/RescueLiveTask/driver`.
+            public var driver: Components.Schemas.RescueLiveTask.DriverPayload
+            /// - Remark: Generated from `#/components/schemas/RescueLiveTask/state`.
+            public var state: OpenAPIRuntime.OpenAPIValueContainer?
+            /// Creates a new `RescueLiveTask`.
+            ///
+            /// - Parameters:
+            ///   - connected:
+            ///   - controlEpoch:
+            ///   - driver:
+            ///   - state:
+            public init(
+                connected: Swift.Bool,
+                controlEpoch: Swift.Int,
+                driver: Components.Schemas.RescueLiveTask.DriverPayload,
+                state: OpenAPIRuntime.OpenAPIValueContainer? = nil
+            ) {
+                self.connected = connected
+                self.controlEpoch = controlEpoch
+                self.driver = driver
+                self.state = state
+            }
+            public enum CodingKeys: String, CodingKey {
+                case connected
+                case controlEpoch
+                case driver
+                case state
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/RescueRestoredTask`.
+        public struct RescueRestoredTask: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RescueRestoredTask/execution`.
+            @frozen public enum ExecutionPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case laptop = "laptop"
+            }
+            /// - Remark: Generated from `#/components/schemas/RescueRestoredTask/execution`.
+            public var execution: Components.Schemas.RescueRestoredTask.ExecutionPayload
+            /// - Remark: Generated from `#/components/schemas/RescueRestoredTask/gliaTaskId`.
+            public var gliaTaskId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RescueRestoredTask/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RescueRestoredTask/restoredAt`.
+            public var restoredAt: Swift.String
+            /// Creates a new `RescueRestoredTask`.
+            ///
+            /// - Parameters:
+            ///   - execution:
+            ///   - gliaTaskId:
+            ///   - id:
+            ///   - restoredAt:
+            public init(
+                execution: Components.Schemas.RescueRestoredTask.ExecutionPayload,
+                gliaTaskId: Swift.String,
+                id: Swift.String,
+                restoredAt: Swift.String
+            ) {
+                self.execution = execution
+                self.gliaTaskId = gliaTaskId
+                self.id = id
+                self.restoredAt = restoredAt
+            }
+            public enum CodingKeys: String, CodingKey {
+                case execution
+                case gliaTaskId
+                case id
+                case restoredAt
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/RescueSandboxLost`.
+        public struct RescueSandboxLost: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RescueSandboxLost/error`.
+            @frozen public enum _ErrorPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case sandboxLost = "sandbox_lost"
+            }
+            /// - Remark: Generated from `#/components/schemas/RescueSandboxLost/error`.
+            public var error: Components.Schemas.RescueSandboxLost._ErrorPayload
+            /// Creates a new `RescueSandboxLost`.
+            ///
+            /// - Parameters:
+            ///   - error:
+            public init(error: Components.Schemas.RescueSandboxLost._ErrorPayload) {
+                self.error = error
+            }
+            public enum CodingKeys: String, CodingKey {
+                case error
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/RescueScopedConnection`.
+        public struct RescueScopedConnection: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RescueScopedConnection/connectionId`.
+            public var connectionId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RescueScopedConnection/issuedAt`.
+            public var issuedAt: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RescueScopedConnection/status`.
+            @frozen public enum StatusPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case active = "active"
+            }
+            /// - Remark: Generated from `#/components/schemas/RescueScopedConnection/status`.
+            public var status: Components.Schemas.RescueScopedConnection.StatusPayload
+            /// Creates a new `RescueScopedConnection`.
+            ///
+            /// - Parameters:
+            ///   - connectionId:
+            ///   - issuedAt:
+            ///   - status:
+            public init(
+                connectionId: Swift.String,
+                issuedAt: Swift.String,
+                status: Components.Schemas.RescueScopedConnection.StatusPayload
+            ) {
+                self.connectionId = connectionId
+                self.issuedAt = issuedAt
+                self.status = status
+            }
+            public enum CodingKeys: String, CodingKey {
+                case connectionId
+                case issuedAt
+                case status
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/RescueTask`.
+        public struct RescueTask: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RescueTask/artifacts`.
+            public var artifacts: [Components.Schemas.RescueArtifact]
+            /// - Remark: Generated from `#/components/schemas/RescueTask/baseRev`.
+            public var baseRev: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RescueTask/botConversationId`.
+            public var botConversationId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/RescueTask/botId`.
+            public var botId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/RescueTask/branch`.
+            public var branch: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RescueTask/connectionId`.
+            public var connectionId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/RescueTask/controlEpoch`.
+            public var controlEpoch: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/RescueTask/createdAt`.
+            public var createdAt: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RescueTask/cwd`.
+            public var cwd: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RescueTask/driver`.
+            @frozen public enum DriverPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case user = "user"
+                case bot = "bot"
+            }
+            /// - Remark: Generated from `#/components/schemas/RescueTask/driver`.
+            public var driver: Components.Schemas.RescueTask.DriverPayload
+            /// - Remark: Generated from `#/components/schemas/RescueTask/execution`.
+            @frozen public enum ExecutionPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case glia = "glia"
+                case laptop = "laptop"
+                case bot = "bot"
+            }
+            /// - Remark: Generated from `#/components/schemas/RescueTask/execution`.
+            public var execution: Components.Schemas.RescueTask.ExecutionPayload
+            /// - Remark: Generated from `#/components/schemas/RescueTask/gliaTaskId`.
+            public var gliaTaskId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RescueTask/id`.
+            public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RescueTask/repo`.
+            public var repo: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RescueTask/restoredAt`.
+            public var restoredAt: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/RescueTask/sandboxId`.
+            public var sandboxId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/RescueTask/saveState`.
+            @frozen public enum SaveStatePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case none = "none"
+                case saved = "saved"
+            }
+            /// - Remark: Generated from `#/components/schemas/RescueTask/saveState`.
+            public var saveState: Components.Schemas.RescueTask.SaveStatePayload
+            /// - Remark: Generated from `#/components/schemas/RescueTask/savedAt`.
+            public var savedAt: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/RescueTask/sessionId`.
+            public var sessionId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/RescueTask/taskState`.
+            @frozen public enum TaskStatePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case active = "active"
+                case finished = "finished"
+            }
+            /// - Remark: Generated from `#/components/schemas/RescueTask/taskState`.
+            public var taskState: Components.Schemas.RescueTask.TaskStatePayload
+            /// - Remark: Generated from `#/components/schemas/RescueTask/title`.
+            public var title: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/RescueTask/updatedAt`.
+            public var updatedAt: Swift.String
+            /// - Remark: Generated from `#/components/schemas/RescueTask/worktree`.
+            public var worktree: Swift.String?
+            /// Creates a new `RescueTask`.
+            ///
+            /// - Parameters:
+            ///   - artifacts:
+            ///   - baseRev:
+            ///   - botConversationId:
+            ///   - botId:
+            ///   - branch:
+            ///   - connectionId:
+            ///   - controlEpoch:
+            ///   - createdAt:
+            ///   - cwd:
+            ///   - driver:
+            ///   - execution:
+            ///   - gliaTaskId:
+            ///   - id:
+            ///   - repo:
+            ///   - restoredAt:
+            ///   - sandboxId:
+            ///   - saveState:
+            ///   - savedAt:
+            ///   - sessionId:
+            ///   - taskState:
+            ///   - title:
+            ///   - updatedAt:
+            ///   - worktree:
+            public init(
+                artifacts: [Components.Schemas.RescueArtifact],
+                baseRev: Swift.String,
+                botConversationId: Swift.String? = nil,
+                botId: Swift.String? = nil,
+                branch: Swift.String,
+                connectionId: Swift.String? = nil,
+                controlEpoch: Swift.Int,
+                createdAt: Swift.String,
+                cwd: Swift.String,
+                driver: Components.Schemas.RescueTask.DriverPayload,
+                execution: Components.Schemas.RescueTask.ExecutionPayload,
+                gliaTaskId: Swift.String,
+                id: Swift.String,
+                repo: Swift.String,
+                restoredAt: Swift.String? = nil,
+                sandboxId: Swift.String? = nil,
+                saveState: Components.Schemas.RescueTask.SaveStatePayload,
+                savedAt: Swift.String? = nil,
+                sessionId: Swift.String? = nil,
+                taskState: Components.Schemas.RescueTask.TaskStatePayload,
+                title: Swift.String? = nil,
+                updatedAt: Swift.String,
+                worktree: Swift.String? = nil
+            ) {
+                self.artifacts = artifacts
+                self.baseRev = baseRev
+                self.botConversationId = botConversationId
+                self.botId = botId
+                self.branch = branch
+                self.connectionId = connectionId
+                self.controlEpoch = controlEpoch
+                self.createdAt = createdAt
+                self.cwd = cwd
+                self.driver = driver
+                self.execution = execution
+                self.gliaTaskId = gliaTaskId
+                self.id = id
+                self.repo = repo
+                self.restoredAt = restoredAt
+                self.sandboxId = sandboxId
+                self.saveState = saveState
+                self.savedAt = savedAt
+                self.sessionId = sessionId
+                self.taskState = taskState
+                self.title = title
+                self.updatedAt = updatedAt
+                self.worktree = worktree
+            }
+            public enum CodingKeys: String, CodingKey {
+                case artifacts
+                case baseRev
+                case botConversationId
+                case botId
+                case branch
+                case connectionId
+                case controlEpoch
                 case createdAt
-                case executionId
+                case cwd
+                case driver
+                case execution
+                case gliaTaskId
+                case id
+                case repo
+                case restoredAt
+                case sandboxId
+                case saveState
+                case savedAt
+                case sessionId
+                case taskState
+                case title
+                case updatedAt
+                case worktree
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/RescueTasks`.
+        public struct RescueTasks: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RescueTasks/tasks`.
+            public var tasks: [Components.Schemas.RescueTask]
+            /// Creates a new `RescueTasks`.
+            ///
+            /// - Parameters:
+            ///   - tasks:
+            public init(tasks: [Components.Schemas.RescueTask]) {
+                self.tasks = tasks
+            }
+            public enum CodingKeys: String, CodingKey {
+                case tasks
             }
         }
         /// - Remark: Generated from `#/components/schemas/Schedule`.
@@ -9835,41 +7161,6 @@ extension Components {
                 case timeoutSeconds
                 case timezone
                 case timing
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/SchedulePreview`.
-        public struct SchedulePreview: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/SchedulePreview/description`.
-            public var description: Swift.String
-            /// - Remark: Generated from `#/components/schemas/SchedulePreview/isProblem`.
-            public var isProblem: Swift.Bool
-            /// - Remark: Generated from `#/components/schemas/SchedulePreview/nextRunAt`.
-            public var nextRunAt: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/SchedulePreview/text`.
-            public var text: Swift.String
-            /// Creates a new `SchedulePreview`.
-            ///
-            /// - Parameters:
-            ///   - description:
-            ///   - isProblem:
-            ///   - nextRunAt:
-            ///   - text:
-            public init(
-                description: Swift.String,
-                isProblem: Swift.Bool,
-                nextRunAt: Swift.String? = nil,
-                text: Swift.String
-            ) {
-                self.description = description
-                self.isProblem = isProblem
-                self.nextRunAt = nextRunAt
-                self.text = text
-            }
-            public enum CodingKeys: String, CodingKey {
-                case description
-                case isProblem
-                case nextRunAt
-                case text
             }
         }
         /// - Remark: Generated from `#/components/schemas/ScheduleRun`.
@@ -10215,7 +7506,6 @@ extension Components {
             /// - Remark: Generated from `#/components/schemas/SecretStatus/passwordManager`.
             @frozen public enum PasswordManagerPayload: String, Codable, Hashable, Sendable, CaseIterable {
                 case _1password = "1password"
-                case bitwarden = "bitwarden"
                 case _empty_ = ""
             }
             /// The password manager the value is read from; null for a value stored in Crumble or no value.
@@ -10292,162 +7582,6 @@ extension Components {
                 case workspaceMemoryMib
             }
         }
-        /// - Remark: Generated from `#/components/schemas/Skill`.
-        public struct Skill: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/Skill/createdAt`.
-            public var createdAt: Swift.String
-            /// - Remark: Generated from `#/components/schemas/Skill/id`.
-            public var id: Swift.String
-            /// - Remark: Generated from `#/components/schemas/Skill/instructions`.
-            public var instructions: Swift.String
-            /// - Remark: Generated from `#/components/schemas/Skill/name`.
-            public var name: Swift.String
-            /// - Remark: Generated from `#/components/schemas/Skill/updatedAt`.
-            public var updatedAt: Swift.String
-            /// Creates a new `Skill`.
-            ///
-            /// - Parameters:
-            ///   - createdAt:
-            ///   - id:
-            ///   - instructions:
-            ///   - name:
-            ///   - updatedAt:
-            public init(
-                createdAt: Swift.String,
-                id: Swift.String,
-                instructions: Swift.String,
-                name: Swift.String,
-                updatedAt: Swift.String
-            ) {
-                self.createdAt = createdAt
-                self.id = id
-                self.instructions = instructions
-                self.name = name
-                self.updatedAt = updatedAt
-            }
-            public enum CodingKeys: String, CodingKey {
-                case createdAt
-                case id
-                case instructions
-                case name
-                case updatedAt
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/SkillCandidate`.
-        public struct SkillCandidate: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/SkillCandidate/description`.
-            public var description: Swift.String
-            /// - Remark: Generated from `#/components/schemas/SkillCandidate/name`.
-            public var name: Swift.String
-            /// The skill's folder; empty for the root.
-            ///
-            /// - Remark: Generated from `#/components/schemas/SkillCandidate/path`.
-            public var path: Swift.String
-            /// Why a `clash` or `invalid` skill can't be installed.
-            ///
-            /// - Remark: Generated from `#/components/schemas/SkillCandidate/problem`.
-            public var problem: Swift.String?
-            /// The installed skill, for `installed` and `update`.
-            ///
-            /// - Remark: Generated from `#/components/schemas/SkillCandidate/skillId`.
-            public var skillId: Swift.String?
-            /// Files in the folder that won't be imported: only SKILL.md and references/*.md are.
-            ///
-            /// - Remark: Generated from `#/components/schemas/SkillCandidate/skipped`.
-            public var skipped: [Swift.String]
-            /// - Remark: Generated from `#/components/schemas/SkillCandidate/status`.
-            @frozen public enum StatusPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                case new = "new"
-                case installed = "installed"
-                case update = "update"
-                case clash = "clash"
-                case invalid = "invalid"
-            }
-            /// - Remark: Generated from `#/components/schemas/SkillCandidate/status`.
-            public var status: Components.Schemas.SkillCandidate.StatusPayload
-            /// Creates a new `SkillCandidate`.
-            ///
-            /// - Parameters:
-            ///   - description:
-            ///   - name:
-            ///   - path: The skill's folder; empty for the root.
-            ///   - problem: Why a `clash` or `invalid` skill can't be installed.
-            ///   - skillId: The installed skill, for `installed` and `update`.
-            ///   - skipped: Files in the folder that won't be imported: only SKILL.md and references/*.md are.
-            ///   - status:
-            public init(
-                description: Swift.String,
-                name: Swift.String,
-                path: Swift.String,
-                problem: Swift.String? = nil,
-                skillId: Swift.String? = nil,
-                skipped: [Swift.String],
-                status: Components.Schemas.SkillCandidate.StatusPayload
-            ) {
-                self.description = description
-                self.name = name
-                self.path = path
-                self.problem = problem
-                self.skillId = skillId
-                self.skipped = skipped
-                self.status = status
-            }
-            public enum CodingKeys: String, CodingKey {
-                case description
-                case name
-                case path
-                case problem
-                case skillId
-                case skipped
-                case status
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/SkillCheck`.
-        public struct SkillCheck: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/SkillCheck/FailedPayload`.
-            public struct FailedPayloadPayload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/SkillCheck/FailedPayload/branch`.
-                public var branch: Swift.String
-                /// - Remark: Generated from `#/components/schemas/SkillCheck/FailedPayload/message`.
-                public var message: Swift.String
-                /// - Remark: Generated from `#/components/schemas/SkillCheck/FailedPayload/repository`.
-                public var repository: Swift.String
-                /// Creates a new `FailedPayloadPayload`.
-                ///
-                /// - Parameters:
-                ///   - branch:
-                ///   - message:
-                ///   - repository:
-                public init(
-                    branch: Swift.String,
-                    message: Swift.String,
-                    repository: Swift.String
-                ) {
-                    self.branch = branch
-                    self.message = message
-                    self.repository = repository
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case branch
-                    case message
-                    case repository
-                }
-            }
-            /// - Remark: Generated from `#/components/schemas/SkillCheck/failed`.
-            public typealias FailedPayload = [Components.Schemas.SkillCheck.FailedPayloadPayload]
-            /// - Remark: Generated from `#/components/schemas/SkillCheck/failed`.
-            public var failed: Components.Schemas.SkillCheck.FailedPayload
-            /// Creates a new `SkillCheck`.
-            ///
-            /// - Parameters:
-            ///   - failed:
-            public init(failed: Components.Schemas.SkillCheck.FailedPayload) {
-                self.failed = failed
-            }
-            public enum CodingKeys: String, CodingKey {
-                case failed
-            }
-        }
         /// - Remark: Generated from `#/components/schemas/SkillDocument`.
         public struct SkillDocument: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/SkillDocument/content`.
@@ -10471,110 +7605,10 @@ extension Components {
                 case path
             }
         }
-        /// - Remark: Generated from `#/components/schemas/SkillListing`.
-        public struct SkillListing: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/SkillListing/branch`.
-            public var branch: Swift.String
-            /// - Remark: Generated from `#/components/schemas/SkillListing/commit`.
-            public var commit: Swift.String
-            /// Skills beyond the first hundred, not listed.
-            ///
-            /// - Remark: Generated from `#/components/schemas/SkillListing/omitted`.
-            public var omitted: Swift.Int
-            /// - Remark: Generated from `#/components/schemas/SkillListing/path`.
-            public var path: Swift.String
-            /// - Remark: Generated from `#/components/schemas/SkillListing/repository`.
-            public var repository: Swift.String
-            /// - Remark: Generated from `#/components/schemas/SkillListing/skills`.
-            public var skills: [Components.Schemas.SkillCandidate]
-            /// Creates a new `SkillListing`.
-            ///
-            /// - Parameters:
-            ///   - branch:
-            ///   - commit:
-            ///   - omitted: Skills beyond the first hundred, not listed.
-            ///   - path:
-            ///   - repository:
-            ///   - skills:
-            public init(
-                branch: Swift.String,
-                commit: Swift.String,
-                omitted: Swift.Int,
-                path: Swift.String,
-                repository: Swift.String,
-                skills: [Components.Schemas.SkillCandidate]
-            ) {
-                self.branch = branch
-                self.commit = commit
-                self.omitted = omitted
-                self.path = path
-                self.repository = repository
-                self.skills = skills
-            }
-            public enum CodingKeys: String, CodingKey {
-                case branch
-                case commit
-                case omitted
-                case path
-                case repository
-                case skills
-            }
-        }
-        /// Where an installed skill came from. Installed skills are read-only.
-        ///
-        /// - Remark: Generated from `#/components/schemas/SkillOrigin`.
-        public struct SkillOrigin: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/SkillOrigin/branch`.
-            public var branch: Swift.String
-            /// - Remark: Generated from `#/components/schemas/SkillOrigin/commit`.
-            public var commit: Swift.String
-            /// Fingerprint of the imported files; an update is available when upstream's differs.
-            ///
-            /// - Remark: Generated from `#/components/schemas/SkillOrigin/digest`.
-            public var digest: Swift.String
-            /// The skill's folder; empty for the root.
-            ///
-            /// - Remark: Generated from `#/components/schemas/SkillOrigin/path`.
-            public var path: Swift.String
-            /// `owner/repo`.
-            ///
-            /// - Remark: Generated from `#/components/schemas/SkillOrigin/repository`.
-            public var repository: Swift.String
-            /// Creates a new `SkillOrigin`.
-            ///
-            /// - Parameters:
-            ///   - branch:
-            ///   - commit:
-            ///   - digest: Fingerprint of the imported files; an update is available when upstream's differs.
-            ///   - path: The skill's folder; empty for the root.
-            ///   - repository: `owner/repo`.
-            public init(
-                branch: Swift.String,
-                commit: Swift.String,
-                digest: Swift.String,
-                path: Swift.String,
-                repository: Swift.String
-            ) {
-                self.branch = branch
-                self.commit = commit
-                self.digest = digest
-                self.path = path
-                self.repository = repository
-            }
-            public enum CodingKeys: String, CodingKey {
-                case branch
-                case commit
-                case digest
-                case path
-                case repository
-            }
-        }
         /// - Remark: Generated from `#/components/schemas/SkillPackage`.
         public struct SkillPackage: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/SkillPackage/agentId`.
             public var agentId: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/SkillPackage/copiedFromSkillId`.
-            public var copiedFromSkillId: Swift.String?
             /// - Remark: Generated from `#/components/schemas/SkillPackage/createdAt`.
             public var createdAt: Swift.String
             /// - Remark: Generated from `#/components/schemas/SkillPackage/createdBy`.
@@ -10596,20 +7630,10 @@ extension Components {
             public var lastUsedAt: Swift.String?
             /// - Remark: Generated from `#/components/schemas/SkillPackage/name`.
             public var name: Swift.String
-            /// - Remark: Generated from `#/components/schemas/SkillPackage/origin`.
-            public var origin: Components.Schemas.SkillOrigin?
             /// - Remark: Generated from `#/components/schemas/SkillPackage/pinned`.
             public var pinned: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/SkillPackage/sourceExecutionId`.
             public var sourceExecutionId: Swift.String?
-            /// - Remark: Generated from `#/components/schemas/SkillPackage/state`.
-            @frozen public enum StatePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                case active = "active"
-                case stale = "stale"
-                case archived = "archived"
-            }
-            /// - Remark: Generated from `#/components/schemas/SkillPackage/state`.
-            public var state: Components.Schemas.SkillPackage.StatePayload
             /// - Remark: Generated from `#/components/schemas/SkillPackage/updatedAt`.
             public var updatedAt: Swift.String
             /// - Remark: Generated from `#/components/schemas/SkillPackage/useCount`.
@@ -10618,7 +7642,6 @@ extension Components {
             ///
             /// - Parameters:
             ///   - agentId:
-            ///   - copiedFromSkillId:
             ///   - createdAt:
             ///   - createdBy:
             ///   - description:
@@ -10627,15 +7650,12 @@ extension Components {
             ///   - instructions:
             ///   - lastUsedAt:
             ///   - name:
-            ///   - origin:
             ///   - pinned:
             ///   - sourceExecutionId:
-            ///   - state:
             ///   - updatedAt:
             ///   - useCount:
             public init(
                 agentId: Swift.String? = nil,
-                copiedFromSkillId: Swift.String? = nil,
                 createdAt: Swift.String,
                 createdBy: Components.Schemas.SkillPackage.CreatedByPayload,
                 description: Swift.String,
@@ -10644,15 +7664,12 @@ extension Components {
                 instructions: Swift.String,
                 lastUsedAt: Swift.String? = nil,
                 name: Swift.String,
-                origin: Components.Schemas.SkillOrigin? = nil,
                 pinned: Swift.Bool,
                 sourceExecutionId: Swift.String? = nil,
-                state: Components.Schemas.SkillPackage.StatePayload,
                 updatedAt: Swift.String,
                 useCount: Swift.Int
             ) {
                 self.agentId = agentId
-                self.copiedFromSkillId = copiedFromSkillId
                 self.createdAt = createdAt
                 self.createdBy = createdBy
                 self.description = description
@@ -10661,16 +7678,13 @@ extension Components {
                 self.instructions = instructions
                 self.lastUsedAt = lastUsedAt
                 self.name = name
-                self.origin = origin
                 self.pinned = pinned
                 self.sourceExecutionId = sourceExecutionId
-                self.state = state
                 self.updatedAt = updatedAt
                 self.useCount = useCount
             }
             public enum CodingKeys: String, CodingKey {
                 case agentId
-                case copiedFromSkillId
                 case createdAt
                 case createdBy
                 case description
@@ -10679,72 +7693,10 @@ extension Components {
                 case instructions
                 case lastUsedAt
                 case name
-                case origin
                 case pinned
                 case sourceExecutionId
-                case state
                 case updatedAt
                 case useCount
-            }
-        }
-        /// The newer upstream commit of an installed skill.
-        ///
-        /// - Remark: Generated from `#/components/schemas/SkillUpdate`.
-        public struct SkillUpdate: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/SkillUpdate/commit`.
-            public var commit: Swift.String
-            /// The skill's folder is gone from the branch.
-            ///
-            /// - Remark: Generated from `#/components/schemas/SkillUpdate/removed`.
-            public var removed: Swift.Bool
-            /// Creates a new `SkillUpdate`.
-            ///
-            /// - Parameters:
-            ///   - commit:
-            ///   - removed: The skill's folder is gone from the branch.
-            public init(
-                commit: Swift.String,
-                removed: Swift.Bool
-            ) {
-                self.commit = commit
-                self.removed = removed
-            }
-            public enum CodingKeys: String, CodingKey {
-                case commit
-                case removed
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/SpokenExecution`.
-        public struct SpokenExecution: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/SpokenExecution/execution`.
-            public var execution: Components.Schemas.Execution
-            /// True when the bot asked to end the call: hang up once the reply was read aloud, then report the end with reason hungUp.
-            ///
-            /// - Remark: Generated from `#/components/schemas/SpokenExecution/hangUp`.
-            public var hangUp: Swift.Bool
-            /// The bot's reply, read by the message's submission; null unless the execution's status is done. A failed or cancelled execution never gets one.
-            ///
-            /// - Remark: Generated from `#/components/schemas/SpokenExecution/reply`.
-            public var reply: [Swift.String]?
-            /// Creates a new `SpokenExecution`.
-            ///
-            /// - Parameters:
-            ///   - execution:
-            ///   - hangUp: True when the bot asked to end the call: hang up once the reply was read aloud, then report the end with reason hungUp.
-            ///   - reply: The bot's reply, read by the message's submission; null unless the execution's status is done. A failed or cancelled execution never gets one.
-            public init(
-                execution: Components.Schemas.Execution,
-                hangUp: Swift.Bool,
-                reply: [Swift.String]? = nil
-            ) {
-                self.execution = execution
-                self.hangUp = hangUp
-                self.reply = reply
-            }
-            public enum CodingKeys: String, CodingKey {
-                case execution
-                case hangUp
-                case reply
             }
         }
         /// - Remark: Generated from `#/components/schemas/TranscriptBlock`.
@@ -10827,52 +7779,6 @@ extension Components {
         public struct TranscriptMessage: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/TranscriptMessage/blocks`.
             public var blocks: [Components.Schemas.TranscriptBlock]?
-            /// On a `call-started` or `call-ended` event: the call.
-            ///
-            /// - Remark: Generated from `#/components/schemas/TranscriptMessage/call`.
-            public struct CallPayload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/TranscriptMessage/call/callId`.
-                public var callId: Swift.String
-                /// Set on an outside call, which the bot placed to someone other than the owner: who it called. A call-started event then reads as the bot calling the callee, its content the opening.
-                ///
-                /// - Remark: Generated from `#/components/schemas/TranscriptMessage/call/callee`.
-                public var callee: Swift.String?
-                /// outbound: the bot called the owner, or the callee of an outside call.
-                ///
-                /// - Remark: Generated from `#/components/schemas/TranscriptMessage/call/direction`.
-                @frozen public enum DirectionPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                    case inbound = "inbound"
-                    case outbound = "outbound"
-                }
-                /// outbound: the bot called the owner, or the callee of an outside call.
-                ///
-                /// - Remark: Generated from `#/components/schemas/TranscriptMessage/call/direction`.
-                public var direction: Components.Schemas.TranscriptMessage.CallPayload.DirectionPayload
-                /// Creates a new `CallPayload`.
-                ///
-                /// - Parameters:
-                ///   - callId:
-                ///   - callee: Set on an outside call, which the bot placed to someone other than the owner: who it called. A call-started event then reads as the bot calling the callee, its content the opening.
-                ///   - direction: outbound: the bot called the owner, or the callee of an outside call.
-                public init(
-                    callId: Swift.String,
-                    callee: Swift.String? = nil,
-                    direction: Components.Schemas.TranscriptMessage.CallPayload.DirectionPayload
-                ) {
-                    self.callId = callId
-                    self.callee = callee
-                    self.direction = direction
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case callId
-                    case callee
-                    case direction
-                }
-            }
-            /// On a `call-started` or `call-ended` event: the call.
-            ///
-            /// - Remark: Generated from `#/components/schemas/TranscriptMessage/call`.
-            public var call: Components.Schemas.TranscriptMessage.CallPayload?
             /// - Remark: Generated from `#/components/schemas/TranscriptMessage/communication`.
             public var communication: Components.Schemas.BotCommunication?
             /// - Remark: Generated from `#/components/schemas/TranscriptMessage/content`.
@@ -10986,35 +7892,6 @@ extension Components {
             public typealias FilesPayload = [Components.Schemas.TranscriptMessage.FilesPayloadPayload]
             /// - Remark: Generated from `#/components/schemas/TranscriptMessage/files`.
             public var files: Components.Schemas.TranscriptMessage.FilesPayload?
-            /// On a `held-action` event: the desktop job action waiting for the owner. Its state is under `/v1/agents/{id}/held-actions`.
-            ///
-            /// - Remark: Generated from `#/components/schemas/TranscriptMessage/heldAction`.
-            public struct HeldActionPayload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/TranscriptMessage/heldAction/id`.
-                public var id: Swift.String
-                /// - Remark: Generated from `#/components/schemas/TranscriptMessage/heldAction/job`.
-                public var job: Swift.String
-                /// Creates a new `HeldActionPayload`.
-                ///
-                /// - Parameters:
-                ///   - id:
-                ///   - job:
-                public init(
-                    id: Swift.String,
-                    job: Swift.String
-                ) {
-                    self.id = id
-                    self.job = job
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case id
-                    case job
-                }
-            }
-            /// On a `held-action` event: the desktop job action waiting for the owner. Its state is under `/v1/agents/{id}/held-actions`.
-            ///
-            /// - Remark: Generated from `#/components/schemas/TranscriptMessage/heldAction`.
-            public var heldAction: Components.Schemas.TranscriptMessage.HeldActionPayload?
             /// - Remark: Generated from `#/components/schemas/TranscriptMessage/id`.
             public var id: Swift.String
             /// - Remark: Generated from `#/components/schemas/TranscriptMessage/isError`.
@@ -11066,7 +7943,7 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/TranscriptMessage/jobQuestion`.
             public var jobQuestion: Components.Schemas.TranscriptMessage.JobQuestionPayload?
-            /// The entry's kind. Events include bot-message, job-question, held-action, job-failure, reset, compaction, call-started (content: the greeting of a call the bot placed, or Call started), and call-ended (content: how the call ended, when it woke no bot turn). Clients may receive other values later.
+            /// The entry's kind. Events include bot-message, job-question, held-action, job-failure, reset, and compaction. Clients may receive other values later.
             ///
             /// - Remark: Generated from `#/components/schemas/TranscriptMessage/kind`.
             public var kind: Swift.String?
@@ -11132,35 +8009,6 @@ extension Components {
                     }
                     /// - Remark: Generated from `#/components/schemas/TranscriptMessage/ReplyReferencesPayload/surface/case2`.
                     case case2(Components.Schemas.TranscriptMessage.ReplyReferencesPayloadPayload.SurfacePayload.Case2Payload)
-                    /// - Remark: Generated from `#/components/schemas/TranscriptMessage/ReplyReferencesPayload/surface/case3`.
-                    public struct Case3Payload: Codable, Hashable, Sendable {
-                        /// - Remark: Generated from `#/components/schemas/TranscriptMessage/ReplyReferencesPayload/surface/case3/actionId`.
-                        public var actionId: Swift.String
-                        /// - Remark: Generated from `#/components/schemas/TranscriptMessage/ReplyReferencesPayload/surface/case3/kind`.
-                        @frozen public enum KindPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                            case heldAction = "held-action"
-                        }
-                        /// - Remark: Generated from `#/components/schemas/TranscriptMessage/ReplyReferencesPayload/surface/case3/kind`.
-                        public var kind: Components.Schemas.TranscriptMessage.ReplyReferencesPayloadPayload.SurfacePayload.Case3Payload.KindPayload
-                        /// Creates a new `Case3Payload`.
-                        ///
-                        /// - Parameters:
-                        ///   - actionId:
-                        ///   - kind:
-                        public init(
-                            actionId: Swift.String,
-                            kind: Components.Schemas.TranscriptMessage.ReplyReferencesPayloadPayload.SurfacePayload.Case3Payload.KindPayload
-                        ) {
-                            self.actionId = actionId
-                            self.kind = kind
-                        }
-                        public enum CodingKeys: String, CodingKey {
-                            case actionId
-                            case kind
-                        }
-                    }
-                    /// - Remark: Generated from `#/components/schemas/TranscriptMessage/ReplyReferencesPayload/surface/case3`.
-                    case case3(Components.Schemas.TranscriptMessage.ReplyReferencesPayloadPayload.SurfacePayload.Case3Payload)
                     public init(from decoder: any Swift.Decoder) throws {
                         var errors: [any Swift.Error] = []
                         do {
@@ -11171,12 +8019,6 @@ extension Components {
                         }
                         do {
                             self = .case2(try .init(from: decoder))
-                            return
-                        } catch {
-                            errors.append(error)
-                        }
-                        do {
-                            self = .case3(try .init(from: decoder))
                             return
                         } catch {
                             errors.append(error)
@@ -11192,8 +8034,6 @@ extension Components {
                         case let .case1(value):
                             try value.encode(to: encoder)
                         case let .case2(value):
-                            try value.encode(to: encoder)
-                        case let .case3(value):
                             try value.encode(to: encoder)
                         }
                     }
@@ -11227,37 +8067,6 @@ extension Components {
             public var requestId: Swift.String?
             /// - Remark: Generated from `#/components/schemas/TranscriptMessage/role`.
             public var role: Swift.String
-            /// - Remark: Generated from `#/components/schemas/TranscriptMessage/SourcesPayload`.
-            public struct SourcesPayloadPayload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/TranscriptMessage/SourcesPayload/title`.
-                public var title: Swift.String
-                /// - Remark: Generated from `#/components/schemas/TranscriptMessage/SourcesPayload/url`.
-                public var url: Swift.String
-                /// Creates a new `SourcesPayloadPayload`.
-                ///
-                /// - Parameters:
-                ///   - title:
-                ///   - url:
-                public init(
-                    title: Swift.String,
-                    url: Swift.String
-                ) {
-                    self.title = title
-                    self.url = url
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case title
-                    case url
-                }
-            }
-            /// In a group chat, the pages the sending bot searched or read in the turn that wrote the message.
-            ///
-            /// - Remark: Generated from `#/components/schemas/TranscriptMessage/sources`.
-            public typealias SourcesPayload = [Components.Schemas.TranscriptMessage.SourcesPayloadPayload]
-            /// In a group chat, the pages the sending bot searched or read in the turn that wrote the message.
-            ///
-            /// - Remark: Generated from `#/components/schemas/TranscriptMessage/sources`.
-            public var sources: Components.Schemas.TranscriptMessage.SourcesPayload?
             /// - Remark: Generated from `#/components/schemas/TranscriptMessage/stopReason`.
             public var stopReason: Swift.String?
             /// - Remark: Generated from `#/components/schemas/TranscriptMessage/timestamp`.
@@ -11274,16 +8083,14 @@ extension Components {
             ///
             /// - Parameters:
             ///   - blocks:
-            ///   - call: On a `call-started` or `call-ended` event: the call.
             ///   - communication:
             ///   - content:
             ///   - entryId:
             ///   - files:
-            ///   - heldAction: On a `held-action` event: the desktop job action waiting for the owner. Its state is under `/v1/agents/{id}/held-actions`.
             ///   - id:
             ///   - isError:
             ///   - jobQuestion: On a `job-question` event: the job that asked the owner the question in `content`. Whether it still waits is the job's `question` in its listing.
-            ///   - kind: The entry's kind. Events include bot-message, job-question, held-action, job-failure, reset, compaction, call-started (content: the greeting of a call the bot placed, or Call started), and call-ended (content: how the call ended, when it woke no bot turn). Clients may receive other values later.
+            ///   - kind: The entry's kind. Events include bot-message, job-question, held-action, job-failure, reset, and compaction. Clients may receive other values later.
             ///   - origin:
             ///   - presentation:
             ///   - replyPreview:
@@ -11291,7 +8098,6 @@ extension Components {
             ///   - replyTo:
             ///   - requestId:
             ///   - role:
-            ///   - sources: In a group chat, the pages the sending bot searched or read in the turn that wrote the message.
             ///   - stopReason:
             ///   - timestamp:
             ///   - toolCallId:
@@ -11299,12 +8105,10 @@ extension Components {
             ///   - toolName:
             public init(
                 blocks: [Components.Schemas.TranscriptBlock]? = nil,
-                call: Components.Schemas.TranscriptMessage.CallPayload? = nil,
                 communication: Components.Schemas.BotCommunication? = nil,
                 content: Swift.String,
                 entryId: Swift.String,
                 files: Components.Schemas.TranscriptMessage.FilesPayload? = nil,
-                heldAction: Components.Schemas.TranscriptMessage.HeldActionPayload? = nil,
                 id: Swift.String,
                 isError: Swift.Bool? = nil,
                 jobQuestion: Components.Schemas.TranscriptMessage.JobQuestionPayload? = nil,
@@ -11316,7 +8120,6 @@ extension Components {
                 replyTo: Swift.String? = nil,
                 requestId: Swift.String? = nil,
                 role: Swift.String,
-                sources: Components.Schemas.TranscriptMessage.SourcesPayload? = nil,
                 stopReason: Swift.String? = nil,
                 timestamp: Swift.Double? = nil,
                 toolCallId: Swift.String? = nil,
@@ -11324,12 +8127,10 @@ extension Components {
                 toolName: Swift.String? = nil
             ) {
                 self.blocks = blocks
-                self.call = call
                 self.communication = communication
                 self.content = content
                 self.entryId = entryId
                 self.files = files
-                self.heldAction = heldAction
                 self.id = id
                 self.isError = isError
                 self.jobQuestion = jobQuestion
@@ -11341,7 +8142,6 @@ extension Components {
                 self.replyTo = replyTo
                 self.requestId = requestId
                 self.role = role
-                self.sources = sources
                 self.stopReason = stopReason
                 self.timestamp = timestamp
                 self.toolCallId = toolCallId
@@ -11350,12 +8150,10 @@ extension Components {
             }
             public enum CodingKeys: String, CodingKey {
                 case blocks
-                case call
                 case communication
                 case content
                 case entryId
                 case files
-                case heldAction
                 case id
                 case isError
                 case jobQuestion
@@ -11367,7 +8165,6 @@ extension Components {
                 case replyTo
                 case requestId
                 case role
-                case sources
                 case stopReason
                 case timestamp
                 case toolCallId
@@ -11544,396 +8341,104 @@ extension Components {
                 case file
             }
         }
-        /// - Remark: Generated from `#/components/schemas/VisionChoice`.
-        public struct VisionChoice: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/VisionChoice/model`.
-            public var model: Swift.String
-            /// - Remark: Generated from `#/components/schemas/VisionChoice/name`.
-            public var name: Swift.String
-            /// - Remark: Generated from `#/components/schemas/VisionChoice/provider`.
-            public var provider: Swift.String
-            /// Creates a new `VisionChoice`.
-            ///
-            /// - Parameters:
-            ///   - model:
-            ///   - name:
-            ///   - provider:
-            public init(
-                model: Swift.String,
-                name: Swift.String,
-                provider: Swift.String
-            ) {
-                self.model = model
-                self.name = name
-                self.provider = provider
-            }
-            public enum CodingKeys: String, CodingKey {
-                case model
-                case name
-                case provider
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/VisionModel`.
-        public struct VisionModel: Codable, Hashable, Sendable {
-            /// The chat models that read images and that the account's provider keys reach.
-            ///
-            /// - Remark: Generated from `#/components/schemas/VisionModel/choices`.
-            public var choices: [Components.Schemas.VisionChoice]
-            /// The model that describes images for bots whose model can't read them. Null when off: such bots refuse images in their chat and get only an image's name in group chats.
-            ///
-            /// - Remark: Generated from `#/components/schemas/VisionModel/visionModel`.
-            public struct VisionModelPayload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/VisionModel/visionModel/model`.
+        /// - Remark: Generated from `#/components/schemas/Usage`.
+        public struct Usage: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/Usage/ModelsPayload`.
+            public struct ModelsPayloadPayload: Codable, Hashable, Sendable {
+                /// US dollars. Zero for subscription-billed providers.
+                ///
+                /// - Remark: Generated from `#/components/schemas/Usage/ModelsPayload/cost`.
+                public var cost: Swift.Double
+                /// - Remark: Generated from `#/components/schemas/Usage/ModelsPayload/model`.
                 public var model: Swift.String
-                /// - Remark: Generated from `#/components/schemas/VisionModel/visionModel/provider`.
+                /// - Remark: Generated from `#/components/schemas/Usage/ModelsPayload/provider`.
                 public var provider: Swift.String
-                /// Creates a new `VisionModelPayload`.
+                /// - Remark: Generated from `#/components/schemas/Usage/ModelsPayload/tokens`.
+                public var tokens: Swift.Double
+                /// Creates a new `ModelsPayloadPayload`.
                 ///
                 /// - Parameters:
+                ///   - cost: US dollars. Zero for subscription-billed providers.
                 ///   - model:
                 ///   - provider:
+                ///   - tokens:
                 public init(
+                    cost: Swift.Double,
                     model: Swift.String,
-                    provider: Swift.String
+                    provider: Swift.String,
+                    tokens: Swift.Double
                 ) {
+                    self.cost = cost
                     self.model = model
                     self.provider = provider
+                    self.tokens = tokens
                 }
                 public enum CodingKeys: String, CodingKey {
+                    case cost
                     case model
                     case provider
+                    case tokens
                 }
             }
-            /// The model that describes images for bots whose model can't read them. Null when off: such bots refuse images in their chat and get only an image's name in group chats.
-            ///
-            /// - Remark: Generated from `#/components/schemas/VisionModel/visionModel`.
-            public var visionModel: Components.Schemas.VisionModel.VisionModelPayload?
-            /// Creates a new `VisionModel`.
-            ///
-            /// - Parameters:
-            ///   - choices: The chat models that read images and that the account's provider keys reach.
-            ///   - visionModel: The model that describes images for bots whose model can't read them. Null when off: such bots refuse images in their chat and get only an image's name in group chats.
-            public init(
-                choices: [Components.Schemas.VisionChoice],
-                visionModel: Components.Schemas.VisionModel.VisionModelPayload? = nil
-            ) {
-                self.choices = choices
-                self.visionModel = visionModel
-            }
-            public enum CodingKeys: String, CodingKey {
-                case choices
-                case visionModel
-            }
-        }
-        /// The call's turn was aborted or its wait ran out: hang up if it still rings.
-        ///
-        /// - Remark: Generated from `#/components/schemas/VoiceCallCancelEvent`.
-        public struct VoiceCallCancelEvent: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/VoiceCallCancelEvent/callId`.
-            public var callId: Swift.String
-            /// Creates a new `VoiceCallCancelEvent`.
-            ///
-            /// - Parameters:
-            ///   - callId:
-            public init(callId: Swift.String) {
-                self.callId = callId
-            }
-            public enum CodingKeys: String, CodingKey {
-                case callId
-            }
-        }
-        /// A bot asks to call the owner, or someone else after the owner approved it. Sent only to a stream opened with calls=true, and sent again after a reconnect until the call is acknowledged; ignore a callId you already dial.
-        ///
-        /// - Remark: Generated from `#/components/schemas/VoiceCallEvent`.
-        public struct VoiceCallEvent: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/VoiceCallEvent/callId`.
-            public var callId: Swift.String
-            /// What the bot says when the call is answered: for an outside call, the opening the owner approved, to be spoken verbatim.
-            ///
-            /// - Remark: Generated from `#/components/schemas/VoiceCallEvent/greeting`.
-            public var greeting: Swift.String
-            /// Who is called: owner, or outside, someone other than the owner after the owner approved the bot's call request. Absent means owner. Dial an outside call only when the voice gateway's own config allows it, else report it failed.
-            ///
-            /// - Remark: Generated from `#/components/schemas/VoiceCallEvent/party`.
-            @frozen public enum PartyPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                case owner = "owner"
-                case outside = "outside"
-            }
-            /// Who is called: owner, or outside, someone other than the owner after the owner approved the bot's call request. Absent means owner. Dial an outside call only when the voice gateway's own config allows it, else report it failed.
-            ///
-            /// - Remark: Generated from `#/components/schemas/VoiceCallEvent/party`.
-            public var party: Components.Schemas.VoiceCallEvent.PartyPayload?
-            /// The number to dial: for a call to the owner, the first in the owner's list; for an outside call, the number the owner approved, digits with an optional leading +.
-            ///
-            /// - Remark: Generated from `#/components/schemas/VoiceCallEvent/to`.
-            public var to: Swift.String
-            /// The line the call is placed from.
-            ///
-            /// - Remark: Generated from `#/components/schemas/VoiceCallEvent/username`.
-            public var username: Swift.String
-            /// Creates a new `VoiceCallEvent`.
-            ///
-            /// - Parameters:
-            ///   - callId:
-            ///   - greeting: What the bot says when the call is answered: for an outside call, the opening the owner approved, to be spoken verbatim.
-            ///   - party: Who is called: owner, or outside, someone other than the owner after the owner approved the bot's call request. Absent means owner. Dial an outside call only when the voice gateway's own config allows it, else report it failed.
-            ///   - to: The number to dial: for a call to the owner, the first in the owner's list; for an outside call, the number the owner approved, digits with an optional leading +.
-            ///   - username: The line the call is placed from.
-            public init(
-                callId: Swift.String,
-                greeting: Swift.String,
-                party: Components.Schemas.VoiceCallEvent.PartyPayload? = nil,
-                to: Swift.String,
-                username: Swift.String
-            ) {
-                self.callId = callId
-                self.greeting = greeting
-                self.party = party
-                self.to = to
-                self.username = username
-            }
-            public enum CodingKeys: String, CodingKey {
-                case callId
-                case greeting
-                case party
-                case to
-                case username
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/VoiceCallReport`.
-        @frozen public enum VoiceCallReport: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/VoiceCallReport/case1`.
-            public struct Case1Payload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/VoiceCallReport/case1/error`.
-                public var error: Swift.String?
-                /// For a call a bot placed: ringing acknowledges it as soon as dialing starts; the others settle it.
+            /// - Remark: Generated from `#/components/schemas/Usage/models`.
+            public typealias ModelsPayload = [Components.Schemas.Usage.ModelsPayloadPayload]
+            /// - Remark: Generated from `#/components/schemas/Usage/models`.
+            public var models: Components.Schemas.Usage.ModelsPayload
+            /// - Remark: Generated from `#/components/schemas/Usage/ToolsPayload`.
+            public struct ToolsPayloadPayload: Codable, Hashable, Sendable {
+                /// US dollars. Zero for subscription-billed providers.
                 ///
-                /// - Remark: Generated from `#/components/schemas/VoiceCallReport/case1/outcome`.
-                @frozen public enum OutcomePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                    case ringing = "ringing"
-                    case answered = "answered"
-                    case unanswered = "unanswered"
-                    case busy = "busy"
-                    case failed = "failed"
-                }
-                /// For a call a bot placed: ringing acknowledges it as soon as dialing starts; the others settle it.
-                ///
-                /// - Remark: Generated from `#/components/schemas/VoiceCallReport/case1/outcome`.
-                public var outcome: Components.Schemas.VoiceCallReport.Case1Payload.OutcomePayload
-                /// Creates a new `Case1Payload`.
+                /// - Remark: Generated from `#/components/schemas/Usage/ToolsPayload/cost`.
+                public var cost: Swift.Double
+                /// - Remark: Generated from `#/components/schemas/Usage/ToolsPayload/name`.
+                public var name: Swift.String
+                /// - Remark: Generated from `#/components/schemas/Usage/ToolsPayload/tokens`.
+                public var tokens: Swift.Double
+                /// Creates a new `ToolsPayloadPayload`.
                 ///
                 /// - Parameters:
-                ///   - error:
-                ///   - outcome: For a call a bot placed: ringing acknowledges it as soon as dialing starts; the others settle it.
+                ///   - cost: US dollars. Zero for subscription-billed providers.
+                ///   - name:
+                ///   - tokens:
                 public init(
-                    error: Swift.String? = nil,
-                    outcome: Components.Schemas.VoiceCallReport.Case1Payload.OutcomePayload
+                    cost: Swift.Double,
+                    name: Swift.String,
+                    tokens: Swift.Double
                 ) {
-                    self.error = error
-                    self.outcome = outcome
+                    self.cost = cost
+                    self.name = name
+                    self.tokens = tokens
                 }
                 public enum CodingKeys: String, CodingKey {
-                    case error
-                    case outcome
-                }
-                public init(from decoder: any Swift.Decoder) throws {
-                    let container = try decoder.container(keyedBy: CodingKeys.self)
-                    self.error = try container.decodeIfPresent(
-                        Swift.String.self,
-                        forKey: .error
-                    )
-                    self.outcome = try container.decode(
-                        Components.Schemas.VoiceCallReport.Case1Payload.OutcomePayload.self,
-                        forKey: .outcome
-                    )
-                    try decoder.ensureNoAdditionalProperties(knownKeys: [
-                        "error",
-                        "outcome"
-                    ])
+                    case cost
+                    case name
+                    case tokens
                 }
             }
-            /// - Remark: Generated from `#/components/schemas/VoiceCallReport/case1`.
-            case case1(Components.Schemas.VoiceCallReport.Case1Payload)
-            /// - Remark: Generated from `#/components/schemas/VoiceCallReport/case2`.
-            public struct Case2Payload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/VoiceCallReport/case2/error`.
-                public var error: Swift.String?
-                /// A started call ended. Accepted for an active, ended, or unknown call; an unknown one can't be started afterwards.
-                ///
-                /// - Remark: Generated from `#/components/schemas/VoiceCallReport/case2/outcome`.
-                @frozen public enum OutcomePayload: String, Codable, Hashable, Sendable, CaseIterable {
-                    case ended = "ended"
-                }
-                /// A started call ended. Accepted for an active, ended, or unknown call; an unknown one can't be started afterwards.
-                ///
-                /// - Remark: Generated from `#/components/schemas/VoiceCallReport/case2/outcome`.
-                public var outcome: Components.Schemas.VoiceCallReport.Case2Payload.OutcomePayload
-                /// hungUp: the media ended or the dialog closed. maxDuration: the call reached its maximum length. failed: any other error. stopping: the voice gateway shut down.
-                ///
-                /// - Remark: Generated from `#/components/schemas/VoiceCallReport/case2/reason`.
-                @frozen public enum ReasonPayload: String, Codable, Hashable, Sendable, CaseIterable {
-                    case hungUp = "hungUp"
-                    case maxDuration = "maxDuration"
-                    case failed = "failed"
-                    case stopping = "stopping"
-                }
-                /// hungUp: the media ended or the dialog closed. maxDuration: the call reached its maximum length. failed: any other error. stopping: the voice gateway shut down.
-                ///
-                /// - Remark: Generated from `#/components/schemas/VoiceCallReport/case2/reason`.
-                public var reason: Components.Schemas.VoiceCallReport.Case2Payload.ReasonPayload
-                /// Creates a new `Case2Payload`.
-                ///
-                /// - Parameters:
-                ///   - error:
-                ///   - outcome: A started call ended. Accepted for an active, ended, or unknown call; an unknown one can't be started afterwards.
-                ///   - reason: hungUp: the media ended or the dialog closed. maxDuration: the call reached its maximum length. failed: any other error. stopping: the voice gateway shut down.
-                public init(
-                    error: Swift.String? = nil,
-                    outcome: Components.Schemas.VoiceCallReport.Case2Payload.OutcomePayload,
-                    reason: Components.Schemas.VoiceCallReport.Case2Payload.ReasonPayload
-                ) {
-                    self.error = error
-                    self.outcome = outcome
-                    self.reason = reason
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case error
-                    case outcome
-                    case reason
-                }
-                public init(from decoder: any Swift.Decoder) throws {
-                    let container = try decoder.container(keyedBy: CodingKeys.self)
-                    self.error = try container.decodeIfPresent(
-                        Swift.String.self,
-                        forKey: .error
-                    )
-                    self.outcome = try container.decode(
-                        Components.Schemas.VoiceCallReport.Case2Payload.OutcomePayload.self,
-                        forKey: .outcome
-                    )
-                    self.reason = try container.decode(
-                        Components.Schemas.VoiceCallReport.Case2Payload.ReasonPayload.self,
-                        forKey: .reason
-                    )
-                    try decoder.ensureNoAdditionalProperties(knownKeys: [
-                        "error",
-                        "outcome",
-                        "reason"
-                    ])
-                }
-            }
-            /// - Remark: Generated from `#/components/schemas/VoiceCallReport/case2`.
-            case case2(Components.Schemas.VoiceCallReport.Case2Payload)
-            public init(from decoder: any Swift.Decoder) throws {
-                var errors: [any Swift.Error] = []
-                do {
-                    self = .case1(try .init(from: decoder))
-                    return
-                } catch {
-                    errors.append(error)
-                }
-                do {
-                    self = .case2(try .init(from: decoder))
-                    return
-                } catch {
-                    errors.append(error)
-                }
-                throw Swift.DecodingError.failedToDecodeOneOfSchema(
-                    type: Self.self,
-                    codingPath: decoder.codingPath,
-                    errors: errors
-                )
-            }
-            public func encode(to encoder: any Swift.Encoder) throws {
-                switch self {
-                case let .case1(value):
-                    try value.encode(to: encoder)
-                case let .case2(value):
-                    try value.encode(to: encoder)
-                }
-            }
-        }
-        /// - Remark: Generated from `#/components/schemas/VoiceGatewayConfigEvent`.
-        public struct VoiceGatewayConfigEvent: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/VoiceGatewayConfigEvent/enabled`.
-            public var enabled: Swift.Bool
-            /// - Remark: Generated from `#/components/schemas/VoiceGatewayConfigEvent/LinesPayload`.
-            public struct LinesPayloadPayload: Codable, Hashable, Sendable {
-                /// - Remark: Generated from `#/components/schemas/VoiceGatewayConfigEvent/LinesPayload/botId`.
-                public var botId: Swift.String
-                /// - Remark: Generated from `#/components/schemas/VoiceGatewayConfigEvent/LinesPayload/botName`.
-                public var botName: Swift.String
-                /// - Remark: Generated from `#/components/schemas/VoiceGatewayConfigEvent/LinesPayload/callsOwner`.
-                public var callsOwner: Swift.Bool
-                /// The line's display name, or the bot's name.
-                ///
-                /// - Remark: Generated from `#/components/schemas/VoiceGatewayConfigEvent/LinesPayload/displayName`.
-                public var displayName: Swift.String
-                /// - Remark: Generated from `#/components/schemas/VoiceGatewayConfigEvent/LinesPayload/username`.
-                public var username: Swift.String
-                /// Creates a new `LinesPayloadPayload`.
-                ///
-                /// - Parameters:
-                ///   - botId:
-                ///   - botName:
-                ///   - callsOwner:
-                ///   - displayName: The line's display name, or the bot's name.
-                ///   - username:
-                public init(
-                    botId: Swift.String,
-                    botName: Swift.String,
-                    callsOwner: Swift.Bool,
-                    displayName: Swift.String,
-                    username: Swift.String
-                ) {
-                    self.botId = botId
-                    self.botName = botName
-                    self.callsOwner = callsOwner
-                    self.displayName = displayName
-                    self.username = username
-                }
-                public enum CodingKeys: String, CodingKey {
-                    case botId
-                    case botName
-                    case callsOwner
-                    case displayName
-                    case username
-                }
-            }
-            /// Lines whose bot is enabled; empty while the voice gateway is disabled.
+            /// Tools that call a model of their own.
             ///
-            /// - Remark: Generated from `#/components/schemas/VoiceGatewayConfigEvent/lines`.
-            public typealias LinesPayload = [Components.Schemas.VoiceGatewayConfigEvent.LinesPayloadPayload]
-            /// Lines whose bot is enabled; empty while the voice gateway is disabled.
+            /// - Remark: Generated from `#/components/schemas/Usage/tools`.
+            public typealias ToolsPayload = [Components.Schemas.Usage.ToolsPayloadPayload]
+            /// Tools that call a model of their own.
             ///
-            /// - Remark: Generated from `#/components/schemas/VoiceGatewayConfigEvent/lines`.
-            public var lines: Components.Schemas.VoiceGatewayConfigEvent.LinesPayload
-            /// - Remark: Generated from `#/components/schemas/VoiceGatewayConfigEvent/ownerNumbers`.
-            public var ownerNumbers: [Swift.String]
-            /// Creates a new `VoiceGatewayConfigEvent`.
+            /// - Remark: Generated from `#/components/schemas/Usage/tools`.
+            public var tools: Components.Schemas.Usage.ToolsPayload
+            /// Creates a new `Usage`.
             ///
             /// - Parameters:
-            ///   - enabled:
-            ///   - lines: Lines whose bot is enabled; empty while the voice gateway is disabled.
-            ///   - ownerNumbers:
+            ///   - models:
+            ///   - tools: Tools that call a model of their own.
             public init(
-                enabled: Swift.Bool,
-                lines: Components.Schemas.VoiceGatewayConfigEvent.LinesPayload,
-                ownerNumbers: [Swift.String]
+                models: Components.Schemas.Usage.ModelsPayload,
+                tools: Components.Schemas.Usage.ToolsPayload
             ) {
-                self.enabled = enabled
-                self.lines = lines
-                self.ownerNumbers = ownerNumbers
+                self.models = models
+                self.tools = tools
             }
             public enum CodingKeys: String, CodingKey {
-                case enabled
-                case lines
-                case ownerNumbers
+                case models
+                case tools
             }
         }
-        /// Another connection with the same voice gateway token took over; sent before this stream closes.
-        ///
-        /// - Remark: Generated from `#/components/schemas/VoiceGatewayReplacedEvent`.
-        public typealias VoiceGatewayReplacedEvent = OpenAPIRuntime.OpenAPIObjectContainer
     }
 }

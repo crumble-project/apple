@@ -12,7 +12,6 @@ struct SettingsView: View {
   }
 
   private static let workspace: [Page] = [
-    .init(route: .memory, symbol: "brain", color: .pink),
     .init(route: .skills, symbol: "book.closed.fill", color: .orange),
     .init(route: .automations, symbol: "calendar.badge.clock", color: .red),
     .init(route: .activity, symbol: "waveform.path.ecg", color: .green),
@@ -74,50 +73,21 @@ struct SettingsView: View {
   }
 
   private var signInSection: some View {
-    @Bindable var model = model
-    @Bindable var board = model.accountBoard
-    let signingUp = board.mode == .signUp
-    return Section {
+    Section {
       ServerURLField()
-        .onChange(of: model.serverURL) { board.takeInvite(from: &model.serverURL) }
-      if board.invite != nil {
-        LabeledContent("Invite") {
-          HStack {
-            Text("Link added")
-            Button("Remove") { board.removeInvite() }
-              .buttonStyle(.borderless)
-          }
-        }
-      }
-      if signingUp {
-        TextField("Name", text: $board.name, prompt: Text("Name"))
-          .accessibilityIdentifier("name")
-          .textContentType(.name)
-      }
-      TextField("Email", text: $board.email, prompt: Text("Email"))
-        .accessibilityIdentifier("email")
-        .keyboardType(.emailAddress)
-        .textContentType(.username)
-        .textInputAutocapitalization(.never)
-        .autocorrectionDisabled()
-      SecureField("Password", text: $board.password, prompt: Text("Password"))
-        .accessibilityIdentifier("password")
-        .textContentType(signingUp ? .newPassword : .password)
+        .disabled(model.savingConnection)
       HStack {
-        Button(signingUp ? "Create Account" : "Sign In") { model.saveSettings() }
-          .disabled(model.savingConnection)
+        Button("Sign in with Authentik") { model.saveSettings() }
+          .disabled(model.savingConnection || model.accountBoard.isSigningOut)
         if model.savingConnection {
           ProgressView()
-          Text(signingUp ? "Creating account…" : "Signing in…").foregroundStyle(.secondary)
+          Text("Signing in…").foregroundStyle(.secondary)
         }
       }
-      Button(signingUp ? "Already have an account? Sign In" : "Create an Account") { board.switchMode() }
-        .disabled(model.savingConnection)
     } header: {
       Text("Server")
     } footer: {
       VStack(alignment: .leading, spacing: 4) {
-        Text("To join with an invite link, paste it into Server URL.")
         SessionFootnote()
       }
       .foregroundStyle(.secondary)
@@ -259,14 +229,10 @@ private struct AccountSettingsView: View {
       SheetError()
       accountSection
       serverSection
-      if model.isSignedIn {
-        PasskeysSection(board: model.passkeyBoard, client: model.client)
-      }
     }
     .formStyle(.grouped)
     .navigationTitle("Account")
     .navigationBarTitleDisplayMode(.inline)
-    .task(id: model.client?.token) { model.loadPasskeys() }
   }
 }
 

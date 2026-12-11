@@ -17,7 +17,7 @@ extension MentionComposerTests {
             backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.contentView = NSHostingView(
-            rootView: Composer(target: .chat(agent, model: model), ready: true).environment(model))
+            rootView: Composer(agent: agent, ready: true).environment(model))
         window.makeKeyAndOrderFront(nil)
         defer { window.close() }
         try await Task.sleep(for: .milliseconds(400))

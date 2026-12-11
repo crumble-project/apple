@@ -108,7 +108,6 @@ public func memorySourceSymbol(_ source: MemorySource?) -> String? {
   case "owner": "person"
   case "task": "calendar.badge.clock"
   case "bot": "cpu"
-  case "group": "person.2"
   default: nil
   }
 }
@@ -135,7 +134,6 @@ public func memorySourceLabel(_ source: MemorySource?) -> String? {
   case "owner": return "Added by you"
   case "task": return name.map { "From the automation \($0)" } ?? "From an automation"
   case "bot": return name.map { "From a request by \($0)" } ?? "From another bot"
-  case "group": return name.map { "From the group chat \($0)" } ?? "From a group chat"
   default: return nil
   }
 }

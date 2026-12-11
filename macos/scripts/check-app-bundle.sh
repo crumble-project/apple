@@ -18,6 +18,8 @@ fail() {
 [ -x "$app/Contents/MacOS/Crumble" ] || fail "missing executable"
 [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" = "ng.crumbli.mac.dev" ] ||
 	fail "notifications need the ng.crumbli.mac.dev bundle ID"
+[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleURLTypes:0:CFBundleURLSchemes:0' "$plist")" = "ng.crumbli.mac.dev" ] ||
+	fail "missing native sign-in callback scheme"
 for sound in notice-approval notice-credential; do
 	[ -f "$app/Contents/Resources/$sound.wav" ] || fail "missing notice sound $sound"
 done

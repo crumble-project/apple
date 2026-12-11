@@ -1,48 +1,24 @@
 import apfelkern
 import Foundation
 
-/// A row of the conversation list: a bot's chat or a group chat.
-enum Conversation: Identifiable {
-  case bot(Agent)
-  case group(GroupChat)
-
-  var route: Route {
-    switch self {
-    case .bot(let agent): .agent(agent.id)
-    case .group(let group): .group(group.id)
-    }
-  }
-
-  var id: Route { route }
-}
-
 extension AppModel {
   private static let summaryHistory = 30
 
-  var conversations: [Conversation] {
-    orderedConversations(agents.map(Conversation.bot) + groupChats.map(Conversation.group)) {
-      conversationSummaries[$0.route]?.date
-    }
+  var conversations: [Agent] {
+    orderedConversations(agents) { conversationSummaries[.agent($0.id)]?.date }
   }
 
-  /// One short read per chat, because the lists carry no time and group chats no preview.
+  /// One short read per chat, because the bot list carries no time.
   func loadConversationSummaries() {
     guard let client else { return }
     let generation = generation
     let bots = agents.map(\.id)
-    let groups = groupChats.map(\.id).filter { !$0.hasPrefix("local:") }
     Task {
       let found = await withTaskGroup(of: (Route, ConversationSummary?).self) { tasks in
         for id in bots {
           tasks.addTask {
             let history = try? await client.chatHistory(id, before: "", limit: Self.summaryHistory)
             return (.agent(id), ConversationSummary(messages: history?.messages ?? []))
-          }
-        }
-        for id in groups {
-          tasks.addTask {
-            let history = try? await client.groupChatHistory(id, before: "", limit: Self.summaryHistory)
-            return (.group(id), ConversationSummary(messages: history?.messages ?? []))
           }
         }
         var summaries: [Route: ConversationSummary] = [:]

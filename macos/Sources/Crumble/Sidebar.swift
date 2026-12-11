@@ -9,16 +9,10 @@ struct SidebarView: View {
     var body: some View {
         // The system sidebar list: its own selection and arrow keys.
         List(selection: Binding(get: { model.route }, set: { model.navigate(to: $0) })) {
-            // One list: a group's stacked avatars already set it apart from a bot.
             ForEach(model.agents) { agent in
                 AgentRow(agent: agent)
                     .tag(Route.agent(agent.id))
                     .disabled(model.pendingMutations.contains("agent:\(agent.id)"))
-            }
-            ForEach(model.groupChats) { group in
-                GroupRow(group: group)
-                    .tag(Route.group(group.id))
-                    .disabled(model.pendingMutations.contains("group:\(group.id)") || group.id.hasPrefix("local:"))
             }
         }
         .listStyle(.sidebar)
@@ -44,18 +38,8 @@ struct SidebarView: View {
             }
             ToolbarSpacer(.fixed)
             ToolbarItem(placement: .primaryAction) {
-                // A click makes a bot; holding it offers a group chat too.
-                Menu {
-                    Button("New Agent") { model.createAgent() }
-                    Button("New Group Chat") { model.createGroup() }
-                        .disabled(model.agents.count < GroupDraft.memberRange.lowerBound)
-                } label: {
-                    Label("New Agent", systemImage: "plus")
-                } primaryAction: {
-                    model.createAgent()
-                }
-                .menuIndicator(.hidden)
-                .help("New Agent (⌘N). Hold for a group chat (⇧⌘N).")
+                Button("New Agent", systemImage: "plus") { model.createAgent() }
+                    .help("New Agent (⌘N)")
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { AccountFooter() }

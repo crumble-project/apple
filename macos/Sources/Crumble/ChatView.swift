@@ -85,7 +85,7 @@ struct ChatView: View {
         .defaultScrollAnchor(.bottom)
         .defaultScrollAnchor(.bottom, for: .sizeChanges)
         .jumpToLatest()
-        .chatAttention(.bot(agent.id), ready: model.snapshot != nil)
+        .chatAttention(agent.id, ready: model.snapshot != nil)
         .headerBand {
             ChatHeader(title: agent.name, help: detailsShown ? "Hide Details" : "Show Details", action: showDetails) {
                 let state = model.botState(agent)
@@ -103,7 +103,7 @@ struct ChatView: View {
         .task(id: model.botSecretBoard.needsPolling) { await model.watchBotSecrets() }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             // Present while the chat loads, so nothing shifts when it arrives; sending waits for it.
-            Composer(target: .chat(agent, model: model), ready: model.snapshot != nil)
+            Composer(agent: agent, ready: model.snapshot != nil)
         }
         .navigationTitle(agent.name)
         .toolbar(removing: .title)

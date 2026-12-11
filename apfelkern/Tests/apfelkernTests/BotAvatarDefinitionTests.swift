@@ -16,6 +16,8 @@ private func agentJSON(_ avatar: BotAvatarDefinition) throws -> Data {
   return Data(#"""
     {"id":"bot","name":"Bot","avatar":\#(encoded),"description":"","instructions":"","provider":"openai",
      "model":"gpt-4.1","enabled":true,"tools":[],"skills":[],"mcpServers":[],"delegates":[],
+     "memory":"",
+     "profileRevision":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
      "createdAt":"now","updatedAt":"now"}
     """#.utf8)
 }

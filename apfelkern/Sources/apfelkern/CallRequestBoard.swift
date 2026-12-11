@@ -87,8 +87,7 @@ public final class CallRequestBoard {
 
   /// A request waits for the owner or a call is going on, and nothing in the chat says when that changes.
   public var needsPolling: Bool {
-    requests.contains { $0.status == .pending || $0.status == .calling }
-      || shown.values.contains { current($0).status == .pending || current($0).status == .calling }
+    false // Historical cards cannot be refreshed by the current contract.
   }
 
   /// Runs until cancelled.

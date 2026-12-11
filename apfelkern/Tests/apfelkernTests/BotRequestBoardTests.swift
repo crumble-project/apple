@@ -16,14 +16,15 @@ private func saved(_ status: String, avatar: String? = avatar, createdAgentID: S
     + #""model":"gpt-test","webSearchProvider":"exa","enabled":true,"tools":["memory","web","create_bots"],"#
     + #""skills":[],"mcpServers":["11111111-1111-4111-8111-111111111111"],"delegates":[],"#
     + #""inference":{"thinkingLevel":"low","maxOutputTokens":500},"#
-    + #""review":{"enabled":false,"skillThreshold":3,"memoryThreshold":4},"#
-    + #""reviewModel":{"provider":"openai","model":"gpt-review"}}}"#
+    + #""memory":"Keep the research context"}}"#
 }
 
 private let createdBot = #"{"id":"a2","name":"Scout","avatar":\#(avatar),"enabled":true,"provider":"openai","#
   + #""model":"gpt-test","instructions":"Be brief","description":"Finds papers","tools":[],"skills":[],"#
   + #""sharedSkills":[],"mcpServers":[],"delegates":[],"inference":{"thinkingLevel":"low"},"#
-  + #""createdAt":"2026-11-05T10:00:00Z","updatedAt":"2026-11-05T10:00:00Z"}"#
+  + #""memory":"","#
+    + #""profileRevision":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","#
+    + #""createdAt":"2026-11-05T10:00:00Z","updatedAt":"2026-11-05T10:00:00Z"}"#
 
 private func toolResult(
   _ status: String = "pending", isError: Bool? = nil, avatar: String? = avatar
@@ -208,8 +209,9 @@ private func showing(_ request: BotRequest, client: APIClient) async throws -> B
     #expect(proposal["avatar"]?["color"]?.stringValue == "#000000")
     #expect(proposal["avatar"]?["definition"]?["id"]?.stringValue == "owl")
     #expect(proposal["webSearchProvider"]?.stringValue == "exa")
-    #expect(proposal["review"]?["skillThreshold"]?.numberValue == 3)
-    #expect(proposal["reviewModel"]?["model"]?.stringValue == "gpt-review")
+    #expect(proposal["memory"]?.stringValue == "Keep the research context")
+    #expect(proposal["review"] == nil)
+    #expect(proposal["reviewModel"] == nil)
     try await stop(board)
   })
 }

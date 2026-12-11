@@ -119,7 +119,7 @@ public final class HeldActionBoard {
   /// A stopped job, a restart, or another client can end a waiting action, and a read that failed
   /// leaves a card without an answer.
   public var needsPolling: Bool {
-    shown.contains { actions[$0]?.status == .pending || !answered.contains($0) }
+    false // Held-action operations are absent from the current contract.
   }
 
   /// Runs until cancelled.

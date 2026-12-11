@@ -9,7 +9,7 @@ import UIKit
 /// The window's state and the actions that change it. Network work runs in tasks that report back
 /// on the main actor; results from a replaced connection or a previous agent are dropped.
 @MainActor @Observable
-final class AppModel {
+final class AppModel: BotChatHost {
   /// Localhost works in the simulator. On a physical iPhone use the Mac's LAN address.
   var serverURL = "http://127.0.0.1:7337"
   var token = ""
@@ -26,15 +26,7 @@ final class AppModel {
   var selectionVersion = 0
 
   var conversationSummaries: [Route: ConversationSummary] = [:]
-  var groupChats: [GroupChat] = []
-  /// The open group chat; empty while a bot chat or nothing is open.
-  var selectedGroupID = ""
-  /// The open group's chat and members' activity, without its messages, which live in `messages`.
-  var groupSnapshot: GroupChatSnapshot?
-  var groupDraft: GroupDraft?
-  var groupStreamTask: Task<Void, Never>?
   var composerDrafts = ComposerDrafts()
-  var groupArrivals = 0
 
   var snapshot: ChatSnapshot?
   var messages: [Message] = []
@@ -68,7 +60,7 @@ final class AppModel {
 
   var draft = "" {
     didSet {
-      composerDrafts[selectedGroupID.isEmpty ? selectedAgentID : GroupChat.deliveryKey(selectedGroupID)] = draft
+      composerDrafts[selectedAgentID] = draft
     }
   }
   var attachments: [PendingAttachment] = []
@@ -91,6 +83,9 @@ final class AppModel {
   var notice = ""
   var streamStatus = ""
   private(set) var savingConnection = false
+  private var connectionAttempt = 0
+  private let nativeSignIn = NativeSignIn()
+  private var browserSignIn: (@MainActor (String, String) async throws -> String)?
   var streamTask: Task<Void, Never>?
   var activityTask: Task<Void, Never>?
   /// Prevents a chat request that was already in flight when the app backgrounded from
@@ -135,14 +130,14 @@ final class AppModel {
     client = APIClient(baseURL: serverURL, token: token)
   }
 
-  init(client: APIClient) {
+  init(client: APIClient, browserSignIn: (@MainActor (String, String) async throws -> String)? = nil) {
     self.client = client
+    self.browserSignIn = browserSignIn
   }
 
   var isSignedIn: Bool { client?.token.isEmpty == false && !serverAccountBoard.sessionEnded }
 
   var selectedAgent: Agent? { agents.first { $0.id == selectedAgentID } }
-  var selectedGroup: GroupChat? { groupChats.first { $0.id == selectedGroupID } }
 
   func botState(_ agent: Agent) -> BotState {
     if !agent.enabled { return .sleeping }
@@ -260,6 +255,8 @@ extension AppModel {
   // MARK: Settings
 
   func applyConnection(_ candidate: APIClient) {
+    connectionAttempt += 1
+    savingConnection = false
     cancelStream()
     generation += 1
     pendingMutations.removeAll()
@@ -298,11 +295,7 @@ extension AppModel {
     automationBoard.reset()
     skillDraft = nil
     snapshot = nil
-    leaveGroup()
-  composerDrafts.removeAll()
-    if case .group = route { route = nil }
-    groupChats = []
-    groupDraft = nil
+    composerDrafts.removeAll()
     messages = []
     client = candidate
     updateChatAttention()
@@ -314,33 +307,30 @@ extension AppModel {
   }
 
   func saveSettings() {
-    guard !savingConnection else { return }
+    guard !savingConnection, !accountBoard.isSigningOut else { return }
     let rawURL = serverURL.trimmingCharacters(in: .whitespaces).trimmingTrailingSlashes
     let token = token.trimmingCharacters(in: .whitespaces)
     guard let url = URL(string: rawURL), url.host() != nil, ["http", "https"].contains(url.scheme ?? "") else {
       errorText = "Enter a valid server URL."
       return
     }
-    let hasCredentials = !accountBoard.password.isEmpty
-    guard hasCredentials ? accountBoard.isComplete : !token.isEmpty else {
-      errorText = accountBoard.incompleteMessage
-      return
-    }
-    guard InviteLink(rawURL) == nil else {
-      errorText = "Sign out before you use an invite link."
-      return
-    }
+    let needsSignIn = !isSignedIn || rawURL != client?.baseURL
     savingConnection = true
     errorText = ""
     let generation = generation
+    connectionAttempt += 1
+    let attempt = connectionAttempt
     Task {
-      defer { savingConnection = false }
+      defer { if connectionAttempt == attempt { savingConnection = false } }
       do {
-        let token = hasCredentials ? try await accountBoard.createSession(baseURL: rawURL) : token
+        guard self.generation == generation, connectionAttempt == attempt else { return }
+        let token = needsSignIn
+          ? try await (browserSignIn ?? nativeSignIn.signIn)(rawURL, "ng.crumbli.ios") : token
+        guard self.generation == generation, connectionAttempt == attempt else { return }
         let candidate = APIClient(baseURL: rawURL, token: token, session: client?.session ?? .shared)
         _ = try await candidate.agents()
-        // A sign-out that finished meanwhile must not bring this session back.
-        guard self.generation == generation else { return }
+        // A replaced connection or sign-out must not resurrect this session.
+        guard self.generation == generation, connectionAttempt == attempt else { return }
         try Keychain.write("server-token", value: token)
         try Keychain.write("server-url", value: rawURL)
         self.token = token
@@ -349,8 +339,10 @@ extension AppModel {
         showNotice("Connected")
         refresh()
         followActivity()
+      } catch is CancellationError {
+        // Closing the browser leaves the installed connection untouched.
       } catch {
-        guard self.generation == generation else { return }
+        guard self.generation == generation, connectionAttempt == attempt else { return }
         errorText = friendlyError(error)
       }
     }
@@ -358,11 +350,16 @@ extension AppModel {
 
   func signOut() {
     guard let client, !accountBoard.isSigningOut else { return }
+    connectionAttempt += 1
+    let attempt = connectionAttempt
+    nativeSignIn.cancel()
+    savingConnection = false
     Task {
       let outcome = await accountBoard.signOut(client: client) {
         await self.chatAttention.disconnect(client)
         await Notifier.shared.releaseConnection()
       }
+      guard connectionAttempt == attempt else { return }
       Keychain.delete("server-token")
       token = ""
       applyConnection(APIClient(baseURL: client.baseURL, token: ""))

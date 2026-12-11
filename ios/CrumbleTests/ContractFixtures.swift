@@ -30,14 +30,14 @@ enum ContractFixtures {
   static func agent(_ id: String, name: String = "Atlas", lastMessage: String? = nil)
     -> Components.Schemas.AgentPreview {
     .init(value1: .init(
-      avatar: avatar, createdAt: timestamp, delegates: [], description: "", enabled: true,
-      id: id, instructions: "", mcpServers: [], model: "test-model", name: name,
-      provider: "test-provider", skills: [], tools: [], updatedAt: timestamp),
-      value2: .init(lastMessage: lastMessage))
+      avatar: avatar, createdAt: timestamp, delegates: [], description: "",
+      id: id, instructions: "", mcpServers: [], memory: "", model: "test-model", name: name,
+      provider: "test-provider", tools: [], updatedAt: timestamp),
+      value2: .init(lastMessage: lastMessage, status: .idle))
   }
 
-  static func memory(_ id: String, content: String, agentID: String? = nil) -> Components.Schemas.Memory {
-    .init(agentId: agentID, content: content, createdAt: timestamp, id: id, updatedAt: timestamp)
+  static func memory(_ id: String, content: String, agentID: String? = nil) -> Memory {
+    .init(id: id, content: content, createdAt: timestamp, updatedAt: timestamp)
   }
 
   static func snapshot(_ agentID: String, status: Components.Schemas.ChatSnapshot.Value2Payload.StatusPayload = .idle,

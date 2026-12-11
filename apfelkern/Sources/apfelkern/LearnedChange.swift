@@ -26,16 +26,6 @@ public enum LearnedState: Hashable, Sendable {
   case skill(SkillPackage)
   case memory(Memory)
 
-  init?(skill: Components.Schemas.SkillPackage?, memory: Components.Schemas.Memory?) {
-    if let skill {
-      self = .skill(SkillPackage(wire: skill))
-    } else if let memory {
-      self = .memory(Memory(wire: memory))
-    } else {
-      return nil
-    }
-  }
-
   fileprivate var title: String {
     switch self {
     case .skill(let skill): skill.name
@@ -157,8 +147,12 @@ extension LearnedChange {
     }
     self.init(
       id: wire.id, agentID: wire.agentId, actor: actor, target: target, targetID: wire.targetId, action: action,
-      before: LearnedState(skill: wire.before?.value1, memory: wire.before?.value2),
-      after: LearnedState(skill: wire.after?.value1, memory: wire.after?.value2),
+      before: wire.before.map { .skill(SkillPackage(
+        id: $0.id, name: $0.name, description: $0.description, instructions: $0.instructions,
+        documents: $0.documents.map { SkillDocument(path: $0.path, content: $0.content) })) },
+      after: wire.after.map { .skill(SkillPackage(
+        id: $0.id, name: $0.name, description: $0.description, instructions: $0.instructions,
+        documents: $0.documents.map { SkillDocument(path: $0.path, content: $0.content) })) },
       createdAt: wire.createdAt)
   }
 }

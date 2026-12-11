@@ -81,7 +81,7 @@ struct ChatView: View {
     .defaultScrollAnchor(.bottom, for: .sizeChanges)
     .jumpToLatest()
     .keepsContentSwipe()
-    .chatAttention(.bot(agent.id), ready: model.snapshot != nil)
+    .chatAttention(agent.id, ready: model.snapshot != nil)
     .overlay {
       if rows.isEmpty { EmptyChatView(agent: agent) }
     }
@@ -91,7 +91,7 @@ struct ChatView: View {
     .task(id: model.callRequestBoard.needsPolling) { await model.watchCallRequests() }
     .task(id: model.botSecretBoard.needsPolling) { await model.watchBotSecrets() }
     .safeAreaInset(edge: .bottom) {
-      if model.snapshot != nil { Composer(target: .chat(agent, model: model)) }
+      if model.snapshot != nil { Composer(agent: agent) }
     }
     .navigationTitle(agent.name)
     .navigationBarTitleDisplayMode(.inline)

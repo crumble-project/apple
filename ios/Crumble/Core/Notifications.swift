@@ -16,10 +16,6 @@ func notification(for event: ActivityEvent, in context: NotificationContext) -> 
   case "reply":
     guard event.origin != "bot" else { return nil }
     let text = preview(event.preview ?? "")
-    if let group = event.groupId {
-      if context.appActive, context.route == .group(group) { return nil }
-      return (event.groupTitle, text.isEmpty ? "Replied" : text)
-    }
     if context.appActive, context.route == .agent(event.agentId) { return nil }
     return (event.agentName, text.isEmpty ? "Replied" : text)
   default:
@@ -78,7 +74,7 @@ struct NotificationPayload: Sendable {
 
 /// Retains a cold-launch destination until both server identity and agents are available.
 struct NotificationTapRouter {
-  enum Resolution: Equatable { case open(String), openGroup(String), openDesktop(String), differentServer }
+  enum Resolution: Equatable { case open(String), openDesktop(String), differentServer }
   private var pending: NotificationPayload?
 
   mutating func queue(_ payload: NotificationPayload) {
@@ -94,12 +90,6 @@ struct NotificationTapRouter {
     guard payload.matches(serverID: serverID, serverURL: serverURL) else {
       pending = nil
       return .differentServer
-    }
-    // A group outlives the bot that answered in it, so wait only for the bot list to load.
-    if let group = event.groupId {
-      guard !agentIDs.isEmpty else { return nil }
-      pending = nil
-      return .openGroup(group)
     }
     guard agentIDs.contains(event.agentId) else { return nil }
     pending = nil
@@ -175,7 +165,6 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     switch tapRouter.resolve(
       serverID: push.serverID, serverURL: model.client?.baseURL, agentIDs: model.agents.map(\.id)) {
     case .open(let agentID): model.selectAgent(agentID)
-    case .openGroup(let groupID): model.openNotificationGroup(groupID)
     case .openDesktop(let agentID):
       model.selectAgent(agentID)
       model.botDesktop = BotDesktopTarget(id: agentID)
@@ -198,7 +187,7 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     content.body = body
     content.sound = NoticeKind(event).soundFile.map { UNNotificationSound(named: .init($0)) } ?? .default
     content.userInfo = Self.localPayload(event, serverURL: model?.client?.baseURL ?? "")
-    let identifier = event.groupId.map { "reply-group-\($0)" } ?? "reply-\(event.agentId)"
+    let identifier = "reply-\(event.agentId)"
     center.add(UNNotificationRequest(identifier: identifier, content: content, trigger: nil))
   }
 
@@ -214,8 +203,6 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     info["createdAt"] = event.createdAt
     info["origin"] = event.origin
     info["preview"] = event.preview
-    info["groupId"] = event.groupId
-    info["groupName"] = event.groupName
     info["jobName"] = event.jobName
     info["waitingFor"] = event.waitingFor
     return info

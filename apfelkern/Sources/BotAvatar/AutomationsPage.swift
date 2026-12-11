@@ -104,7 +104,7 @@ public struct AutomationsPage: View {
             ? "Create a bot, then give it an automation to run once or on a schedule."
             : "An automation sends a bot a message once or on a schedule, and the bot answers in its chat.")
       } actions: {
-        if !agents.isEmpty { Button("New Automation", action: onCreate) }
+        Text("Ask a bot to create an automation in its chat.")
       }
     } else {
       ContentUnavailableView(
@@ -155,12 +155,10 @@ private struct AutomationRow: View {
 
   var body: some View {
     HStack(spacing: 10) {
-      Button(action: edit) { summary }
-        .buttonStyle(.plain)
+      summary
       Menu {
         Button("Run Now", systemImage: "play", action: run)
           .disabled(!schedule.enabled || isStarting)
-        Button("Edit", systemImage: "pencil", action: edit)
         if !schedule.isFinished {
           Button(
             schedule.enabled ? "Pause" : "Resume", systemImage: schedule.enabled ? "pause" : "play.circle",

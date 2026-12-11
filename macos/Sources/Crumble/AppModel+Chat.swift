@@ -15,9 +15,6 @@ extension AppModel {
                 self.agents = agents
                 loadCapabilities()
                 loadAccount()
-                loadGroupChats()
-                // An open group chat stays open; the bot list only refreshes.
-                guard selectedGroupID.isEmpty else { return }
                 var chosen = selectedAgentID
                 if !agents.contains(where: { $0.id == chosen }) { chosen = agents.first?.id ?? "" }
                 if chosen.isEmpty {
@@ -37,8 +34,6 @@ extension AppModel {
         switch route {
         case .agent(let id):
             if id != selectedAgentID || self.route != route { selectAgent(id) }
-        case .group(let id):
-            if id != selectedGroupID || self.route != route { selectGroup(id) }
         default:
             openPanel(route)
         }
@@ -47,7 +42,6 @@ extension AppModel {
     /// Opens the bot's one continuous chat and follows its event stream.
     func selectAgent(_ id: String) {
         rememberSelectedChat()
-        leaveGroup()
         cancelStream()
         stopFollowingBackgroundChat(id)
         selectionVersion += 1
@@ -231,7 +225,6 @@ extension AppModel {
         guard let client else { return }
         activityNeedsReconcile = true
         followActivity()
-        reconnectGroupStream()
         if streamTask != nil, !selectedAgentID.isEmpty {
             streamTask?.cancel()
             let id = selectedAgentID
@@ -258,12 +251,10 @@ extension AppModel {
                 return
             }
             self.agents = agents
-            loadGroupChats()
         }
     }
 
     func loadOlder() {
-        guard selectedGroupID.isEmpty else { return loadOlderGroupMessages() }
         guard snapshot != nil, !loadingOlder, hasMore, !oldestEntryID.isEmpty else { return }
         let id = selectedAgentID
         let before = oldestEntryID
@@ -359,7 +350,7 @@ extension AppModel {
     func attachmentImage(message: Message, index: Int) -> NSImage? {
         if message.entryId != nil { return attachmentKey(message, index: index).flatMap { attachmentImages[$0] } }
         guard let requestID = message.requestId,
-            let data = delivery.imageData(botID: conversationKey, requestID: requestID, index: index)
+            let data = delivery.imageData(botID: selectedAgentID, requestID: requestID, index: index)
         else { return nil }
         return NSImage(data: data)
     }

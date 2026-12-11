@@ -11,7 +11,7 @@ public struct ComposerDrafts {
     texts = defaults?.dictionary(forKey: Self.storageKey) as? [String: String] ?? [:]
   }
 
-  /// `conversation` is a bot's ID or a group's delivery key; empty means no chat is open.
+  /// `conversation` is a bot's ID; empty means no chat is open.
   public subscript(conversation: String) -> String? {
     get { texts[conversation] }
     set {

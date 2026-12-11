@@ -69,7 +69,7 @@ final class StubProtocol: URLProtocol, @unchecked Sendable {
 struct APIClientTests {
     @Test func agentsSendBearerAndDecode() async throws {
         let client = StubProtocol.client(token: "test-token") { _ in
-            (200, agentFixture(#"[{"id":"a1","name":"Atlas","enabled":true,"lastMessage":"See you tomorrow."}]"#))
+            (200, agentFixture(#"[{"id":"a1","name":"Atlas","lastMessage":"See you tomorrow."}]"#))
         }
         let agents = try await client.agents()
         #expect(agents.map(\.name) == ["Atlas"])
@@ -78,15 +78,16 @@ struct APIClientTests {
         #expect(StubProtocol.requests.first?.value(forHTTPHeaderField: "Authorization") == "Bearer test-token")
     }
 
-    @Test func updateAgentCanClearCapabilities() async throws {
+    @Test func updateAgentOmitsRetiredSkillsFromThePatch() async throws {
         let client = StubProtocol.client { _ in (200, agentFixture(#"{"id":"a1"}"#)) }
         _ = try await client.updateAgent(
             "a1", patch: ["tools": .array([]), "skills": try JSONValue(encoding: [Skill]())])
         let body = try JSONDecoder().decode(JSONValue.self, from: #require(StubProtocol.requests.first?.httpBody))
-        #expect(body["tools"] == .array([]) && body["skills"] == .array([]))
+        #expect(body["tools"] == .array([]))
+        #expect(body["skills"] == nil)
     }
 
-    @Test func sharedCatalogIncludesDefaultsAndOptionalSkills() async throws {
+    @Test func sharedCatalogLoadsBundledSkillPaths() async throws {
         let client = StubProtocol.client { request in
             #expect(request.url?.path == "/v1/skills")
             return (
@@ -94,15 +95,14 @@ struct APIClientTests {
                 #"""
                 [{"id":"common:tasks/SKILL.md","name":"tasks","instructions":"Complete tasks",
                   "source":"bundled","path":"tasks/SKILL.md"},
-                 {"id":"s1","name":"Writing","instructions":"Write plainly","source":"shared",
-                  "createdAt":"2026-10-19T12:00:00Z","updatedAt":"2026-10-19T12:00:00Z"},
-                 {"id":"legacy","name":"Legacy","instructions":"Existing skill","source":"shared",
-                  "createdAt":"2026-10-19T12:00:00Z","updatedAt":"2026-10-19T12:00:00Z"}]
+                 {"id":"common:writing/SKILL.md","name":"Writing","instructions":"Write plainly",
+                  "source":"bundled","path":"writing/SKILL.md"}]
                 """#
             )
         }
         let skills = try await client.sharedSkills()
-        #expect(skills.map(\.isDefault) == [true, false, false])
+        #expect(skills.map(\.isDefault) == [true, true])
+        #expect(skills.map(\.name) == ["tasks", "Writing"])
         #expect(skills.first?.path == "tasks/SKILL.md")
     }
 

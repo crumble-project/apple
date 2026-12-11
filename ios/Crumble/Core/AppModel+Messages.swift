@@ -33,7 +33,6 @@ extension AppModel {
   /// Re-sends a failed optimistic row with its original idempotency key and attachments, uploading only the files
   /// an earlier attempt did not.
   func retryMessage(_ message: Message) {
-    guard selectedGroupID.isEmpty else { return retryGroupMessage(message) }
     guard message.deliveryState == .failed, let requestID = message.requestId, let client,
       let record = delivery.beginRetry(botID: selectedAgentID, requestID: requestID)
     else { return }
@@ -145,7 +144,7 @@ extension AppModel {
   func attachmentImage(message: Message, index: Int) -> UIImage? {
     if message.entryId != nil { return attachmentKey(message, index: index).flatMap { attachmentImages[$0] } }
     guard let requestID = message.requestId,
-      let data = delivery.imageData(botID: conversationKey, requestID: requestID, index: index)
+      let data = delivery.imageData(botID: selectedAgentID, requestID: requestID, index: index)
     else { return nil }
     return UIImage(data: data)
   }

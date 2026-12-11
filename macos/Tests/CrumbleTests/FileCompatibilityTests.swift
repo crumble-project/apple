@@ -27,14 +27,6 @@ private func imageMessage(_ entry: String, file: AttachmentInfo) -> Message {
 
 private let dot = AttachmentInfo(id: "f1", name: "dot.png", mimeType: "image/png", size: 70)
 
-private let tripFixture = """
-    {"groupChat":{"id":"trip","name":"Trip","memberIds":["a1","a2"],"createdAt":"now","updatedAt":"now"},
-     "activity":{"paused":false,"botTurns":0,"members":[]},
-     "messages":[{"id":"trip:1:0","entryId":"trip:1","replyReferences":[],"role":"user","content":"Map",
-       "files":[{"id":"g1","name":"map.png","mimeType":"image/png","size":70}]}],
-     "hasMore":false,"oldestEntryId":"trip:1","updatedAt":1}
-    """
-
 /// Attachments upload before their message and are fetched by file ID, as the current server contract requires.
 extension APIClientTests {
     @MainActor private func waitFor(_ condition: () -> Bool) async {
@@ -199,32 +191,29 @@ extension APIClientTests {
         #expect(model.attachmentImages.isEmpty)
     }
 
-    @MainActor @Test func groupAttachmentsUploadToTheGroupAndDownloadByFileID() async {
-        let model = AppModel(client: StubProtocol.client { request in
-            switch request.url?.path {
-            case "/v1/group-chats/trip/chat": (200, tripFixture)
-            case "/v1/group-chats/trip/events": (200, "")
-            case "/v1/group-chats/trip/files": (201, uploadFixture("g2"))
-            case "/v1/group-chats/trip/messages": (201, #"{"requestId":"r","entryId":"trip:2"}"#)
-            default: (404, "")
-            }
-        })
-        defer { model.leaveGroup() }
-        StubProtocol.files["/v1/group-chats/trip/files/g1"] = pngData()
-        model.selectGroup("trip")
-        await waitFor { model.groupSnapshot != nil }
-        await model.loadAttachmentImage(entryID: "trip:1", index: 0)
-        #expect(requests("/v1/group-chats/trip/files/g1").count == 1)
+    @MainActor @Test func botAttachmentsKeepReplyTargetsAndOptimisticImages() async {
+        let model = await botChat { request in
+            request.url?.path == "/v1/agents/a1/files"
+                ? (201, uploadFixture("g2")) : (202, executionFixture())
+        }
+        defer { model.cancelStream(preservingWork: false) }
+        StubProtocol.files["/v1/agents/a1/files/g1"] = pngData()
+        model.applySnapshot(ChatSnapshot(
+            messages: [imageMessage("1", file: AttachmentInfo(
+                id: "g1", name: "map.png", mimeType: "image/png", size: 70))],
+            status: "idle", agentId: "a1"))
+        await model.loadAttachmentImage(entryID: "a1:1", index: 0)
+        #expect(requests("/v1/agents/a1/files/g1").count == 1)
         #expect(model.messages.first.flatMap { model.attachmentImage(message: $0, index: 0) } != nil)
 
         let route = pngData()
         model.attachments = [PendingAttachment(name: "route.png", mimeType: "image/png", data: route)]
         model.replyTo = model.messages.first
-        await model.sendGroupMessage()?.value
-        #expect(requests("/v1/group-chats/trip/files").first?.httpBody == route)
-        let body = bodies("/v1/group-chats/trip/messages").first
+        await model.sendMessage()?.value
+        #expect(requests("/v1/agents/a1/files").first?.httpBody == route)
+        let body = bodies("/v1/agents/a1/messages").first
         #expect(body?["files"] == .array([.string("g2")]))
-        #expect(body?["replyTo"] == .string("trip:1"))
+        #expect(body?["replyTo"] == .string("a1:1"))
         // Until the snapshot confirms it, the row shows the image from the bytes it kept.
         #expect(model.messages.last.flatMap { model.attachmentImage(message: $0, index: 0) } != nil)
     }

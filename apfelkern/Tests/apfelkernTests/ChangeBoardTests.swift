@@ -9,10 +9,6 @@ private func json(_ text: String, status: Int = 200, delay: TimeInterval = 0) ->
 
 private let stamps = #""createdAt":"2026-11-05T10:00:00.000Z","updatedAt":"2026-11-05T10:00:00.000Z""#
 
-private func memory(_ content: String) -> String {
-  #"{"id":"m1","agentId":null,"content":"\#(content)","source":null,\#(stamps)}"#
-}
-
 private func skill(_ name: String) -> String {
   #"{"id":"s1","name":"\#(name)","description":"","instructions":"Do it","documents":[],\#(stamps),"#
     + #""agentId":null,"createdBy":"owner","sourceExecutionId":null,"useCount":0,"lastUsedAt":null,"#
@@ -20,7 +16,7 @@ private func skill(_ name: String) -> String {
 }
 
 private func change(
-  _ id: String, agent: String = "null", actor: String = "review", target: String = "memory",
+  _ id: String, agent: String = "null", actor: String = "review", target: String = "skill",
   action: String = "update", before: String = "null", after: String = "null"
 ) -> String {
   #"{"id":"\#(id)","agentId":\#(agent),"actor":"\#(actor)","target":"\#(target)","targetId":"m1","#
@@ -52,17 +48,17 @@ private func learned(_ text: String) throws -> LearnedChange {
   #expect(review.title == "New")
   #expect(review.revertNote.hasPrefix("The skill goes back to how it was"))
 
-  let shared = try learned(change("2", actor: "owner", action: "create", after: memory(#"First\nSecond"#)))
-  #expect(shared.summary(botName: nil) == "You added a shared memory")
-  #expect(shared.title == "First")
-  #expect(shared.revertNote.hasPrefix("The memory is deleted again."))
-  #expect(shared.diff.map(\.kind) == [.added, .added])
+  let created = try learned(change("2", actor: "owner", action: "create", after: skill("New")))
+  #expect(created.summary(botName: nil) == "You added a skill")
+  #expect(created.title == "New")
+  #expect(created.revertNote.hasPrefix("The skill is deleted again."))
+  #expect(!created.diff.isEmpty)
+  #expect(created.diff.allSatisfy { $0.kind == .added })
 
   let curator = try learned(change(
-    "3", agent: #""a1""#, actor: "curator", action: "delete", before: memory("Gone")))
-  #expect(curator.summary(botName: "Atlas") == "The curator deleted a memory")
+    "3", agent: #""a1""#, actor: "curator", action: "delete", before: skill("Gone")))
+  #expect(curator.summary(botName: "Atlas") == "The curator deleted a skill")
   #expect(curator.title == "Gone")
-  #expect(curator.diff == [SkillDiffLine(kind: .removed, text: "Gone")])
 }
 
 @Test func activityDaysGroupByCalendarDayInListOrder() throws {
@@ -92,7 +88,7 @@ private func learned(_ text: String) throws -> LearnedChange {
   try await withClient(handler: { _ in json(feed) }, test: { client in
     let activities = try await client.activityFeed().activities
     #expect(activities.map(\.kind) == ["change", "tool-call"])
-    #expect(activities[0].change?.summary(botName: nil) == "You changed a shared memory")
+    #expect(activities[0].change?.summary(botName: nil) == "You changed a skill")
     #expect(activities[0].agentId == nil)
     #expect(activities[1].change == nil)
   })

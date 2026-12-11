@@ -59,25 +59,3 @@ public struct HeldAction: Identifiable, Hashable, Sendable {
     self.status = status
   }
 }
-
-extension HeldAction {
-  init(wire: Components.Schemas.HeldAction) {
-    self.init(
-      id: wire.id, job: wire.job, action: wire.action, page: wire.page,
-      ownerMessages: wire.ownerMessages.map {
-        OwnerMessage(requestID: $0.requestId, text: $0.text, fromAutomation: $0.from == .automation)
-      },
-      reason: wire.reason, status: Status(wire: wire.status))
-  }
-}
-
-extension HeldAction.Status {
-  init(wire: Components.Schemas.HeldAction.StatusPayload) {
-    self = switch wire {
-    case .pending: .pending
-    case .approved: .approved
-    case .declined: .declined
-    case .expired: .expired
-    }
-  }
-}

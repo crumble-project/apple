@@ -1,6 +1,6 @@
 # Crumble for iOS
 
-Native SwiftUI client for iPhone and iPad, sharing [`../apfelkern`](../apfelkern/README.md) with the macOS app. Supports bot chats, group chats, coding jobs, memories, skills, automations with script and event triggers and run history, avatars, reverting skill and memory changes, System, Light, and Dark themes, command search, account sign-up, invite links, sign-out, passkey management, unread badges, and live bot desktops with take-control by touch. The server is configured in Crumble on the web.
+Chat with your bots and view their automations on iPhone and iPad. Configure the server in Crumble on the web. The iOS and macOS apps use [apfelkern](../apfelkern/README.md) to communicate with the server.
 
 ## Requirements
 
@@ -10,8 +10,10 @@ Native SwiftUI client for iPhone and iPad, sharing [`../apfelkern`](../apfelkern
 ## Run and connect
 
 1. Open `Crumble.xcodeproj` in Xcode and run the **Crumble** scheme on a simulator or signed device.
-2. Open **Settings**, enter your server URL (`http://127.0.0.1:7337` on Simulator, or your host's LAN/HTTPS address on a device), email, and password, and tap **Sign In**. To make an account, tap **Create an Account**, or paste an invite link into **Server URL**. **Sign Out** is in **Settings**.
-3. For development overrides, set `CRUMBLE_URL` and `CRUMBLE_TOKEN` in the scheme's environment variables.
+2. In **Settings**, enter your server's HTTPS address in **Server URL**. For a local server listening on port `7337`, use `http://127.0.0.1:7337` from Simulator.
+3. Tap **Sign in with Authentik** and complete sign-in in the browser.
+
+For development overrides, set `CRUMBLE_URL` and `CRUMBLE_TOKEN` in the scheme's environment variables.
 
 ## Build and test
 
