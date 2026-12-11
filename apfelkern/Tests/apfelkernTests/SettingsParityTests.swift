@@ -3,9 +3,9 @@ import Testing
 @testable import apfelkern
 
 private func reply(
-  _ agent: String = "a1", group: String? = nil, origin: String = "chat"
+  _ agent: String = "a1", origin: String = "chat"
 ) -> ActivityEvent {
-  ActivityEvent(type: "reply", agentId: agent, agentName: "Atlas", origin: origin, groupId: group)
+  ActivityEvent(type: "reply", agentId: agent, agentName: "Atlas", origin: origin)
 }
 
 @Test func unreadCountsRepliesByChatAndSeeingAChatClearsOnlyThatChat() {
@@ -13,10 +13,10 @@ private func reply(
   #expect(unread.badgeLabel == nil)
   unread.add(reply())
   unread.add(reply())
-  unread.add(reply("a2", group: "g1"))
+  unread.add(reply("a2"))
   #expect(unread.total == 3)
   #expect(unread.badgeLabel == "3")
-  unread.markSeen(.group("g1"))
+  unread.markSeen(.agent("a2"))
   #expect(unread.total == 2)
   unread.markSeen(.memory)
   unread.markSeen(nil)

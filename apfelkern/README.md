@@ -17,6 +17,8 @@ python3 scripts/contract.py --check                   # Verify the generated out
 python3 scripts/contract.py --update ../../bot/openapi # Copy the contract files, regenerate, and run swift test
 ```
 
+`--check` compares generated Swift with the pinned files, not with a server checkout. To verify the HTTP contract against the server you plan to use, run `cmp Contract/openapi.json ../../bot/openapi/openapi.json`. If the files differ, run `--update` and check both apps for changes to requests and responses.
+
 ## Verify changes
 
 ```sh

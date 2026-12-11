@@ -5,7 +5,7 @@ import Testing
 @testable import Crumble
 
 extension APIClientTests {
-    @MainActor @Test func memoryCreateAppearsBeforeServerResponseAndReconciles() async throws {
+    @MainActor @Test func retiredMemoryCreationRestoresItsDraft() async throws {
         let client = StubProtocol.client { request in
             if request.httpMethod == "POST", request.url?.path == "/v1/memories" {
                 return (201, memoryFixture(#"{"id":"m1","content":"Remember this"}"#))
@@ -24,9 +24,10 @@ extension APIClientTests {
         #expect(model.sharedMemories.count == 1)
         #expect(model.sharedMemories[0].id.hasPrefix("pending-memory-"))
         while model.loading { try await Task.sleep(for: .milliseconds(5)) }
-        #expect(model.sharedMemories.map(\.id) == ["m1"])
+        #expect(model.sharedMemories.isEmpty)
+        #expect(model.memoryDraft?.content == "Remember this")
         #expect(model.workspaceRoute == .memory)
-        #expect(model.errorText.isEmpty)
+        #expect(model.errorText.contains("no longer supported"))
     }
 
     @MainActor @Test func failedMemoryDeleteRestoresOnlyDeletedRecord() async throws {
@@ -42,7 +43,7 @@ extension APIClientTests {
         while model.loading { try await Task.sleep(for: .milliseconds(5)) }
         #expect(model.sharedMemories.map(\.id) == ["m1", "m2"])
         #expect(model.sharedMemories.map(\.content) == ["First", "Second"])
-        #expect(model.errorText.contains("busy"))
+        #expect(model.errorText.contains("no longer supported"))
     }
 
     @MainActor @Test func failedMemorySaveDoesNotReplaceNewerDraft() async throws {
@@ -61,7 +62,7 @@ extension APIClientTests {
 
         #expect(model.memoryDraft?.content == "Newer draft")
         #expect(model.sharedMemories.isEmpty)
-        #expect(model.errorText.contains("busy"))
+        #expect(model.errorText.contains("no longer supported"))
     }
 
     @MainActor @Test func aLateBotListKeepsASavedAvatar() async throws {
@@ -112,9 +113,52 @@ extension APIClientTests {
         #expect(model.pendingMutations.isEmpty)
     }
 
+    @MainActor @Test func changingServersAuthenticatesBeforeSendingAnyBearerToken() async throws {
+        let client = StubProtocol.client(token: "old-server-token") { _ in (401, "") }
+        var authenticatedURL: String?
+        let model = AppModel(client: client, browserSignIn: { url, _ in
+            authenticatedURL = url
+            return "new-server-token"
+        })
+        model.token = client.token
+        model.serverURL = " https://new-server.test/// "
+
+        model.saveSettings()
+        while model.savingConnection { try await Task.sleep(for: .milliseconds(5)) }
+
+        #expect(authenticatedURL == "https://new-server.test")
+        let request = try #require(StubProtocol.requests.first)
+        #expect(StubProtocol.requests.count == 1)
+        #expect(request.url?.absoluteString == "https://new-server.test/v1/agents")
+        #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer new-server-token")
+        #expect(model.client?.baseURL == client.baseURL)
+        #expect(model.client?.token == client.token)
+        #expect(model.token == client.token)
+    }
+
+    @MainActor @Test func reconnectingToTheNormalizedCurrentServerReusesItsToken() async throws {
+        let client = StubProtocol.client(token: "current-server-token") { _ in (401, "") }
+        let model = AppModel(client: client, browserSignIn: { _, _ in
+            Issue.record("Same-server reconnect must not open browser sign-in")
+            throw CancellationError()
+        })
+        model.token = client.token
+        model.serverURL = " " + client.baseURL + "/// "
+
+        model.saveSettings()
+        while model.savingConnection { try await Task.sleep(for: .milliseconds(5)) }
+
+        let request = try #require(StubProtocol.requests.first)
+        #expect(StubProtocol.requests.count == 1)
+        #expect(request.url?.absoluteString == client.baseURL + "/v1/agents")
+        #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer current-server-token")
+        #expect(model.client?.token == client.token)
+    }
+
     @MainActor @Test func aConnectionFinishingAfterSignOutIsDropped() async throws {
         let (client, controller) = ControlledDeliveryProtocol.client()
-        let model = AppModel(client: client)
+        let model = AppModel(client: APIClient(
+            baseURL: client.baseURL, token: "made-up-token", session: client.session))
         model.serverURL = client.baseURL
         model.token = "made-up-token"
         await controller.hold("/v1/agents")

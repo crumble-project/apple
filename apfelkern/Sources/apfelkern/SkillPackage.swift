@@ -16,10 +16,6 @@ public struct SkillOrigin: Codable, Hashable, Sendable {
     self.commit = commit
   }
 
-  init(wire: Components.Schemas.SkillOrigin) {
-    self.init(repository: wire.repository, branch: wire.branch, path: wire.path, commit: wire.commit)
-  }
-
   public var shortCommit: String { String(commit.prefix(7)) }
 
   public var folderName: String { path.isEmpty ? repository : repository + "/" + path }
@@ -38,10 +34,6 @@ public struct SkillUpdate: Codable, Hashable, Sendable {
   public init(commit: String, removed: Bool) {
     self.commit = commit
     self.removed = removed
-  }
-
-  init(wire: Components.Schemas.SkillUpdate) {
-    self.init(commit: wire.commit, removed: wire.removed)
   }
 
   public var badge: String { removed ? "Removed upstream" : "Update available" }
@@ -83,8 +75,7 @@ public struct SkillPackage: Hashable, Sendable {
   init(wire: Components.Schemas.SkillPackage) {
     self.init(
       id: wire.id, name: wire.name, description: wire.description, instructions: wire.instructions,
-      documents: wire.documents.map { SkillDocument(path: $0.path, content: $0.content) },
-      origin: wire.origin.map(SkillOrigin.init(wire:)))
+      documents: wire.documents.map { SkillDocument(path: $0.path, content: $0.content) })
   }
 
   var diffLines: [String] {
@@ -113,12 +104,6 @@ public struct PendingSkillUpdate: Hashable, Sendable {
     self.skipped = skipped
   }
 
-  init(wire: Components.Schemas.PendingSkillUpdate) {
-    self.init(
-      commit: wire.commit, name: wire.name, description: wire.description, instructions: wire.instructions,
-      documents: wire.documents.map { SkillDocument(path: $0.path, content: $0.content) }, skipped: wire.skipped)
-  }
-
   var diffLines: [String] {
     skillDiffLines(name: name, description: description, instructions: instructions, documents: documents)
   }
@@ -140,16 +125,6 @@ public struct SkillCheckFailure: Hashable, Sendable {
 
 public enum SkillCandidateStatus: String, Hashable, Sendable {
   case new, installed, update, clash, invalid
-
-  init(wire: Components.Schemas.SkillCandidate.StatusPayload) {
-    switch wire {
-    case .new: self = .new
-    case .installed: self = .installed
-    case .update: self = .update
-    case .clash: self = .clash
-    case .invalid: self = .invalid
-    }
-  }
 }
 
 /// A folder with a SKILL.md in a repository, and whether it can be installed.
@@ -175,12 +150,6 @@ public struct SkillCandidate: Identifiable, Hashable, Sendable {
     self.status = status
     self.problem = problem
     self.skipped = skipped
-  }
-
-  init(wire: Components.Schemas.SkillCandidate) {
-    self.init(
-      path: wire.path, name: wire.name, description: wire.description,
-      status: SkillCandidateStatus(wire: wire.status), problem: wire.problem, skipped: wire.skipped)
   }
 
   public var isSelectable: Bool { status == .new }
@@ -210,12 +179,6 @@ public struct SkillListing: Hashable, Sendable {
     self.commit = commit
     self.skills = skills
     self.omitted = omitted
-  }
-
-  init(wire: Components.Schemas.SkillListing) {
-    self.init(
-      repository: wire.repository, branch: wire.branch, commit: wire.commit,
-      skills: wire.skills.map(SkillCandidate.init(wire:)), omitted: wire.omitted)
   }
 
   var newPaths: Set<String> { Set(skills.filter(\.isSelectable).map(\.path)) }

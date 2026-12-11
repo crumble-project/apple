@@ -16,42 +16,6 @@ private struct SheetActions: ToolbarContent {
   }
 }
 
-struct MemoryFormView: View {
-  @Environment(AppModel.self) private var model
-  @Environment(\.dismiss) private var dismiss
-  @Binding var draft: MemoryDraft
-
-  var body: some View {
-    NavigationStack {
-      Form {
-        SheetError()
-        if draft.memoryID.isEmpty {
-          Picker("Remembered by", selection: $draft.agentID) {
-            Text("Shared").tag(String?.none)
-            ForEach(model.agents) { agent in
-              Text(agent.name).tag(Optional(agent.id))
-            }
-          }
-        }
-        Section("Memory Entry") {
-          TextEditor(text: $draft.content).frame(minHeight: 120)
-        }
-      }
-      .formStyle(.grouped)
-      .navigationTitle("Memory")
-      .navigationBarTitleDisplayMode(.inline)
-      .toolbar {
-        SheetActions(
-          onCancel: {
-            model.errorText = ""
-            model.memoryDraft = nil
-            dismiss()
-          }, onSave: model.saveMemory, saveDisabled: model.loading)
-      }
-    }
-  }
-}
-
 struct AutomationFormView: View {
   @Environment(AppModel.self) private var model
   @Binding var draft: AutomationDraft

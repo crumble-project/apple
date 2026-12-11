@@ -28,8 +28,8 @@ func agentFixture(_ source: String) -> String {
     fixtureJSON(source, defaults: [
         "id": .string("a1"), "name": .string("Atlas"), "avatar": avatarFixture,
         "description": .string(""), "instructions": .string(""), "provider": .string("example"),
-        "model": .string("example"), "enabled": .bool(true), "tools": .array([]),
-        "skills": .array([]), "mcpServers": .array([]), "delegates": .array([]),
+        "model": .string("example"), "memory": .string(""), "status": .string("idle"), "tools": .array([]),
+        "mcpServers": .array([]), "delegates": .array([]),
         "createdAt": .string(fixtureDate), "updatedAt": .string(fixtureDate)
     ])
 }

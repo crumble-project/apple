@@ -123,7 +123,11 @@ public struct Agent: Codable, Identifiable, Hashable, Sendable {
     description = try container.decodeIfPresent(String.self, forKey: .description)
     instructions = try container.decodeIfPresent(String.self, forKey: .instructions)
     avatar = try container.decode(BotAvatarDefinition.self, forKey: .avatar)
-    enabled = try container.decodeIfPresent(Bool.self, forKey: .enabled) ?? false
+    if (try? avatar.definition.validated().get()) == nil {
+      avatar.definition = BotAvatarDefinition.default(for: id).definition
+    }
+    // Current servers don't have a disabled-bot state; keep legacy values when supplied.
+    enabled = try container.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
     provider = try container.decodeIfPresent(String.self, forKey: .provider)
     model = try container.decodeIfPresent(String.self, forKey: .model)
     tools = try container.decodeIfPresent([String].self, forKey: .tools)
@@ -211,24 +215,21 @@ public struct Skill: Codable, Hashable, Sendable, Identifiable {
   }
 }
 
-/// Where a memory was saved: the owner's bot chat, the owner directly, an automation, another bot, or a group chat.
+/// Where a memory was saved: the owner's bot chat, the owner directly, an automation, or another bot.
 public struct MemorySource: Codable, Hashable, Sendable {
   public var kind: String
-  /// The task, bot, or group chat, as named when the memory was saved.
+  /// The task or bot, as named when the memory was saved.
   public var name: String?
   public var scheduleId: String?
   public var agentId: String?
-  public var groupId: String?
 
   public init(
-    kind: String, name: String? = nil, scheduleId: String? = nil, agentId: String? = nil,
-    groupId: String? = nil
+    kind: String, name: String? = nil, scheduleId: String? = nil, agentId: String? = nil
   ) {
     self.kind = kind
     self.name = name
     self.scheduleId = scheduleId
     self.agentId = agentId
-    self.groupId = groupId
   }
 }
 

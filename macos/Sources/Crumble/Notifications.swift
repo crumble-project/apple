@@ -12,17 +12,12 @@ struct NotificationContext {
 }
 
 /// A finished reply notifies unless its chat is on screen, and delegated work stays quiet because
-/// the delegating bot reports back itself. A group answer names its group and notifies unless that
-/// group is on screen. A bot's answer to a job's report names the job.
+/// the delegating bot reports back itself. A bot's answer to a job's report names the job.
 func notification(for event: ActivityEvent, in context: NotificationContext) -> (title: String, body: String)? {
     switch event.type {
     case "reply":
         guard event.origin != "bot" else { return nil }
         let text = preview(event.preview ?? "")
-        if let group = event.groupId {
-            if context.windowOnScreen, context.route == .group(group) { return nil }
-            return (event.groupTitle, text.isEmpty ? "Replied" : text)
-        }
         if context.windowOnScreen, context.route == .agent(event.agentId) { return nil }
         guard let kind = JobKind.allCases.first(where: { $0.originKind == event.origin }) else {
             return (event.agentName, text.isEmpty ? "Replied" : text)
@@ -59,15 +54,14 @@ func noticeSound(for event: ActivityEvent) -> UNNotificationSound {
     NoticeKind(event).soundFile.map { UNNotificationSound(named: UNNotificationSoundName($0)) } ?? .default
 }
 
-/// The bot chat or group chat a notification opens.
+/// The bot chat a notification opens.
 struct NotificationTarget: Equatable {
     var serverURL: String
     var agentId: String
-    var groupId: String?
     /// An answer to a desktop job's report, which likely needs the owner on the bot desktop.
     var desktop = false
 
-    var route: Route { groupId.map(Route.group) ?? .agent(agentId) }
+    var route: Route { .agent(agentId) }
 }
 
 /// Posts local notifications for the activity stream and routes a click back into the window.
@@ -171,11 +165,10 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         content.body = body
         content.sound = noticeSound(for: event)
         var info: [String: Any] = ["agentId": event.agentId, "serverURL": serverURL]
-        if let group = event.groupId { info["groupId"] = group }
         if event.origin == DesktopJob.originKind { info["desktop"] = true }
         content.userInfo = info
-        // Replies from one bot, or in one group, replace each other, so a busy chat leaves one notification.
-        let id = event.groupId.map { "reply-\(serverURL)-group-\($0)" } ?? "reply-\(serverURL)-\(event.agentId)"
+        // Replies from one bot replace each other, so a busy chat leaves one notification.
+        let id = "reply-\(serverURL)-\(event.agentId)"
         deliver(UNNotificationRequest(identifier: id, content: content, trigger: nil))
     }
 
@@ -199,12 +192,8 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
             model.errorText = "This notification is from \(target.serverURL). Connect to that server to open it."
             return
         }
-        if let group = target.groupId {
-            model.openNotificationGroup(group)
-        } else {
-            model.openNotificationChat(target.agentId)
-            if target.desktop { openBotDesktop?(target.agentId) }
-        }
+        model.openNotificationChat(target.agentId)
+        if target.desktop { openBotDesktop?(target.agentId) }
     }
 
     nonisolated static func target(_ info: [AnyHashable: Any]) -> NotificationTarget? {
@@ -212,7 +201,7 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
             return nil
         }
         return NotificationTarget(
-            serverURL: serverURL, agentId: agentId, groupId: info["groupId"] as? String,
+            serverURL: serverURL, agentId: agentId,
             desktop: info["desktop"] as? Bool ?? false)
     }
 

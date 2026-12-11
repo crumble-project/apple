@@ -8,14 +8,15 @@ import Testing
 extension MentionComposerTests {
     @MainActor @Test func returnWaitsForReadinessWithoutBlockingTheDraft() async throws {
         _ = NSApplication.shared
-        let (client, _) = ControlledDeliveryProtocol.client()
+        let (client, controller) = ControlledDeliveryProtocol.client()
         let model = AppModel(client: client)
+        model.selectAgent("a1")
+        defer { model.cancelStream(preservingWork: false) }
+        for _ in 0..<100 where model.snapshot == nil { try await Task.sleep(for: .milliseconds(10)) }
+        try #require(model.snapshot != nil)
         model.draft = "Draft"
-        var sends = 0
-        let target = ComposerTarget(
-            placeholder: "Message", enabled: true, mentionable: [], running: false, stopHelp: "Stop",
-            send: { sends += 1 }, stop: {})
-        let view = NSHostingView(rootView: Composer(target: target, ready: false).environment(model))
+        let agent = Agent(id: "a1", name: "Atlas")
+        let view = NSHostingView(rootView: Composer(agent: agent, ready: false).environment(model))
         let window = NSWindow(
             contentRect: NSRect(x: -10_000, y: -10_000, width: 600, height: 200), styleMask: [.titled],
             backing: .buffered, defer: false)
@@ -27,12 +28,16 @@ extension MentionComposerTests {
         let editor = window.firstResponder as? NSTextView
         try #require(editor != nil)
         try pressReturn(in: window)
-        #expect(sends == 0)
+        #expect(await controller.observedPostCount() == 0)
         #expect(model.draft == "Draft")
-        view.rootView = Composer(target: target, ready: true).environment(model)
+        view.rootView = Composer(agent: agent, ready: true).environment(model)
         try await Task.sleep(for: .milliseconds(100))
         try pressReturn(in: window)
-        #expect(sends == 1)
+        for _ in 0..<100 {
+            if await controller.observedPostCount() == 1 { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(await controller.observedPostCount() == 1)
     }
 
     @MainActor private func pressReturn(in window: NSWindow) throws {

@@ -53,7 +53,7 @@ extension BotAvatarDefinition {
       eyes: AvatarEyes(
         x: geometry.eyes.x, y: geometry.eyes.y, spacing: geometry.eyes.spacing, scale: geometry.eyes.scale))
     self.init(
-      definition: (try? definition.validated().get()) ?? Self.default(for: botID).definition,
+      definition: (try? definition.validated().get()) != nil ? definition : Self.default(for: botID).definition,
       color: wire.color, eyeColor: wire.eyeColor)
   }
 }

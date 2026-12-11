@@ -2,7 +2,7 @@ import apfelkern
 import BotAvatar
 import SwiftUI
 
-/// The app's root, read like Messages: every bot and group chat together, the latest first.
+/// The app's root, read like Messages: every bot chat, the latest first.
 /// Settings and all the workspace pages sit behind the button in the top corner.
 struct ConversationListView: View {
   @Environment(AppModel.self) private var model
@@ -28,7 +28,6 @@ struct ConversationListView: View {
     case .open(let route): model.navigate(to: route)
     case .settings: showingSettings = true
     case .newBot: model.createAgent()
-    case .newGroupChat: model.createGroup()
     case .theme(let theme): model.chooseTheme(theme)
     }
   }
@@ -64,8 +63,6 @@ struct ConversationListView: View {
   private var composeMenu: some View {
     Menu("New Conversation", systemImage: "square.and.pencil") {
       Button("New Bot", systemImage: "plus") { model.createAgent() }
-      Button("New Group Chat", systemImage: "person.3") { model.createGroup() }
-        .disabled(model.agents.count < GroupDraft.memberRange.lowerBound)
     }
     .disabled(!isConnected)
   }
@@ -75,7 +72,7 @@ struct ConversationListView: View {
   }
 
   @ViewBuilder private var emptyState: some View {
-    if model.agents.isEmpty, model.groupChats.isEmpty, search.isEmpty {
+    if model.agents.isEmpty, search.isEmpty {
       ContentUnavailableView {
         Label("A little help, always here.", systemImage: "sparkles")
       } description: {
@@ -113,12 +110,7 @@ struct ConversationListView: View {
           }
         }
         Section {
-          ForEach(model.conversations) { conversation in
-            switch conversation {
-            case .bot(let agent): botRow(agent)
-            case .group(let group): GroupRow(group: group)
-            }
-          }
+          ForEach(model.conversations) { agent in botRow(agent) }
         }
         .listSectionSeparator(.hidden, edges: .top)
       } else {

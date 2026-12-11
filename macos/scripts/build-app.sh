@@ -47,6 +47,11 @@ cat > "$app/Contents/Info.plist" <<PLIST
 	<key>CFBundleIconFile</key><string>AppIcon</string>
 	<key>CFBundleIdentifier</key><string>$bundle_id</string>
 	<key>CFBundleName</key><string>$app_name</string>
+	<key>CFBundleURLTypes</key>
+	<array><dict>
+		<key>CFBundleURLName</key><string>$bundle_id.oauth</string>
+		<key>CFBundleURLSchemes</key><array><string>$bundle_id</string></array>
+	</dict></array>
 	<key>CFBundlePackageType</key><string>APPL</string>
 	<key>CFBundleShortVersionString</key><string>$version</string>
 	<key>CFBundleVersion</key><string>$build_number</string>

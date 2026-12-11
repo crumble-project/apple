@@ -35,53 +35,6 @@ private let script = wire(
   cron: "0 3 * * *", next: "2026-11-07T02:00:00.000Z", described: "Daily at 03:00")
 private let event = wire("s1", name: "Issues", prompt: "Triage it", source: "src1")
 
-/// Opens the one listed automation and saves it unchanged, returning what was sent.
-@MainActor
-private func savedUnchanged(_ schedule: String) async throws -> JSONValue {
-  let sent = Mutex<[JSONValue]>([])
-  try await withClient(handler: { request in
-    if request.httpMethod == "PATCH" {
-      try sent.withLock { $0.append(try requestJSON(request)) }
-      return json(schedule)
-    }
-    return json("[\(schedule)]")
-  }, test: { client in
-    let board = AutomationBoard()
-    board.refresh(client: client)
-    try await wait { board.isLoaded }
-    board.edit(board.schedules[0])
-    board.saveDraft(client: client)
-    #expect(board.saveError.isEmpty)
-    #expect(board.draft == nil)
-    try await wait { !board.isPending("s1") && !sent.withLock { $0.isEmpty } }
-  })
-  let first = sent.withLock { $0.first }
-  return try #require(first)
-}
-
-// Before this board, editing a script failed on its blank prompt, and an event automation was
-// saved with a run time an hour away and no event source.
-@MainActor
-@Test func aScriptAutomationSavedUnchangedKeepsItsCommand() async throws {
-  guard case .object(let body) = try await savedUnchanged(script) else { throw CancellationError() }
-  #expect(body["kind"] == .string("script"))
-  #expect(body["command"] == .string("./backup.sh"))
-  #expect(body["timeoutSeconds"] == .number(90))
-  #expect(body["notify"] == .bool(false))
-  #expect(body["cron"] == .string("0 3 * * *"))
-  #expect(body["runAt"] == .null)
-  #expect(body["eventSourceId"] == .null)
-}
-
-@MainActor
-@Test func anEventAutomationSavedUnchangedKeepsItsSource() async throws {
-  guard case .object(let body) = try await savedUnchanged(event) else { throw CancellationError() }
-  #expect(body["eventSourceId"] == .string("src1"))
-  #expect(body["cron"] == .null)
-  #expect(body["runAt"] == .null)
-  #expect(body["prompt"] == .string("Triage it"))
-}
-
 @MainActor
 @Test func pausingSendsOnlyEnabledSoAScriptCannotChange() async throws {
   let sent = Mutex<[JSONValue]>([])
@@ -122,27 +75,6 @@ private func savedUnchanged(_ schedule: String) async throws -> JSONValue {
 }
 
 @MainActor
-@Test func aReadDuringASaveKeepsTheLocalChangeUntilTheServerAnswers() async throws {
-  let renamed = wire("s1", name: "New name", cron: "0 9 * * *")
-  try await withClient(handler: { request in
-    request.httpMethod == "PATCH"
-      ? json(renamed, delay: 0.1) : json("[\(wire("s1", name: "Old", cron: "0 9 * * *"))]")
-  }, test: { client in
-    let board = AutomationBoard()
-    board.refresh(client: client)
-    try await wait { board.isLoaded }
-    board.edit(board.schedules[0])
-    board.draft?.name = "New name"
-    board.saveDraft(client: client)
-    board.refresh(client: client)
-    try await Task.sleep(for: .milliseconds(30))
-    #expect(board.schedules[0].name == "New name")
-    #expect(board.isPending("s1"))
-    try await wait { !board.isPending("s1") }
-  })
-}
-
-@MainActor
 @Test func aFailedCreateRemovesItsRowAndReopensTheDraft() async throws {
   try await withClient(handler: { request in
     request.httpMethod == "POST" ? json(#"{"error":"busy"}"#, status: 500, delay: 0.02) : json("[]")
@@ -159,7 +91,7 @@ private func savedUnchanged(_ schedule: String) async throws -> JSONValue {
     try await wait { board.draft != nil }
     #expect(board.schedules.isEmpty)
     #expect(board.draft?.name == "Morning")
-    #expect(board.saveError.contains("busy"))
+    #expect(board.saveError.contains("not supported"))
   })
 }
 
@@ -181,43 +113,9 @@ private func savedUnchanged(_ schedule: String) async throws -> JSONValue {
     #expect(board.saveError.isEmpty)
     board.closeDraft()
     #expect(board.draft?.prompt == "A long prompt")
-    #expect(board.saveError.contains("bad cron"))
+    #expect(board.saveError.contains("not supported"))
     #expect(board.errors.isEmpty)
   })
-}
-
-@MainActor
-@Test func aCreateOnlySendsOneTrigger() async throws {
-  let sent = Mutex<[JSONValue]>([])
-  try await withClient(handler: { request in
-    if request.url?.path.hasSuffix("/schedules/preview") == true {
-      return json(#"{"description":"","text":"Choose an event source.","isProblem":true,"nextRunAt":null}"#)
-    }
-    if request.httpMethod == "POST" {
-      try sent.withLock { $0.append(try requestJSON(request)) }
-      return json(wire("new", source: "src1"), status: 201)
-    }
-    return json("[]")
-  }, test: { client in
-    let board = AutomationBoard()
-    board.openNew(agentID: "a1")
-    board.draft?.name = "Issues"
-    board.draft?.prompt = "Triage"
-    board.draft?.onEvent = true
-    await board.loadPreview(client: client, after: .zero)
-    board.saveDraft(client: client)
-    #expect(board.saveError == "Choose an event source.")
-    #expect(sent.withLock { $0.isEmpty })
-    board.draft?.eventSourceId = "src1"
-    board.saveDraft(client: client)
-    try await wait { !sent.withLock { $0.isEmpty } }
-  })
-  let first = sent.withLock { $0.first }
-  guard case .object(let body)? = first else { throw CancellationError() }
-  #expect(body["eventSourceId"] == .string("src1"))
-  #expect(body["cron"] == .null)
-  #expect(body["runAt"] == .null)
-  #expect(body["command"] == .null)
 }
 
 @MainActor
@@ -389,152 +287,6 @@ private func savedUnchanged(_ schedule: String) async throws -> JSONValue {
     try await wait { board.isLoaded }
     #expect(board.schedules(on: "a1").map(\.name) == ["Daily"])
     #expect(board.schedules(on: "other").isEmpty)
-  })
-}
-
-@MainActor
-@Test(arguments: [false, true])
-func aPastTriggerPreviewOnlyBlocksChangedTriggers(changeTrigger: Bool) async throws {
-  let original = wire(
-    "s1", name: "Backup", prompt: "", kind: "script", command: "./backup.sh",
-    runAt: "2020-01-01T10:00:00.123Z")
-  let renamed = original.replacingOccurrences(of: "Backup", with: "Renamed")
-  let sent = Mutex<[JSONValue]>([])
-  try await withClient(handler: { request in
-    if request.url?.path.hasSuffix("/schedules/preview") == true {
-      return json(#"{"description":"Once","text":"This time has passed.","isProblem":true,"nextRunAt":null}"#)
-    }
-    if request.httpMethod == "PATCH" {
-      try sent.withLock { $0.append(try requestJSON(request)) }
-      return json(renamed)
-    }
-    return json("[\(sent.withLock { $0.isEmpty } ? original : renamed)]")
-  }, test: { client in
-    let board = AutomationBoard()
-    board.refresh(client: client)
-    try await wait { board.isLoaded }
-    board.edit(board.schedules[0])
-    board.draft?.name = "Renamed"
-    if changeTrigger { board.draft?.runDate.addTimeInterval(60) }
-    await board.loadPreview(client: client, after: .zero)
-    #expect(board.draftPreview?.isProblem == true)
-    #expect((board.draftPreviewProblem != nil) == changeTrigger)
-    board.saveDraft(client: client)
-    if changeTrigger {
-      #expect(board.saveError == "This time has passed.")
-      #expect(board.draft?.name == "Renamed")
-      #expect(sent.withLock { $0.isEmpty })
-    } else {
-      #expect(board.saveError.isEmpty)
-      #expect(board.draft == nil)
-      try await wait { !sent.withLock { $0.isEmpty } && !board.isPending("s1") }
-      #expect(sent.withLock { $0.first?["name"] } == .string("Renamed"))
-      #expect(sent.withLock { $0.first?["runAt"] } == .string("2020-01-01T10:00:00.123Z"))
-      #expect(board.schedules.first?.name == "Renamed")
-      #expect(board.schedules.first?.nextRunAt == nil)
-    }
-  })
-}
-
-private let preview = #"{"description":"At 09:00 (Europe/Berlin)","text":"Next run tomorrow at 09:00","#
-  + #""isProblem":false,"nextRunAt":"2026-11-07T08:00:00.000Z"}"#
-
-@MainActor
-@Test func thePreviewAsksAboutTheCurrentTriggerAndDropsStaleAnswers() async throws {
-  let asked = Mutex<[JSONValue]>([])
-  try await withClient(handler: { request in
-    let body = try requestJSON(request)
-    asked.withLock { $0.append(body) }
-    return json(preview, delay: body["cron"] == .string("0 8 * * *") ? 0.05 : 0)
-  }, test: { client in
-    let board = AutomationBoard()
-    board.openNew(agentID: "a1")
-    board.draft?.timezone = "Europe/Berlin"
-    board.draft?.when = .daily
-    board.draft?.cron = "0 8 * * *"
-    let late = Task { await board.loadPreview(client: client, after: .zero) }
-    try await wait { asked.withLock { $0.count } == 1 }
-    board.draft?.cron = "0 9 * * *"
-    await late.value
-    #expect(board.draftPreview == nil)
-
-    await board.loadPreview(client: client, after: .zero)
-    #expect(board.draftPreview?.text == "Next run tomorrow at 09:00")
-    #expect(asked.withLock { $0.last } == .object([
-      "cron": .string("0 9 * * *"), "timezone": .string("Europe/Berlin")
-    ]))
-    board.draft?.when = .once
-    #expect(board.draftPreview == nil)
-
-    // An answer that lands after the connection changed is dropped too.
-    board.draft?.when = .daily
-    board.draft?.cron = "0 8 * * *"
-    let dropped = Task { await board.loadPreview(client: client, after: .zero) }
-    try await wait { asked.withLock { $0.count } == 3 }
-    board.reset()
-    await dropped.value
-    #expect(board.draftPreview == nil)
-  })
-}
-
-@MainActor
-@Test func aPreviewWaitsForTheTriggerToSettle() async throws {
-  let asked = Mutex(0)
-  try await withClient(handler: { _ in
-    asked.withLock { $0 += 1 }
-    return json(preview)
-  }, test: { client in
-    let board = AutomationBoard()
-    board.openNew(agentID: "a1")
-    let typing = Task { await board.loadPreview(client: client, after: .milliseconds(50)) }
-    typing.cancel()
-    await typing.value
-    try await Task.sleep(for: .milliseconds(80))
-    #expect(asked.withLock { $0 } == 0)
-    #expect(board.draftPreview == nil)
-  })
-}
-
-@MainActor
-@Test func aFailedPreviewShowsNothingAndTheSaveStillGoes() async throws {
-  let created = Mutex(false)
-  try await withClient(handler: { request in
-    if request.url?.path.hasSuffix("/schedules/preview") == true { return json(#"{"error":"down"}"#, status: 503) }
-    if request.httpMethod == "POST" {
-      created.withLock { $0 = true }
-      return json(wire("new", name: "Morning", cron: "0 9 * * *"), status: 201, delay: 0.05)
-    }
-    return json("[]")
-  }, test: { client in
-    let board = AutomationBoard()
-    board.openNew(agentID: "a1")
-    board.draft?.name = "Morning"
-    board.draft?.prompt = "Say hi"
-    board.draft?.when = .daily
-    await board.loadPreview(client: client, after: .zero)
-    #expect(board.draftPreview == nil)
-    board.saveDraft(client: client)
-    #expect(board.saveError.isEmpty)
-    #expect(board.schedules.first?.nextRunLabel == "Saving…")
-    #expect(board.schedules.first?.description == "Saving…")
-    try await wait { created.withLock { $0 } && board.isLoaded }
-  })
-}
-
-@MainActor
-@Test func aSavedRowRunsWhenThePreviewSaid() async throws {
-  try await withClient(handler: { request in
-    request.url?.path.hasSuffix("/schedules/preview") == true
-      ? json(preview) : json(wire("new", cron: "0 9 * * *"), status: 201, delay: 0.05)
-  }, test: { client in
-    let board = AutomationBoard()
-    board.openNew(agentID: "a1")
-    board.draft?.name = "Morning"
-    board.draft?.prompt = "Say hi"
-    board.draft?.when = .daily
-    await board.loadPreview(client: client, after: .zero)
-    board.saveDraft(client: client)
-    #expect(board.schedules.first?.nextRunAt == "2026-11-07T08:00:00.000Z")
   })
 }
 

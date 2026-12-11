@@ -101,10 +101,9 @@ private let uploadedFile = #"""
     return StubResponse(status: 201, body: Data(uploadedFile.utf8))
   }) { client in
     let botFile = try await client.uploadFile("bot", file)
-    let groupFile = try await client.uploadGroupFile("trip", file)
-    #expect([botFile, groupFile] == Array(repeating: "0b7c6a9e-7d3f-4c55-9d1a-1f1e5b2f3a40", count: 2))
+    #expect(botFile == "0b7c6a9e-7d3f-4c55-9d1a-1f1e5b2f3a40")
   }
-  #expect(paths.withLock { $0 } == ["/prefix/v1/agents/bot/files", "/prefix/v1/group-chats/trip/files"])
+  #expect(paths.withLock { $0 } == ["/prefix/v1/agents/bot/files"])
 }
 
 @Test func filesDownloadByID() async throws {
@@ -116,10 +115,9 @@ private let uploadedFile = #"""
     return StubResponse(contentType: "application/octet-stream", body: bytes)
   }) { client in
     let botFile = try await client.file("bot", fileID: "f1")
-    let groupFile = try await client.groupFile("trip", fileID: "f2")
-    #expect([botFile, groupFile] == [bytes, bytes])
+    #expect(botFile == bytes)
   }
-  #expect(paths.withLock { $0 } == ["/prefix/v1/agents/bot/files/f1", "/prefix/v1/group-chats/trip/files/f2"])
+  #expect(paths.withLock { $0 } == ["/prefix/v1/agents/bot/files/f1"])
 }
 
 @Test func nullableGeneratedResourceFailsWithoutFabricatingAnAgent() async throws {
@@ -128,22 +126,14 @@ private let uploadedFile = #"""
   }
 }
 
-@Test func generatedSchedulePatchPreservesExplicitNullAndDate() async throws {
-  let schedule = #"""
-    {"id":"task","agentId":"bot","name":"Task","prompt":"hello","kind":"prompt","command":null,
-     "timeoutSeconds":60,"notify":true,"eventSourceId":null,"cron":null,"timezone":"UTC",
-     "runAt":"2026-07-01T09:00:00.123Z","enabled":true,"nextRunAt":null,"nextRunLabel":"","description":"",
-     "timing":"","createdAt":"now","createdByAgentId":null}
-    """#
-  try await withClient(handler: { request in
-    let body = try requestJSON(request)
-    #expect(body["cron"] == .null)
-    #expect(body["runAt"] == .string("2026-07-01T09:00:00.123Z"))
-    return StubResponse(body: Data(schedule.utf8))
+@Test func automationEditsAreRejectedRatherThanSilentlyDroppingFields() async throws {
+  try await withClient(handler: { _ in
+    Issue.record("Unsupported edits must not reach the server")
+    return StubResponse(status: 500, body: Data())
   }) { client in
-    let task = try await client.updateSchedule("task", patch: [
-      "cron": .null, "runAt": .string("2026-07-01T09:00:00.123Z")])
-    #expect(task.runAt == "2026-07-01T09:00:00.123Z")
+    await #expect(throws: UnsupportedOperation.self) {
+      try await client.updateSchedule("task", patch: ["cron": .null])
+    }
   }
 }
 
@@ -217,85 +207,13 @@ private let uploadedFile = #"""
   #expect(try JSONDecoder().decode(ActivityEvent.self, from: JSONEncoder().encode(event)) == event)
 }
 
-private let groupSnapshot = #"""
-  {"groupChat":{"id":"trip","name":"Trip","memberIds":["ada","grace"],"createdAt":"now","updatedAt":"now"},
-   "activity":{"paused":true,"botTurns":8,"members":[
-     {"agentId":"ada","status":"running","error":null},{"agentId":"grace","status":"disabled","error":null}]},
-   "messages":[
-     {"id":"trip:1:0","entryId":"trip:1","role":"user","content":"Pack light","origin":{"kind":"owner"},
-      "replyReferences":[]},
-     {"id":"trip:2:0","entryId":"trip:2","role":"toolResult","content":"Reacted 👍","toolName":"react",
-      "toolDetails":{"emoji":"👍"},"replyTo":"trip:1","origin":{"kind":"bot","agentId":"ada","name":"Ada"},
-      "replyReferences":[]}],
-   "hasMore":false,"oldestEntryId":"trip:1","updatedAt":1}
-  """#
-
-@Test func groupMessagesCarryReplyAndFileIDs() async throws {
-  let requests = Mutex(0)
-  try await withClient(handler: { request in
-    requests.withLock { $0 += 1 }
-    #expect(request.httpMethod == "POST")
-    #expect(request.url?.path == "/prefix/v1/group-chats/trip/messages")
-    #expect(request.timeoutInterval == 120)
-    let body = try requestJSON(request)
-    #expect(body["content"] == .string("Route attached"))
-    #expect(body["replyTo"] == .string("trip:3"))
-    #expect(body["attachments"] == nil)
-    #expect(body["files"] == .array([.string("f1")]))
-    return StubResponse(status: 201, body: Data(#"{"requestId":"request","entryId":"trip:4"}"#.utf8))
-  }) { client in
-    try await client.sendGroupMessage(
-      "trip", content: "Route attached", requestID: "request", replyTo: "trip:3", files: ["f1"])
-  }
-  #expect(requests.withLock { $0 } == 1)
-}
-
-@Test func groupSnapshotsDecodeActivityAndReactions() async throws {
-  try await withClient(handler: { request in
-    #expect(request.url?.path == "/prefix/v1/group-chats/trip/chat")
-    return StubResponse(body: Data(groupSnapshot.utf8))
-  }) { client in
-    let snapshot = try await client.groupChat("trip")
-    #expect(snapshot.groupChat.memberIds == ["ada", "grace"])
-    #expect(snapshot.activity.paused)
-    #expect(snapshot.activity.member("ada")?.status == .running)
-    #expect(snapshot.activity.member("grace")?.status == .disabled)
-    #expect(snapshot.messages.last?.toolName == "react")
-    #expect(Reaction.byReplyTarget(snapshot.messages) == ["trip:1:0": [Reaction.Mark(emoji: "👍", from: "Ada")]])
-  }
-}
-
-@Test func groupEventsDecodeGroupSnapshotsAndSkipHeartbeats() async throws {
-  let compact = try JSONEncoder().encode(JSONDecoder().decode(JSONValue.self, from: Data(groupSnapshot.utf8)))
-  let payload = try #require(String(bytes: compact, encoding: .utf8))
-  let stream = "event: heartbeat\ndata: {}\n\nevent: snapshot\ndata: " + payload + "\n\n"
-  let received = Mutex<[String]>([])
-  try await withClient(handler: { request in
-    #expect(request.url?.path == "/prefix/v1/group-chats/trip/events")
-    return StubResponse(contentType: "text/event-stream", body: Data(stream.utf8))
-  }) { client in
-    do {
-      try await client.groupChatEvents("trip") { payload in received.withLock { $0.append(payload) } }
-    } catch is SSEClosedError {
-      let events = received.withLock { $0 }
-      #expect(events.count == 1)
-      let snapshot = try JSONDecoder().decode(GroupChatSnapshot.self, from: Data(events[0].utf8))
-      #expect(snapshot.groupChat.name == "Trip")
-    }
-  }
-  var parser = SSEParser(snapshots: .group)
-  _ = try parser.feed("event: snapshot")
-  _ = try parser.feed(#"data: {"agentId":"bot","messages":[]}"#)
-  #expect(throws: SSEParser.InvalidPayload.self) { try parser.feed("") }
-}
-
 @Test func activityStreamDeliversPinsSeparately() throws {
-  let lines = ["event: pins", #"data: {"pinnedConversations":["group:g"]}"#]
+  let lines = ["event: pins", #"data: {"pinnedConversations":["agent:g"]}"#]
   var parser = SSEParser(accepting: ["activity", "pins"])
   for line in lines { #expect(try parser.feedEvent(line) == nil) }
   let event = try #require(try parser.feedEvent(""))
   #expect(event.event == "pins")
-  #expect(event.payload == #"{"pinnedConversations":["group:g"]}"#)
+  #expect(event.payload == #"{"pinnedConversations":["agent:g"]}"#)
   var activityOnly = SSEParser(accepting: ["activity"])
   for line in lines { _ = try activityOnly.feedEvent(line) }
   #expect(try activityOnly.feedEvent("") == nil)
@@ -318,48 +236,12 @@ private let groupSnapshot = #"""
   #expect(activity.withLock { $0 } == 0)
 }
 
-@Test func groupReplyEventsKeepTheirGroup() throws {
-  let reply = #"""
-    {"type":"reply","eventId":"e","serverId":"s","agentId":"ada","agentName":"Ada","entryId":"trip:5",
-     "origin":"group","preview":"Booked.","createdAt":"now","groupId":"trip","groupName":"Trip"}
-    """#
-  let event = try JSONDecoder().decode(ActivityEvent.self, from: Data(reply.utf8))
-  #expect(event.groupId == "trip")
-  #expect(event.groupName == "Trip")
-  #expect(try JSONDecoder().decode(ActivityEvent.self, from: JSONEncoder().encode(event)) == event)
-}
-
-@Test func memoriesReportTheirSource() async throws {
+@Test func savedMemoryDraftsPreserveTheirSource() throws {
   let memories = #"""
     [{"id":"a","agentId":"ada","content":"older","source":null,"createdAt":"now","updatedAt":"now"},
      {"id":"b","agentId":"ada","content":"Leaves Friday","createdAt":"now","updatedAt":"now",
-      "source":{"kind":"group","groupId":"trip","name":"Trip"}}]
+      "source":{"kind":"task","scheduleId":"trip","name":"Trip"}}]
     """#
-  try await withClient(handler: { _ in StubResponse(body: Data(memories.utf8)) }) { client in
-    let result = try await client.memories("ada")
-    #expect(result.map(\.source) == [nil, MemorySource(kind: "group", name: "Trip", groupId: "trip")])
-  }
-}
-
-@Test func groupEventsArriveWhileTheStreamStaysOpen() async throws {
-  let compact = try JSONEncoder().encode(JSONDecoder().decode(JSONValue.self, from: Data(groupSnapshot.utf8)))
-  let payload = try #require(String(bytes: compact, encoding: .utf8))
-  let (events, continuation) = AsyncStream<String>.makeStream()
-  try await withClient(handler: { _ in
-    StubResponse(contentType: "text/event-stream", body: Data(("event: snapshot\ndata: " + payload + "\n\n").utf8),
-                 open: true)
-  }) { client in
-    let stream = Task { try await client.groupChatEvents("trip") { continuation.yield($0) } }
-    defer { stream.cancel() }
-    let first = Task {
-      var iterator = events.makeAsyncIterator()
-      return await iterator.next()
-    }
-    let timeout = Task {
-      try await Task.sleep(for: .seconds(2))
-      first.cancel()
-    }
-    #expect(await first.value == payload)
-    timeout.cancel()
-  }
+  let result = try JSONDecoder().decode([Memory].self, from: Data(memories.utf8))
+  #expect(result.map(\.source) == [nil, MemorySource(kind: "task", name: "Trip", scheduleId: "trip")])
 }

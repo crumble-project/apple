@@ -36,7 +36,11 @@ private func loaded(_ keys: [String], client: APIClient) async throws -> PinBoar
 }
 
 @MainActor @Test func refreshLoadsAccountPins() async throws {
-  try await withClient(handler: { _ in json(session(["agent:1"])) }, test: { client in
+  try await withClient(handler: { request in
+    #expect(request.httpMethod == "GET")
+    #expect(request.url?.path == "/prefix/api/auth/get-session")
+    return json(session(["agent:1"]))
+  }, test: { client in
     _ = try await loaded(["agent:1"], client: client)
   })
 }
@@ -69,6 +73,8 @@ private func loaded(_ keys: [String], client: APIClient) async throws -> PinBoar
   let writes = Mutex<[JSONValue?]>([])
   try await withClient(handler: { request in
     if isRead(request) { return json(session([])) }
+    #expect(request.httpMethod == "POST")
+    #expect(request.url?.path == "/prefix/api/auth/update-user")
     writes.withLock { $0.append(wrote(request)) }
     return json(#"{"status":true}"#, delay: 0.03)
   }, test: { client in
@@ -90,12 +96,12 @@ private func loaded(_ keys: [String], client: APIClient) async throws -> PinBoar
     let board = try await loaded(["agent:1"], client: client)
     board.change(
       PinnedConversations(keys: ["agent:2"]), client: client, session: client.session, onFailure: { _ in })
-    board.receive(["group:old"])
+    board.receive(["agent:old"])
     #expect(board.pins.keys == ["agent:2"])
     try await wait { !board.isWriting }
     #expect(board.pins.keys == ["agent:2"])
-    board.receive(["group:new"])
-    #expect(board.pins.keys == ["group:new"])
+    board.receive(["agent:new"])
+    #expect(board.pins.keys == ["agent:new"])
   })
 }
 

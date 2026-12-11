@@ -27,7 +27,6 @@ struct CrumbleApp: App {
         .commands {
             CommandGroup(replacing: .newItem) {
                 Button("New Agent") { model.createAgent() }.keyboardShortcut("n")
-                Button("New Group Chat") { model.createGroup() }.keyboardShortcut("n", modifiers: [.command, .shift])
                 Divider()
                 CommandPaletteButton(model: model).keyboardShortcut("k")
             }
@@ -91,15 +90,12 @@ struct ContentView: View {
         .botSecretSheets(active: model.agentDraft == nil)
         .automationSheet(active: model.agentDraft == nil && !model.settingsShowsAutomations)
         .sheet(item: $model.jobSheet) { JobSheet(job: $0) }
-        .sheet(item: $model.groupDraft) { GroupEditorView(draft: sheetBinding($model.groupDraft, for: $0)) }
     }
 
     /// Switching chats crossfades instead of cutting, so the change reads as one motion.
     private var detail: some View {
         ZStack {
-            if let group = model.selectedGroup {
-                GroupChatView(group: group).id("group:" + group.id).transition(.opacity)
-            } else if let agent = model.selectedAgent {
+            if let agent = model.selectedAgent {
                 ChatView(agent: agent).id("agent:" + agent.id).transition(.opacity)
             } else {
                 WelcomeView()

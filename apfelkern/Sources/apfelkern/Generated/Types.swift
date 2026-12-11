@@ -69,6 +69,11 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /v1/agents`.
     /// - Remark: Generated from `#/paths//v1/agents/post(createAgent)`.
     func createAgent(_ input: Operations.CreateAgent.Input) async throws -> Operations.CreateAgent.Output
+    /// Imports a portable folder as a new bot. Accepts up to 512 files, 512 KiB per file and 8 MiB total UTF-8 content.
+    ///
+    /// - Remark: HTTP `POST /v1/agents/import`.
+    /// - Remark: Generated from `#/paths//v1/agents/import/post(importAgentFolder)`.
+    func importAgentFolder(_ input: Operations.ImportAgentFolder.Input) async throws -> Operations.ImportAgentFolder.Output
     /// - Remark: HTTP `GET /v1/agents/{id}`.
     /// - Remark: Generated from `#/paths//v1/agents/{id}/get(getAgent)`.
     func getAgent(_ input: Operations.GetAgent.Input) async throws -> Operations.GetAgent.Output
@@ -99,40 +104,29 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /v1/agents/{id}/bot-requests/{requestId}/decline`.
     /// - Remark: Generated from `#/paths//v1/agents/{id}/bot-requests/{requestId}/decline/post(declineBotRequest)`.
     func declineBotRequest(_ input: Operations.DeclineBotRequest.Input) async throws -> Operations.DeclineBotRequest.Output
-    /// The bot's call requests, newest first: its proposals to phone someone other than the owner, and how each call went.
-    ///
-    /// - Remark: HTTP `GET /v1/agents/{id}/call-requests`.
-    /// - Remark: Generated from `#/paths//v1/agents/{id}/call-requests/get(listCallRequests)`.
-    func listCallRequests(_ input: Operations.ListCallRequests.Input) async throws -> Operations.ListCallRequests.Output
-    /// Approves a pending call request and dials at once; returns once the voice gateway was asked to call, with the status calling. 409, with the request still pending, when the request is not pending, the number no longer passes the number rules, calls to other people are switched off for the line, no voice gateway that places calls is connected, or the line has a call.
-    ///
-    /// - Remark: HTTP `POST /v1/agents/{id}/call-requests/{requestId}/approve`.
-    /// - Remark: Generated from `#/paths//v1/agents/{id}/call-requests/{requestId}/approve/post(approveCallRequest)`.
-    func approveCallRequest(_ input: Operations.ApproveCallRequest.Input) async throws -> Operations.ApproveCallRequest.Output
-    /// Declines a pending call request; the bot gets a notice.
-    ///
-    /// - Remark: HTTP `POST /v1/agents/{id}/call-requests/{requestId}/decline`.
-    /// - Remark: Generated from `#/paths//v1/agents/{id}/call-requests/{requestId}/decline/post(declineCallRequest)`.
-    func declineCallRequest(_ input: Operations.DeclineCallRequest.Input) async throws -> Operations.DeclineCallRequest.Output
-    /// The messages of the call's conversation: the callee's words as user messages and the bot's replies. Empty before the call, and when the callee objected to the call.
-    ///
-    /// - Remark: HTTP `GET /v1/agents/{id}/call-requests/{requestId}/transcript`.
-    /// - Remark: Generated from `#/paths//v1/agents/{id}/call-requests/{requestId}/transcript/get(getCallRequestTranscript)`.
-    func getCallRequestTranscript(_ input: Operations.GetCallRequestTranscript.Input) async throws -> Operations.GetCallRequestTranscript.Output
     /// - Remark: HTTP `GET /v1/agents/{id}/chat`.
     /// - Remark: Generated from `#/paths//v1/agents/{id}/chat/get(getChat)`.
     func getChat(_ input: Operations.GetChat.Input) async throws -> Operations.GetChat.Output
     /// - Remark: HTTP `GET /v1/agents/{id}/chat/history`.
     /// - Remark: Generated from `#/paths//v1/agents/{id}/chat/history/get(getChatHistory)`.
     func getChatHistory(_ input: Operations.GetChatHistory.Input) async throws -> Operations.GetChatHistory.Output
+    /// List the bot's coding jobs, oldest first, each working or idle. Empty for a bot without a workspace.
+    ///
     /// - Remark: HTTP `GET /v1/agents/{id}/coding-jobs`.
     /// - Remark: Generated from `#/paths//v1/agents/{id}/coding-jobs/get(listCodingJobs)`.
     func listCodingJobs(_ input: Operations.ListCodingJobs.Input) async throws -> Operations.ListCodingJobs.Output
-    /// Answers the coding job's open question, which resumes the job. 409 when the job no longer waits on that question.
+    /// Compatibility endpoint. Coding jobs don't ask questions; returns 503 without accepting an answer.
     ///
     /// - Remark: HTTP `POST /v1/agents/{id}/coding-jobs/{name}/answer`.
     /// - Remark: Generated from `#/paths//v1/agents/{id}/coding-jobs/{name}/answer/post(answerCodingJob)`.
     func answerCodingJob(_ input: Operations.AnswerCodingJob.Input) async throws -> Operations.AnswerCodingJob.Output
+    /// Stop a coding job's current work and drop its queued messages. The job stays, and the bot can send it another message.
+    ///
+    /// - Remark: HTTP `POST /v1/agents/{id}/coding-jobs/{name}/cancel`.
+    /// - Remark: Generated from `#/paths//v1/agents/{id}/coding-jobs/{name}/cancel/post(cancelCodingJob)`.
+    func cancelCodingJob(_ input: Operations.CancelCodingJob.Input) async throws -> Operations.CancelCodingJob.Output
+    /// The steps of a coding job's own conversation: its tasks, replies, and tool calls.
+    ///
     /// - Remark: HTTP `GET /v1/agents/{id}/coding-jobs/{name}/history`.
     /// - Remark: Generated from `#/paths//v1/agents/{id}/coding-jobs/{name}/history/get(getCodingJobHistory)`.
     func getCodingJobHistory(_ input: Operations.GetCodingJobHistory.Input) async throws -> Operations.GetCodingJobHistory.Output
@@ -164,9 +158,18 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/agents/{id}/credentials/{name}/uses`.
     /// - Remark: Generated from `#/paths//v1/agents/{id}/credentials/{name}/uses/get(listAgentCredentialUses)`.
     func listAgentCredentialUses(_ input: Operations.ListAgentCredentialUses.Input) async throws -> Operations.ListAgentCredentialUses.Output
+    /// List the bot's desktop jobs, oldest first, each working or idle. Empty for a bot without a bot desktop.
+    ///
     /// - Remark: HTTP `GET /v1/agents/{id}/desktop-jobs`.
     /// - Remark: Generated from `#/paths//v1/agents/{id}/desktop-jobs/get(listDesktopJobs)`.
     func listDesktopJobs(_ input: Operations.ListDesktopJobs.Input) async throws -> Operations.ListDesktopJobs.Output
+    /// Stop a desktop job's current work and drop its queued messages. The job stays, and the bot can send it another message.
+    ///
+    /// - Remark: HTTP `POST /v1/agents/{id}/desktop-jobs/{name}/cancel`.
+    /// - Remark: Generated from `#/paths//v1/agents/{id}/desktop-jobs/{name}/cancel/post(cancelDesktopJob)`.
+    func cancelDesktopJob(_ input: Operations.CancelDesktopJob.Input) async throws -> Operations.CancelDesktopJob.Output
+    /// The steps of a desktop job's own conversation: its tasks, replies, and tool calls.
+    ///
     /// - Remark: HTTP `GET /v1/agents/{id}/desktop-jobs/{name}/history`.
     /// - Remark: Generated from `#/paths//v1/agents/{id}/desktop-jobs/{name}/history/get(getDesktopJobHistory)`.
     func getDesktopJobHistory(_ input: Operations.GetDesktopJobHistory.Input) async throws -> Operations.GetDesktopJobHistory.Output
@@ -211,21 +214,14 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /v1/agents/{id}/files/{fileId}`.
     /// - Remark: Generated from `#/paths//v1/agents/{id}/files/{fileId}/delete(deleteFile)`.
     func deleteFile(_ input: Operations.DeleteFile.Input) async throws -> Operations.DeleteFile.Output
-    /// Desktop job actions an intent check held for the owner, newest first, pending and decided.
+    /// - Remark: HTTP `GET /v1/agents/{id}/folder`.
+    /// - Remark: Generated from `#/paths//v1/agents/{id}/folder/get(downloadAgentFolder)`.
+    func downloadAgentFolder(_ input: Operations.DownloadAgentFolder.Input) async throws -> Operations.DownloadAgentFolder.Output
+    /// Replaces the profile and own skills, preserving host configuration and existing skill metadata. Requires revision.txt from the latest download; stale or missing revisions return 409. Omitted own skills are deleted. Accepts up to 512 files, 512 KiB per file and 8 MiB total UTF-8 content.
     ///
-    /// - Remark: HTTP `GET /v1/agents/{id}/held-actions`.
-    /// - Remark: Generated from `#/paths//v1/agents/{id}/held-actions/get(listAgentHeldActions)`.
-    func listAgentHeldActions(_ input: Operations.ListAgentHeldActions.Input) async throws -> Operations.ListAgentHeldActions.Output
-    /// Runs the held action; the job continues where it stopped. Fails with 409 once the action was decided.
-    ///
-    /// - Remark: HTTP `POST /v1/agents/{id}/held-actions/{actionId}/approve`.
-    /// - Remark: Generated from `#/paths//v1/agents/{id}/held-actions/{actionId}/approve/post(approveAgentHeldAction)`.
-    func approveAgentHeldAction(_ input: Operations.ApproveAgentHeldAction.Input) async throws -> Operations.ApproveAgentHeldAction.Output
-    /// Refuses the held action with an optional reason; the job reports back. Fails with 409 once the action was decided.
-    ///
-    /// - Remark: HTTP `POST /v1/agents/{id}/held-actions/{actionId}/decline`.
-    /// - Remark: Generated from `#/paths//v1/agents/{id}/held-actions/{actionId}/decline/post(declineAgentHeldAction)`.
-    func declineAgentHeldAction(_ input: Operations.DeclineAgentHeldAction.Input) async throws -> Operations.DeclineAgentHeldAction.Output
+    /// - Remark: HTTP `PUT /v1/agents/{id}/folder`.
+    /// - Remark: Generated from `#/paths//v1/agents/{id}/folder/put(updateAgentFolder)`.
+    func updateAgentFolder(_ input: Operations.UpdateAgentFolder.Input) async throws -> Operations.UpdateAgentFolder.Output
     /// The logins the bot's desktop jobs can fill into web pages, and its requests for logins the owner has not answered. Values are never returned.
     ///
     /// - Remark: HTTP `GET /v1/agents/{id}/logins`.
@@ -251,35 +247,15 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/agents/{id}/logins/{name}/uses`.
     /// - Remark: Generated from `#/paths//v1/agents/{id}/logins/{name}/uses/get(listAgentLoginUses)`.
     func listAgentLoginUses(_ input: Operations.ListAgentLoginUses.Input) async throws -> Operations.ListAgentLoginUses.Output
-    /// - Remark: HTTP `GET /v1/agents/{id}/memories`.
-    /// - Remark: Generated from `#/paths//v1/agents/{id}/memories/get(listAgentMemories)`.
-    func listAgentMemories(_ input: Operations.ListAgentMemories.Input) async throws -> Operations.ListAgentMemories.Output
-    /// - Remark: HTTP `POST /v1/agents/{id}/memories`.
-    /// - Remark: Generated from `#/paths//v1/agents/{id}/memories/post(createAgentMemory)`.
-    func createAgentMemory(_ input: Operations.CreateAgentMemory.Input) async throws -> Operations.CreateAgentMemory.Output
-    /// - Remark: HTTP `PATCH /v1/agents/{id}/memories/{memoryId}`.
-    /// - Remark: Generated from `#/paths//v1/agents/{id}/memories/{memoryId}/patch(updateAgentMemory)`.
-    func updateAgentMemory(_ input: Operations.UpdateAgentMemory.Input) async throws -> Operations.UpdateAgentMemory.Output
-    /// - Remark: HTTP `DELETE /v1/agents/{id}/memories/{memoryId}`.
-    /// - Remark: Generated from `#/paths//v1/agents/{id}/memories/{memoryId}/delete(deleteAgentMemory)`.
-    func deleteAgentMemory(_ input: Operations.DeleteAgentMemory.Input) async throws -> Operations.DeleteAgentMemory.Output
     /// - Remark: HTTP `POST /v1/agents/{id}/messages`.
     /// - Remark: Generated from `#/paths//v1/agents/{id}/messages/post(sendMessage)`.
     func sendMessage(_ input: Operations.SendMessage.Input) async throws -> Operations.SendMessage.Output
-    /// What the bot's reviews changed, newest first, one entry per reviewed execution with its changes. Clients show these as notices in the bot chat, also after reconnecting.
-    ///
-    /// - Remark: HTTP `GET /v1/agents/{id}/reviews`.
-    /// - Remark: Generated from `#/paths//v1/agents/{id}/reviews/get(listAgentReviews)`.
-    func listAgentReviews(_ input: Operations.ListAgentReviews.Input) async throws -> Operations.ListAgentReviews.Output
-    /// The bot's own skill packages, including stale and archived ones. The agent's inline `skills` field lists the same skills by name and instructions.
+    /// The bot's own skill packages.
     ///
     /// - Remark: HTTP `GET /v1/agents/{id}/skills`.
     /// - Remark: Generated from `#/paths//v1/agents/{id}/skills/get(listAgentSkills)`.
     func listAgentSkills(_ input: Operations.ListAgentSkills.Input) async throws -> Operations.ListAgentSkills.Output
-    /// - Remark: HTTP `POST /v1/agents/{id}/skills`.
-    /// - Remark: Generated from `#/paths//v1/agents/{id}/skills/post(createAgentSkill)`.
-    func createAgentSkill(_ input: Operations.CreateAgentSkill.Input) async throws -> Operations.CreateAgentSkill.Output
-    /// Changes a skill's content, restores an archived skill by setting state to active, or pins it so the curator never marks it stale or archives it.
+    /// Pins or unpins a skill so bots cannot change or delete it.
     ///
     /// - Remark: HTTP `PATCH /v1/agents/{id}/skills/{skillId}`.
     /// - Remark: Generated from `#/paths//v1/agents/{id}/skills/{skillId}/patch(updateAgentSkill)`.
@@ -331,7 +307,7 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /v1/event-sources/{id}`.
     /// - Remark: Generated from `#/paths//v1/event-sources/{id}/delete(deleteEventSource)`.
     func deleteEventSource(_ input: Operations.DeleteEventSource.Input) async throws -> Operations.DeleteEventSource.Output
-    /// Server-sent events. Each activity event carries a ReplyEvent or ChatPreviewEvent JSON object in data. Each learned event carries a LearnedEvent: what a bot's review of one turn changed; GET /v1/agents/{id}/reviews lists them durably. Each pins event carries a PinsEvent: the account's pinned conversations after a change, which the session also returns. Current chat previews replay on connection; finished replies, learned events, and pins events are not replayed. Heartbeat events carry {} every 15 seconds. Authenticate with the Authorization header. No Last-Event-ID replay.
+    /// Server-sent events. Each activity event carries a ReplyEvent or ChatPreviewEvent JSON object in data. Each pins event carries a PinsEvent: the account's pinned conversations after a change, which the session also returns. Each bot-status event carries a BotStatusEvent: what a bot is doing or needs from the owner. Current chat previews and bot statuses replay on connection; finished replies and pins events are not replayed. Heartbeat events carry {} every 15 seconds. Authenticate with the Authorization header. No Last-Event-ID replay.
     ///
     /// - Remark: HTTP `GET /v1/events`.
     /// - Remark: Generated from `#/paths//v1/events/get(streamActivityEvents)`.
@@ -414,60 +390,6 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /v1/github-apps/{id}/user`.
     /// - Remark: Generated from `#/paths//v1/github-apps/{id}/user/delete(signOutGithubApp)`.
     func signOutGithubApp(_ input: Operations.SignOutGithubApp.Input) async throws -> Operations.SignOutGithubApp.Output
-    /// - Remark: HTTP `GET /v1/group-chats`.
-    /// - Remark: Generated from `#/paths//v1/group-chats/get(listGroupChats)`.
-    func listGroupChats(_ input: Operations.ListGroupChats.Input) async throws -> Operations.ListGroupChats.Output
-    /// - Remark: HTTP `POST /v1/group-chats`.
-    /// - Remark: Generated from `#/paths//v1/group-chats/post(createGroupChat)`.
-    func createGroupChat(_ input: Operations.CreateGroupChat.Input) async throws -> Operations.CreateGroupChat.Output
-    /// - Remark: HTTP `GET /v1/group-chats/{id}`.
-    /// - Remark: Generated from `#/paths//v1/group-chats/{id}/get(getGroupChat)`.
-    func getGroupChat(_ input: Operations.GetGroupChat.Input) async throws -> Operations.GetGroupChat.Output
-    /// - Remark: HTTP `PATCH /v1/group-chats/{id}`.
-    /// - Remark: Generated from `#/paths//v1/group-chats/{id}/patch(updateGroupChat)`.
-    func updateGroupChat(_ input: Operations.UpdateGroupChat.Input) async throws -> Operations.UpdateGroupChat.Output
-    /// - Remark: HTTP `DELETE /v1/group-chats/{id}`.
-    /// - Remark: Generated from `#/paths//v1/group-chats/{id}/delete(deleteGroupChat)`.
-    func deleteGroupChat(_ input: Operations.DeleteGroupChat.Input) async throws -> Operations.DeleteGroupChat.Output
-    /// - Remark: HTTP `GET /v1/group-chats/{id}/chat`.
-    /// - Remark: Generated from `#/paths//v1/group-chats/{id}/chat/get(getGroupChatSnapshot)`.
-    func getGroupChatSnapshot(_ input: Operations.GetGroupChatSnapshot.Input) async throws -> Operations.GetGroupChatSnapshot.Output
-    /// Server-sent events. Each snapshot event carries a GroupChatSnapshot JSON object in data, sent on connection and after every change. Heartbeat events carry {} every 15 seconds. Authenticate with the Authorization header. Reconnect by fetching the current snapshot; there is no Last-Event-ID replay.
-    ///
-    /// - Remark: HTTP `GET /v1/group-chats/{id}/events`.
-    /// - Remark: Generated from `#/paths//v1/group-chats/{id}/events/get(streamGroupChatEvents)`.
-    func streamGroupChatEvents(_ input: Operations.StreamGroupChatEvents.Input) async throws -> Operations.StreamGroupChatEvents.Output
-    /// - Remark: HTTP `GET /v1/group-chats/{id}/files`.
-    /// - Remark: Generated from `#/paths//v1/group-chats/{id}/files/get(listGroupFiles)`.
-    func listGroupFiles(_ input: Operations.ListGroupFiles.Input) async throws -> Operations.ListGroupFiles.Output
-    /// - Remark: HTTP `POST /v1/group-chats/{id}/files`.
-    /// - Remark: Generated from `#/paths//v1/group-chats/{id}/files/post(uploadGroupFile)`.
-    func uploadGroupFile(_ input: Operations.UploadGroupFile.Input) async throws -> Operations.UploadGroupFile.Output
-    /// - Remark: HTTP `GET /v1/group-chats/{id}/files/{fileId}`.
-    /// - Remark: Generated from `#/paths//v1/group-chats/{id}/files/{fileId}/get(getGroupFile)`.
-    func getGroupFile(_ input: Operations.GetGroupFile.Input) async throws -> Operations.GetGroupFile.Output
-    /// - Remark: HTTP `DELETE /v1/group-chats/{id}/files/{fileId}`.
-    /// - Remark: Generated from `#/paths//v1/group-chats/{id}/files/{fileId}/delete(deleteGroupFile)`.
-    func deleteGroupFile(_ input: Operations.DeleteGroupFile.Input) async throws -> Operations.DeleteGroupFile.Output
-    /// - Remark: HTTP `GET /v1/group-chats/{id}/history`.
-    /// - Remark: Generated from `#/paths//v1/group-chats/{id}/history/get(getGroupChatHistory)`.
-    func getGroupChatHistory(_ input: Operations.GetGroupChatHistory.Input) async throws -> Operations.GetGroupChatHistory.Output
-    /// - Remark: HTTP `POST /v1/group-chats/{id}/messages`.
-    /// - Remark: Generated from `#/paths//v1/group-chats/{id}/messages/post(sendGroupMessage)`.
-    func sendGroupMessage(_ input: Operations.SendGroupMessage.Input) async throws -> Operations.SendGroupMessage.Output
-    /// Ends every running bot turn in the group and drops the queued ones. The group is not paused; the next message starts turns again.
-    ///
-    /// - Remark: HTTP `POST /v1/group-chats/{id}/stop`.
-    /// - Remark: Generated from `#/paths//v1/group-chats/{id}/stop/post(stopGroupChat)`.
-    func stopGroupChat(_ input: Operations.StopGroupChat.Input) async throws -> Operations.StopGroupChat.Output
-    /// The account's judge model for desktop jobs' intent checks, and the models the account's provider keys reach.
-    ///
-    /// - Remark: HTTP `GET /v1/judge-model`.
-    /// - Remark: Generated from `#/paths//v1/judge-model/get(getJudgeModel)`.
-    func getJudgeModel(_ input: Operations.GetJudgeModel.Input) async throws -> Operations.GetJudgeModel.Output
-    /// - Remark: HTTP `PUT /v1/judge-model`.
-    /// - Remark: Generated from `#/paths//v1/judge-model/put(updateJudgeModel)`.
-    func updateJudgeModel(_ input: Operations.UpdateJudgeModel.Input) async throws -> Operations.UpdateJudgeModel.Output
     /// - Remark: HTTP `GET /v1/mcp-servers`.
     /// - Remark: Generated from `#/paths//v1/mcp-servers/get(listMcpServers)`.
     func listMcpServers(_ input: Operations.ListMcpServers.Input) async throws -> Operations.ListMcpServers.Output
@@ -489,18 +411,6 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /v1/mcp-servers/{id}/oauth/callback`.
     /// - Remark: Generated from `#/paths//v1/mcp-servers/{id}/oauth/callback/post(finishMcpOAuth)`.
     func finishMcpOAuth(_ input: Operations.FinishMcpOAuth.Input) async throws -> Operations.FinishMcpOAuth.Output
-    /// - Remark: HTTP `GET /v1/memories`.
-    /// - Remark: Generated from `#/paths//v1/memories/get(listSharedMemories)`.
-    func listSharedMemories(_ input: Operations.ListSharedMemories.Input) async throws -> Operations.ListSharedMemories.Output
-    /// - Remark: HTTP `POST /v1/memories`.
-    /// - Remark: Generated from `#/paths//v1/memories/post(createSharedMemory)`.
-    func createSharedMemory(_ input: Operations.CreateSharedMemory.Input) async throws -> Operations.CreateSharedMemory.Output
-    /// - Remark: HTTP `PATCH /v1/memories/{id}`.
-    /// - Remark: Generated from `#/paths//v1/memories/{id}/patch(updateSharedMemory)`.
-    func updateSharedMemory(_ input: Operations.UpdateSharedMemory.Input) async throws -> Operations.UpdateSharedMemory.Output
-    /// - Remark: HTTP `DELETE /v1/memories/{id}`.
-    /// - Remark: Generated from `#/paths//v1/memories/{id}/delete(deleteSharedMemory)`.
-    func deleteSharedMemory(_ input: Operations.DeleteSharedMemory.Input) async throws -> Operations.DeleteSharedMemory.Output
     /// - Remark: HTTP `GET /v1/message-gateways`.
     /// - Remark: Generated from `#/paths//v1/message-gateways/get(messageGateways)`.
     func messageGateways(_ input: Operations.MessageGateways.Input) async throws -> Operations.MessageGateways.Output
@@ -540,31 +450,34 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /v1/plugin-settings/{pluginId}/{key}`.
     /// - Remark: Generated from `#/paths//v1/plugin-settings/{pluginId}/{key}/delete(deletePluginSetting)`.
     func deletePluginSetting(_ input: Operations.DeletePluginSetting.Input) async throws -> Operations.DeletePluginSetting.Output
-    /// - Remark: HTTP `GET /v1/provider-logins/{id}`.
-    /// - Remark: Generated from `#/paths//v1/provider-logins/{id}/get(getProviderLogin)`.
-    func getProviderLogin(_ input: Operations.GetProviderLogin.Input) async throws -> Operations.GetProviderLogin.Output
-    /// - Remark: HTTP `DELETE /v1/provider-logins/{id}`.
-    /// - Remark: Generated from `#/paths//v1/provider-logins/{id}/delete(cancelProviderLogin)`.
-    func cancelProviderLogin(_ input: Operations.CancelProviderLogin.Input) async throws -> Operations.CancelProviderLogin.Output
-    /// - Remark: HTTP `POST /v1/provider-logins/{id}/responses`.
-    /// - Remark: Generated from `#/paths//v1/provider-logins/{id}/responses/post(answerProviderLogin)`.
-    func answerProviderLogin(_ input: Operations.AnswerProviderLogin.Input) async throws -> Operations.AnswerProviderLogin.Output
     /// - Remark: HTTP `GET /v1/providers`.
     /// - Remark: Generated from `#/paths//v1/providers/get(listProviders)`.
     func listProviders(_ input: Operations.ListProviders.Input) async throws -> Operations.ListProviders.Output
-    /// Saves the provider's API key, or a password manager reference to read it from. A reference is read once to check it; 400 when it can't be read, keeping the previous credential.
+    /// Starts Soma device sign-in. Approve userCode at verificationUri, then poll using id. No device code or bearer token is returned.
+    ///
+    /// - Remark: HTTP `POST /v1/providers/soma/oauth`.
+    /// - Remark: Generated from `#/paths//v1/providers/soma/oauth/post(startSomaOAuth)`.
+    func startSomaOAuth(_ input: Operations.StartSomaOAuth.Input) async throws -> Operations.StartSomaOAuth.Output
+    /// Checks Soma device sign-in and stores the approved bearer token encrypted. Returns configured=false while approval is pending. No token is returned.
+    ///
+    /// - Remark: HTTP `POST /v1/providers/soma/oauth/{id}`.
+    /// - Remark: Generated from `#/paths//v1/providers/soma/oauth/{id}/post(pollSomaOAuth)`.
+    func pollSomaOAuth(_ input: Operations.PollSomaOAuth.Input) async throws -> Operations.PollSomaOAuth.Output
+    /// Cancels a pending Soma device sign-in.
+    ///
+    /// - Remark: HTTP `DELETE /v1/providers/soma/oauth/{id}`.
+    /// - Remark: Generated from `#/paths//v1/providers/soma/oauth/{id}/delete(cancelSomaOAuth)`.
+    func cancelSomaOAuth(_ input: Operations.CancelSomaOAuth.Input) async throws -> Operations.CancelSomaOAuth.Output
+    /// Saves the provider's API key, or a password manager reference to read it from, plus an optional server URL for providers that require one. A reference is read once to check it; 400 when it can't be read, keeping the previous credential.
     ///
     /// - Remark: HTTP `PUT /v1/providers/{provider}`.
     /// - Remark: Generated from `#/paths//v1/providers/{provider}/put(putProviderKey)`.
     func putProviderKey(_ input: Operations.PutProviderKey.Input) async throws -> Operations.PutProviderKey.Output
-    /// Remove the provider's saved credential. 409 for a provider that signs in outside Crumble; the message names its sign-out command.
+    /// Remove the provider's saved credential.
     ///
     /// - Remark: HTTP `DELETE /v1/providers/{provider}`.
     /// - Remark: Generated from `#/paths//v1/providers/{provider}/delete(deleteProviderKey)`.
     func deleteProviderKey(_ input: Operations.DeleteProviderKey.Input) async throws -> Operations.DeleteProviderKey.Output
-    /// - Remark: HTTP `POST /v1/providers/{provider}/login`.
-    /// - Remark: Generated from `#/paths//v1/providers/{provider}/login/post(startProviderLogin)`.
-    func startProviderLogin(_ input: Operations.StartProviderLogin.Input) async throws -> Operations.StartProviderLogin.Output
     /// - Remark: HTTP `GET /v1/push`.
     /// - Remark: Generated from `#/paths//v1/push/get(getPushStatus)`.
     func getPushStatus(_ input: Operations.GetPushStatus.Input) async throws -> Operations.GetPushStatus.Output
@@ -577,15 +490,106 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /v1/reasoning/preview`.
     /// - Remark: Generated from `#/paths//v1/reasoning/preview/post(previewReasoning)`.
     func previewReasoning(_ input: Operations.PreviewReasoning.Input) async throws -> Operations.PreviewReasoning.Output
+    /// Returns the account's active rescue connections. connectionId and issuedAt describe the newest one.
+    ///
+    /// - Remark: HTTP `GET /v1/rescue-connection`.
+    /// - Remark: Generated from `#/paths//v1/rescue-connection/get(getRescueConnection)`.
+    func getRescueConnection(_ input: Operations.GetRescueConnection.Input) async throws -> Operations.GetRescueConnection.Output
+    /// Revokes every active rescue connection while preserving saved rescue tasks and artifacts.
+    ///
+    /// - Remark: HTTP `DELETE /v1/rescue-connection`.
+    /// - Remark: Generated from `#/paths//v1/rescue-connection/delete(revokeRescueConnection)`.
+    func revokeRescueConnection(_ input: Operations.RevokeRescueConnection.Input) async throws -> Operations.RevokeRescueConnection.Output
+    /// Issues a rescue connection token for Glia on one computer, with an optional label such as its host name. Earlier connections stay active.
+    ///
+    /// - Remark: HTTP `POST /v1/rescue-connection/token`.
+    /// - Remark: Generated from `#/paths//v1/rescue-connection/token/post(issueRescueConnectionToken)`.
+    func issueRescueConnectionToken(_ input: Operations.IssueRescueConnectionToken.Input) async throws -> Operations.IssueRescueConnectionToken.Output
+    /// Revokes one rescue connection and leaves the account's other connections active.
+    ///
+    /// - Remark: HTTP `DELETE /v1/rescue-connection/{id}`.
+    /// - Remark: Generated from `#/paths//v1/rescue-connection/{id}/delete(revokeOneRescueConnection)`.
+    func revokeOneRescueConnection(_ input: Operations.RevokeOneRescueConnection.Input) async throws -> Operations.RevokeOneRescueConnection.Output
+    /// Lists rescued tasks for this account.
+    ///
+    /// - Remark: HTTP `GET /v1/rescue-tasks`.
+    /// - Remark: Generated from `#/paths//v1/rescue-tasks/get(listRescueTasks)`.
+    func listRescueTasks(_ input: Operations.ListRescueTasks.Input) async throws -> Operations.ListRescueTasks.Output
+    /// Moves execution of a rescued task to a bot workspace at a safe boundary without changing the driver or control epoch.
+    ///
+    /// - Remark: HTTP `POST /v1/rescue-tasks/{id}/continue-in-workspace`.
+    /// - Remark: Generated from `#/paths//v1/rescue-tasks/{id}/continue-in-workspace/post(continueRescueTaskInWorkspace)`.
+    func continueRescueTaskInWorkspace(_ input: Operations.ContinueRescueTaskInWorkspace.Input) async throws -> Operations.ContinueRescueTaskInWorkspace.Output
+    /// Transfers control of a rescued task to a bot using CAS.
+    ///
+    /// - Remark: HTTP `POST /v1/rescue-tasks/{id}/delegate`.
+    /// - Remark: Generated from `#/paths//v1/rescue-tasks/{id}/delegate/post(delegateRescueTask)`.
+    func delegateRescueTask(_ input: Operations.DelegateRescueTask.Input) async throws -> Operations.DelegateRescueTask.Output
+    /// Returns live control tunnel status and current snapshot for a rescued task.
+    ///
+    /// - Remark: HTTP `GET /v1/rescue-tasks/{id}/live`.
+    /// - Remark: Generated from `#/paths//v1/rescue-tasks/{id}/live/get(getRescueTaskLive)`.
+    func getRescueTaskLive(_ input: Operations.GetRescueTaskLive.Input) async throws -> Operations.GetRescueTaskLive.Output
+    /// Takes control of a rescued task back for the user using CAS.
+    ///
+    /// - Remark: HTTP `POST /v1/rescue-tasks/{id}/take-control`.
+    /// - Remark: Generated from `#/paths//v1/rescue-tasks/{id}/take-control/post(takeControlRescueTask)`.
+    func takeControlRescueTask(_ input: Operations.TakeControlRescueTask.Input) async throws -> Operations.TakeControlRescueTask.Output
+    /// Lists the account's bots by ID and name for a connection token.
+    ///
+    /// - Remark: HTTP `GET /v1/rescue/bots`.
+    /// - Remark: Generated from `#/paths//v1/rescue/bots/get(listRescueBots)`.
+    func listRescueBots(_ input: Operations.ListRescueBots.Input) async throws -> Operations.ListRescueBots.Output
+    /// Verifies the active Glia rescue connection token.
+    ///
+    /// - Remark: HTTP `GET /v1/rescue/connection`.
+    /// - Remark: Generated from `#/paths//v1/rescue/connection/get(getScopedRescueConnection)`.
+    func getScopedRescueConnection(_ input: Operations.GetScopedRescueConnection.Input) async throws -> Operations.GetScopedRescueConnection.Output
+    /// Registers a rescue task and mints single-task upload and control tokens.
+    ///
+    /// - Remark: HTTP `POST /v1/rescue/tasks`.
+    /// - Remark: Generated from `#/paths//v1/rescue/tasks/post(createRescueTask)`.
+    func createRescueTask(_ input: Operations.CreateRescueTask.Input) async throws -> Operations.CreateRescueTask.Output
+    /// Reads a rescue task and its artifact summaries.
+    ///
+    /// - Remark: HTTP `GET /v1/rescue/tasks/{gliaTaskId}`.
+    /// - Remark: Generated from `#/paths//v1/rescue/tasks/{gliaTaskId}/get(getRescueTask)`.
+    func getRescueTask(_ input: Operations.GetRescueTask.Input) async throws -> Operations.GetRescueTask.Output
+    /// Downloads a saved artifact blob for a rescue task.
+    ///
+    /// - Remark: HTTP `GET /v1/rescue/tasks/{gliaTaskId}/artifacts/{name}`.
+    /// - Remark: Generated from `#/paths//v1/rescue/tasks/{gliaTaskId}/artifacts/{name}/get(downloadRescueArtifact)`.
+    func downloadRescueArtifact(_ input: Operations.DownloadRescueArtifact.Input) async throws -> Operations.DownloadRescueArtifact.Output
+    /// Uploads a durable binary artifact for a rescue task using a write-only upload token or active connection token.
+    ///
+    /// - Remark: HTTP `PUT /v1/rescue/tasks/{gliaTaskId}/artifacts/{name}`.
+    /// - Remark: Generated from `#/paths//v1/rescue/tasks/{gliaTaskId}/artifacts/{name}/put(uploadRescueArtifact)`.
+    func uploadRescueArtifact(_ input: Operations.UploadRescueArtifact.Input) async throws -> Operations.UploadRescueArtifact.Output
+    /// Marks a finished rescue task as durably saved after verifying all recorded artifact blobs exist on disk.
+    ///
+    /// - Remark: HTTP `POST /v1/rescue/tasks/{gliaTaskId}/complete`.
+    /// - Remark: Generated from `#/paths//v1/rescue/tasks/{gliaTaskId}/complete/post(completeRescueTask)`.
+    func completeRescueTask(_ input: Operations.CompleteRescueTask.Input) async throws -> Operations.CompleteRescueTask.Output
+    /// Transfers control of a rescued task to a bot using CAS, for a connection token.
+    ///
+    /// - Remark: HTTP `POST /v1/rescue/tasks/{gliaTaskId}/delegate`.
+    /// - Remark: Generated from `#/paths//v1/rescue/tasks/{gliaTaskId}/delegate/post(delegateRescueTaskByGliaTaskId)`.
+    func delegateRescueTaskByGliaTaskId(_ input: Operations.DelegateRescueTaskByGliaTaskId.Input) async throws -> Operations.DelegateRescueTaskByGliaTaskId.Output
+    /// Marks a saved rescue task as restored to the user's laptop while keeping the durable server copy intact.
+    ///
+    /// - Remark: HTTP `POST /v1/rescue/tasks/{gliaTaskId}/restored`.
+    /// - Remark: Generated from `#/paths//v1/rescue/tasks/{gliaTaskId}/restored/post(markRescueTaskRestored)`.
+    func markRescueTaskRestored(_ input: Operations.MarkRescueTaskRestored.Input) async throws -> Operations.MarkRescueTaskRestored.Output
+    /// Takes control of a rescued task back for the user using CAS, for a connection token.
+    ///
+    /// - Remark: HTTP `POST /v1/rescue/tasks/{gliaTaskId}/take-control`.
+    /// - Remark: Generated from `#/paths//v1/rescue/tasks/{gliaTaskId}/take-control/post(takeControlRescueTaskByGliaTaskId)`.
+    func takeControlRescueTaskByGliaTaskId(_ input: Operations.TakeControlRescueTaskByGliaTaskId.Input) async throws -> Operations.TakeControlRescueTaskByGliaTaskId.Output
     /// - Remark: HTTP `GET /v1/schedules`.
     /// - Remark: Generated from `#/paths//v1/schedules/get(listSchedules)`.
     func listSchedules(_ input: Operations.ListSchedules.Input) async throws -> Operations.ListSchedules.Output
-    /// - Remark: HTTP `POST /v1/schedules`.
-    /// - Remark: Generated from `#/paths//v1/schedules/post(createSchedule)`.
-    func createSchedule(_ input: Operations.CreateSchedule.Input) async throws -> Operations.CreateSchedule.Output
-    /// - Remark: HTTP `POST /v1/schedules/preview`.
-    /// - Remark: Generated from `#/paths//v1/schedules/preview/post(previewSchedule)`.
-    func previewSchedule(_ input: Operations.PreviewSchedule.Input) async throws -> Operations.PreviewSchedule.Output
+    /// Pauses or resumes an automation.
+    ///
     /// - Remark: HTTP `PATCH /v1/schedules/{id}`.
     /// - Remark: Generated from `#/paths//v1/schedules/{id}/patch(updateSchedule)`.
     func updateSchedule(_ input: Operations.UpdateSchedule.Input) async throws -> Operations.UpdateSchedule.Output
@@ -603,115 +607,11 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/skills`.
     /// - Remark: Generated from `#/paths//v1/skills/get(listSkills)`.
     func listSkills(_ input: Operations.ListSkills.Input) async throws -> Operations.ListSkills.Output
-    /// - Remark: HTTP `POST /v1/skills`.
-    /// - Remark: Generated from `#/paths//v1/skills/post(createSkill)`.
-    func createSkill(_ input: Operations.CreateSkill.Input) async throws -> Operations.CreateSkill.Output
-    /// Lists the skills in a public GitHub repository: every folder with a SKILL.md, and whether each can be installed.
+    /// Tokens and cost of each model and tool across all of the account's bots: their chats, jobs, and other conversations, since each started. Most tokens first. A deleted bot's usage is gone with it.
     ///
-    /// - Remark: HTTP `POST /v1/skills/github/browse`.
-    /// - Remark: Generated from `#/paths//v1/skills/github/browse/post(browseSkillRepository)`.
-    func browseSkillRepository(_ input: Operations.BrowseSkillRepository.Input) async throws -> Operations.BrowseSkillRepository.Output
-    /// Installs skills from one commit of a public GitHub repository as read-only shared skills, all or none, and turns them on for `botIds`.
-    ///
-    /// - Remark: HTTP `POST /v1/skills/github/install`.
-    /// - Remark: Generated from `#/paths//v1/skills/github/install/post(installSkills)`.
-    func installSkills(_ input: Operations.InstallSkills.Input) async throws -> Operations.InstallSkills.Output
-    /// Checks every installed skill's branch for changes now. The server also checks daily; GET /v1/skills shows the results as `update`.
-    ///
-    /// - Remark: HTTP `POST /v1/skills/updates/check`.
-    /// - Remark: Generated from `#/paths//v1/skills/updates/check/post(checkSkillUpdates)`.
-    func checkSkillUpdates(_ input: Operations.CheckSkillUpdates.Input) async throws -> Operations.CheckSkillUpdates.Output
-    /// One shared skill as a full package. GET /v1/skills keeps its earlier item shapes; the full records are here and in the create and update responses.
-    ///
-    /// - Remark: HTTP `GET /v1/skills/{id}`.
-    /// - Remark: Generated from `#/paths//v1/skills/{id}/get(getSkill)`.
-    func getSkill(_ input: Operations.GetSkill.Input) async throws -> Operations.GetSkill.Output
-    /// - Remark: HTTP `PATCH /v1/skills/{id}`.
-    /// - Remark: Generated from `#/paths//v1/skills/{id}/patch(updateSkill)`.
-    func updateSkill(_ input: Operations.UpdateSkill.Input) async throws -> Operations.UpdateSkill.Output
-    /// - Remark: HTTP `DELETE /v1/skills/{id}`.
-    /// - Remark: Generated from `#/paths//v1/skills/{id}/delete(deleteSkill)`.
-    func deleteSkill(_ input: Operations.DeleteSkill.Input) async throws -> Operations.DeleteSkill.Output
-    /// Turns a shared skill on or off for one bot. For a bot-owned skill, assignment copies the full package and records its source ID; an existing linked copy is left unchanged. Removal deletes only direct linked copies, never name matches or the source. Source deletion leaves copies and their provenance intact. Default skills cannot be assigned. Each request is independent, so clients can report partial failures and retry safely.
-    ///
-    /// - Remark: HTTP `POST /v1/skills/{id}/assignment`.
-    /// - Remark: Generated from `#/paths//v1/skills/{id}/assignment/post(assignSkillBot)`.
-    func assignSkillBot(_ input: Operations.AssignSkillBot.Input) async throws -> Operations.AssignSkillBot.Output
-    /// The upstream version an installed skill would update to.
-    ///
-    /// - Remark: HTTP `GET /v1/skills/{id}/update`.
-    /// - Remark: Generated from `#/paths//v1/skills/{id}/update/get(getPendingSkillUpdate)`.
-    func getPendingSkillUpdate(_ input: Operations.GetPendingSkillUpdate.Input) async throws -> Operations.GetPendingSkillUpdate.Output
-    /// Replaces an installed skill with its upstream version, recorded as a change the owner can revert.
-    ///
-    /// - Remark: HTTP `POST /v1/skills/{id}/update`.
-    /// - Remark: Generated from `#/paths//v1/skills/{id}/update/post(applySkillUpdate)`.
-    func applySkillUpdate(_ input: Operations.ApplySkillUpdate.Input) async throws -> Operations.ApplySkillUpdate.Output
-    /// The account's vision model, which describes images for bots whose model can't read them, and the models that read images the account's provider keys reach.
-    ///
-    /// - Remark: HTTP `GET /v1/vision-model`.
-    /// - Remark: Generated from `#/paths//v1/vision-model/get(getVisionModel)`.
-    func getVisionModel(_ input: Operations.GetVisionModel.Input) async throws -> Operations.GetVisionModel.Output
-    /// Choose the account's vision model, or turn it off with null. It must be one of the choices `getVisionModel` lists.
-    ///
-    /// - Remark: HTTP `PUT /v1/vision-model`.
-    /// - Remark: Generated from `#/paths//v1/vision-model/put(updateVisionModel)`.
-    func updateVisionModel(_ input: Operations.UpdateVisionModel.Input) async throws -> Operations.UpdateVisionModel.Output
-    /// The account's voice gateway: its lines and the owner's numbers, when its token was issued, and the connection status.
-    ///
-    /// - Remark: HTTP `GET /v1/voice-gateway`.
-    /// - Remark: Generated from `#/paths//v1/voice-gateway/get(getVoiceGateway)`.
-    func getVoiceGateway(_ input: Operations.GetVoiceGateway.Input) async throws -> Operations.GetVoiceGateway.Output
-    /// Saves the voice gateway's lines and the owner's numbers. 400 for an unknown bot.
-    ///
-    /// - Remark: HTTP `PUT /v1/voice-gateway`.
-    /// - Remark: Generated from `#/paths//v1/voice-gateway/put(updateVoiceGateway)`.
-    func updateVoiceGateway(_ input: Operations.UpdateVoiceGateway.Input) async throws -> Operations.UpdateVoiceGateway.Output
-    /// Issues the voice gateway token, returned only once. An earlier token stops working at once.
-    ///
-    /// - Remark: HTTP `POST /v1/voice-gateway/token`.
-    /// - Remark: Generated from `#/paths//v1/voice-gateway/token/post(issueVoiceGatewayToken)`.
-    func issueVoiceGatewayToken(_ input: Operations.IssueVoiceGatewayToken.Input) async throws -> Operations.IssueVoiceGatewayToken.Output
-    /// Revokes the voice gateway token. 404 when none is issued.
-    ///
-    /// - Remark: HTTP `DELETE /v1/voice-gateway/token`.
-    /// - Remark: Generated from `#/paths//v1/voice-gateway/token/delete(revokeVoiceGatewayToken)`.
-    func revokeVoiceGatewayToken(_ input: Operations.RevokeVoiceGatewayToken.Input) async throws -> Operations.RevokeVoiceGatewayToken.Output
-    /// Reports a call a bot placed: ringing as soon as dialing starts, then how it settled. A call not acknowledged within 15 seconds, or not settled within 3 minutes 30 seconds of its call event, is cancelled. 404 for a call that is neither waiting to settle nor active: hang up. ended reports that a started call ended, and answers 204 for any callId.
-    ///
-    /// - Remark: HTTP `POST /v1/voice/calls/{callId}`.
-    /// - Remark: Generated from `#/paths//v1/voice/calls/{callId}/post(reportVoiceCall)`.
-    func reportVoiceCall(_ input: Operations.ReportVoiceCall.Input) async throws -> Operations.ReportVoiceCall.Output
-    /// Server-sent events for the voice gateway. A config event comes first and after every change to lines, owner numbers, or their bots. With calls=true, call and cancel events ask the gateway to place and hang up calls to the owner. One stream is live per account: a new connection sends replaced to the older one and closes it. Revoking or replacing the token closes the stream.
-    ///
-    /// - Remark: HTTP `GET /v1/voice/events`.
-    /// - Remark: Generated from `#/paths//v1/voice/events/get(streamVoiceGatewayEvents)`.
-    func streamVoiceGatewayEvents(_ input: Operations.StreamVoiceGatewayEvents.Input) async throws -> Operations.StreamVoiceGatewayEvents.Output
-    /// Reports which lines the voice gateway registered with the telephone system. Accepted only while this token's /v1/voice/events stream is live, 409 otherwise; the owner sees the report in settings until that stream closes.
-    ///
-    /// - Remark: HTTP `PUT /v1/voice/lines`.
-    /// - Remark: Generated from `#/paths//v1/voice/lines/put(reportVoiceLines)`.
-    func reportVoiceLines(_ input: Operations.ReportVoiceLines.Input) async throws -> Operations.ReportVoiceLines.Output
-    /// Reports that a call on the line started, before the greeting is spoken; send it again after every config event while the call runs. For a call a bot placed, it also settles the call as answered. A call nobody confirms within 15 seconds of a new events stream, or 60 seconds without one, ends. 409 when the call ended, another call is active on the line, or the callId is an outside call's that no longer rings: hang up.
-    ///
-    /// - Remark: HTTP `PUT /v1/voice/lines/{username}/calls/{callId}`.
-    /// - Remark: Generated from `#/paths//v1/voice/lines/{username}/calls/{callId}/put(startVoiceCall)`.
-    func startVoiceCall(_ input: Operations.StartVoiceCall.Input) async throws -> Operations.StartVoiceCall.Output
-    /// The line's bot chat as server-sent events, the same as /v1/agents/{id}/events. While the line's active call is an outside call, the snapshots are that call's conversation instead. The stream closes when the line gets another bot, is removed, or its bot is deleted or disabled.
-    ///
-    /// - Remark: HTTP `GET /v1/voice/lines/{username}/events`.
-    /// - Remark: Generated from `#/paths//v1/voice/lines/{username}/events/get(streamVoiceLineEvents)`.
-    func streamVoiceLineEvents(_ input: Operations.StreamVoiceLineEvents.Input) async throws -> Operations.StreamVoiceLineEvents.Output
-    /// A spoken message's execution, the bot's reply to it when its status is done, and whether the bot asked to hang up. Stop polling when the status is failed or cancelled: reply stays null. 404 unless the execution is a spoken message to the line's bot or a callee's message on its outside call; 409 for a callee's message whose outside call is not the line's active call.
-    ///
-    /// - Remark: HTTP `GET /v1/voice/lines/{username}/executions/{executionId}`.
-    /// - Remark: Generated from `#/paths//v1/voice/lines/{username}/executions/{executionId}/get(getSpokenExecution)`.
-    func getSpokenExecution(_ input: Operations.GetSpokenExecution.Input) async throws -> Operations.GetSpokenExecution.Output
-    /// Sends what the owner said on a call to the line's bot. On the line's active outside call, what the callee said goes to that call's conversation instead, never the bot chat, under requestId outside-call:{callId}:{requestId}. The same IDs with other content answer 409, and so do a callId whose call ended and an outside call's ID that is not the line's active call: hang up. A callId the server doesn't know is accepted.
-    ///
-    /// - Remark: HTTP `POST /v1/voice/lines/{username}/messages`.
-    /// - Remark: Generated from `#/paths//v1/voice/lines/{username}/messages/post(sendSpokenMessage)`.
-    func sendSpokenMessage(_ input: Operations.SendSpokenMessage.Input) async throws -> Operations.SendSpokenMessage.Output
+    /// - Remark: HTTP `GET /v1/usage`.
+    /// - Remark: Generated from `#/paths//v1/usage/get(getUsage)`.
+    func getUsage(_ input: Operations.GetUsage.Input) async throws -> Operations.GetUsage.Output
     /// - Remark: HTTP `GET /v1/web-search`.
     /// - Remark: Generated from `#/paths//v1/web-search/get(getWebSearch)`.
     func getWebSearch(_ input: Operations.GetWebSearch.Input) async throws -> Operations.GetWebSearch.Output
@@ -852,6 +752,19 @@ extension APIProtocol {
             body: body
         ))
     }
+    /// Imports a portable folder as a new bot. Accepts up to 512 files, 512 KiB per file and 8 MiB total UTF-8 content.
+    ///
+    /// - Remark: HTTP `POST /v1/agents/import`.
+    /// - Remark: Generated from `#/paths//v1/agents/import/post(importAgentFolder)`.
+    public func importAgentFolder(
+        headers: Operations.ImportAgentFolder.Input.Headers = .init(),
+        body: Operations.ImportAgentFolder.Input.Body
+    ) async throws -> Operations.ImportAgentFolder.Output {
+        try await importAgentFolder(Operations.ImportAgentFolder.Input(
+            headers: headers,
+            body: body
+        ))
+    }
     /// - Remark: HTTP `GET /v1/agents/{id}`.
     /// - Remark: Generated from `#/paths//v1/agents/{id}/get(getAgent)`.
     public func getAgent(
@@ -950,60 +863,6 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// The bot's call requests, newest first: its proposals to phone someone other than the owner, and how each call went.
-    ///
-    /// - Remark: HTTP `GET /v1/agents/{id}/call-requests`.
-    /// - Remark: Generated from `#/paths//v1/agents/{id}/call-requests/get(listCallRequests)`.
-    public func listCallRequests(
-        path: Operations.ListCallRequests.Input.Path,
-        headers: Operations.ListCallRequests.Input.Headers = .init()
-    ) async throws -> Operations.ListCallRequests.Output {
-        try await listCallRequests(Operations.ListCallRequests.Input(
-            path: path,
-            headers: headers
-        ))
-    }
-    /// Approves a pending call request and dials at once; returns once the voice gateway was asked to call, with the status calling. 409, with the request still pending, when the request is not pending, the number no longer passes the number rules, calls to other people are switched off for the line, no voice gateway that places calls is connected, or the line has a call.
-    ///
-    /// - Remark: HTTP `POST /v1/agents/{id}/call-requests/{requestId}/approve`.
-    /// - Remark: Generated from `#/paths//v1/agents/{id}/call-requests/{requestId}/approve/post(approveCallRequest)`.
-    public func approveCallRequest(
-        path: Operations.ApproveCallRequest.Input.Path,
-        headers: Operations.ApproveCallRequest.Input.Headers = .init()
-    ) async throws -> Operations.ApproveCallRequest.Output {
-        try await approveCallRequest(Operations.ApproveCallRequest.Input(
-            path: path,
-            headers: headers
-        ))
-    }
-    /// Declines a pending call request; the bot gets a notice.
-    ///
-    /// - Remark: HTTP `POST /v1/agents/{id}/call-requests/{requestId}/decline`.
-    /// - Remark: Generated from `#/paths//v1/agents/{id}/call-requests/{requestId}/decline/post(declineCallRequest)`.
-    public func declineCallRequest(
-        path: Operations.DeclineCallRequest.Input.Path,
-        headers: Operations.DeclineCallRequest.Input.Headers = .init()
-    ) async throws -> Operations.DeclineCallRequest.Output {
-        try await declineCallRequest(Operations.DeclineCallRequest.Input(
-            path: path,
-            headers: headers
-        ))
-    }
-    /// The messages of the call's conversation: the callee's words as user messages and the bot's replies. Empty before the call, and when the callee objected to the call.
-    ///
-    /// - Remark: HTTP `GET /v1/agents/{id}/call-requests/{requestId}/transcript`.
-    /// - Remark: Generated from `#/paths//v1/agents/{id}/call-requests/{requestId}/transcript/get(getCallRequestTranscript)`.
-    public func getCallRequestTranscript(
-        path: Operations.GetCallRequestTranscript.Input.Path,
-        query: Operations.GetCallRequestTranscript.Input.Query = .init(),
-        headers: Operations.GetCallRequestTranscript.Input.Headers = .init()
-    ) async throws -> Operations.GetCallRequestTranscript.Output {
-        try await getCallRequestTranscript(Operations.GetCallRequestTranscript.Input(
-            path: path,
-            query: query,
-            headers: headers
-        ))
-    }
     /// - Remark: HTTP `GET /v1/agents/{id}/chat`.
     /// - Remark: Generated from `#/paths//v1/agents/{id}/chat/get(getChat)`.
     public func getChat(
@@ -1030,6 +889,8 @@ extension APIProtocol {
             headers: headers
         ))
     }
+    /// List the bot's coding jobs, oldest first, each working or idle. Empty for a bot without a workspace.
+    ///
     /// - Remark: HTTP `GET /v1/agents/{id}/coding-jobs`.
     /// - Remark: Generated from `#/paths//v1/agents/{id}/coding-jobs/get(listCodingJobs)`.
     public func listCodingJobs(
@@ -1041,7 +902,7 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// Answers the coding job's open question, which resumes the job. 409 when the job no longer waits on that question.
+    /// Compatibility endpoint. Coding jobs don't ask questions; returns 503 without accepting an answer.
     ///
     /// - Remark: HTTP `POST /v1/agents/{id}/coding-jobs/{name}/answer`.
     /// - Remark: Generated from `#/paths//v1/agents/{id}/coding-jobs/{name}/answer/post(answerCodingJob)`.
@@ -1056,6 +917,21 @@ extension APIProtocol {
             body: body
         ))
     }
+    /// Stop a coding job's current work and drop its queued messages. The job stays, and the bot can send it another message.
+    ///
+    /// - Remark: HTTP `POST /v1/agents/{id}/coding-jobs/{name}/cancel`.
+    /// - Remark: Generated from `#/paths//v1/agents/{id}/coding-jobs/{name}/cancel/post(cancelCodingJob)`.
+    public func cancelCodingJob(
+        path: Operations.CancelCodingJob.Input.Path,
+        headers: Operations.CancelCodingJob.Input.Headers = .init()
+    ) async throws -> Operations.CancelCodingJob.Output {
+        try await cancelCodingJob(Operations.CancelCodingJob.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// The steps of a coding job's own conversation: its tasks, replies, and tool calls.
+    ///
     /// - Remark: HTTP `GET /v1/agents/{id}/coding-jobs/{name}/history`.
     /// - Remark: Generated from `#/paths//v1/agents/{id}/coding-jobs/{name}/history/get(getCodingJobHistory)`.
     public func getCodingJobHistory(
@@ -1149,6 +1025,8 @@ extension APIProtocol {
             headers: headers
         ))
     }
+    /// List the bot's desktop jobs, oldest first, each working or idle. Empty for a bot without a bot desktop.
+    ///
     /// - Remark: HTTP `GET /v1/agents/{id}/desktop-jobs`.
     /// - Remark: Generated from `#/paths//v1/agents/{id}/desktop-jobs/get(listDesktopJobs)`.
     public func listDesktopJobs(
@@ -1160,6 +1038,21 @@ extension APIProtocol {
             headers: headers
         ))
     }
+    /// Stop a desktop job's current work and drop its queued messages. The job stays, and the bot can send it another message.
+    ///
+    /// - Remark: HTTP `POST /v1/agents/{id}/desktop-jobs/{name}/cancel`.
+    /// - Remark: Generated from `#/paths//v1/agents/{id}/desktop-jobs/{name}/cancel/post(cancelDesktopJob)`.
+    public func cancelDesktopJob(
+        path: Operations.CancelDesktopJob.Input.Path,
+        headers: Operations.CancelDesktopJob.Input.Headers = .init()
+    ) async throws -> Operations.CancelDesktopJob.Output {
+        try await cancelDesktopJob(Operations.CancelDesktopJob.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// The steps of a desktop job's own conversation: its tasks, replies, and tool calls.
+    ///
     /// - Remark: HTTP `GET /v1/agents/{id}/desktop-jobs/{name}/history`.
     /// - Remark: Generated from `#/paths//v1/agents/{id}/desktop-jobs/{name}/history/get(getDesktopJobHistory)`.
     public func getDesktopJobHistory(
@@ -1312,42 +1205,27 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// Desktop job actions an intent check held for the owner, newest first, pending and decided.
-    ///
-    /// - Remark: HTTP `GET /v1/agents/{id}/held-actions`.
-    /// - Remark: Generated from `#/paths//v1/agents/{id}/held-actions/get(listAgentHeldActions)`.
-    public func listAgentHeldActions(
-        path: Operations.ListAgentHeldActions.Input.Path,
-        headers: Operations.ListAgentHeldActions.Input.Headers = .init()
-    ) async throws -> Operations.ListAgentHeldActions.Output {
-        try await listAgentHeldActions(Operations.ListAgentHeldActions.Input(
+    /// - Remark: HTTP `GET /v1/agents/{id}/folder`.
+    /// - Remark: Generated from `#/paths//v1/agents/{id}/folder/get(downloadAgentFolder)`.
+    public func downloadAgentFolder(
+        path: Operations.DownloadAgentFolder.Input.Path,
+        headers: Operations.DownloadAgentFolder.Input.Headers = .init()
+    ) async throws -> Operations.DownloadAgentFolder.Output {
+        try await downloadAgentFolder(Operations.DownloadAgentFolder.Input(
             path: path,
             headers: headers
         ))
     }
-    /// Runs the held action; the job continues where it stopped. Fails with 409 once the action was decided.
+    /// Replaces the profile and own skills, preserving host configuration and existing skill metadata. Requires revision.txt from the latest download; stale or missing revisions return 409. Omitted own skills are deleted. Accepts up to 512 files, 512 KiB per file and 8 MiB total UTF-8 content.
     ///
-    /// - Remark: HTTP `POST /v1/agents/{id}/held-actions/{actionId}/approve`.
-    /// - Remark: Generated from `#/paths//v1/agents/{id}/held-actions/{actionId}/approve/post(approveAgentHeldAction)`.
-    public func approveAgentHeldAction(
-        path: Operations.ApproveAgentHeldAction.Input.Path,
-        headers: Operations.ApproveAgentHeldAction.Input.Headers = .init()
-    ) async throws -> Operations.ApproveAgentHeldAction.Output {
-        try await approveAgentHeldAction(Operations.ApproveAgentHeldAction.Input(
-            path: path,
-            headers: headers
-        ))
-    }
-    /// Refuses the held action with an optional reason; the job reports back. Fails with 409 once the action was decided.
-    ///
-    /// - Remark: HTTP `POST /v1/agents/{id}/held-actions/{actionId}/decline`.
-    /// - Remark: Generated from `#/paths//v1/agents/{id}/held-actions/{actionId}/decline/post(declineAgentHeldAction)`.
-    public func declineAgentHeldAction(
-        path: Operations.DeclineAgentHeldAction.Input.Path,
-        headers: Operations.DeclineAgentHeldAction.Input.Headers = .init(),
-        body: Operations.DeclineAgentHeldAction.Input.Body
-    ) async throws -> Operations.DeclineAgentHeldAction.Output {
-        try await declineAgentHeldAction(Operations.DeclineAgentHeldAction.Input(
+    /// - Remark: HTTP `PUT /v1/agents/{id}/folder`.
+    /// - Remark: Generated from `#/paths//v1/agents/{id}/folder/put(updateAgentFolder)`.
+    public func updateAgentFolder(
+        path: Operations.UpdateAgentFolder.Input.Path,
+        headers: Operations.UpdateAgentFolder.Input.Headers = .init(),
+        body: Operations.UpdateAgentFolder.Input.Body
+    ) async throws -> Operations.UpdateAgentFolder.Output {
+        try await updateAgentFolder(Operations.UpdateAgentFolder.Input(
             path: path,
             headers: headers,
             body: body
@@ -1422,54 +1300,6 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// - Remark: HTTP `GET /v1/agents/{id}/memories`.
-    /// - Remark: Generated from `#/paths//v1/agents/{id}/memories/get(listAgentMemories)`.
-    public func listAgentMemories(
-        path: Operations.ListAgentMemories.Input.Path,
-        headers: Operations.ListAgentMemories.Input.Headers = .init()
-    ) async throws -> Operations.ListAgentMemories.Output {
-        try await listAgentMemories(Operations.ListAgentMemories.Input(
-            path: path,
-            headers: headers
-        ))
-    }
-    /// - Remark: HTTP `POST /v1/agents/{id}/memories`.
-    /// - Remark: Generated from `#/paths//v1/agents/{id}/memories/post(createAgentMemory)`.
-    public func createAgentMemory(
-        path: Operations.CreateAgentMemory.Input.Path,
-        headers: Operations.CreateAgentMemory.Input.Headers = .init(),
-        body: Operations.CreateAgentMemory.Input.Body
-    ) async throws -> Operations.CreateAgentMemory.Output {
-        try await createAgentMemory(Operations.CreateAgentMemory.Input(
-            path: path,
-            headers: headers,
-            body: body
-        ))
-    }
-    /// - Remark: HTTP `PATCH /v1/agents/{id}/memories/{memoryId}`.
-    /// - Remark: Generated from `#/paths//v1/agents/{id}/memories/{memoryId}/patch(updateAgentMemory)`.
-    public func updateAgentMemory(
-        path: Operations.UpdateAgentMemory.Input.Path,
-        headers: Operations.UpdateAgentMemory.Input.Headers = .init(),
-        body: Operations.UpdateAgentMemory.Input.Body
-    ) async throws -> Operations.UpdateAgentMemory.Output {
-        try await updateAgentMemory(Operations.UpdateAgentMemory.Input(
-            path: path,
-            headers: headers,
-            body: body
-        ))
-    }
-    /// - Remark: HTTP `DELETE /v1/agents/{id}/memories/{memoryId}`.
-    /// - Remark: Generated from `#/paths//v1/agents/{id}/memories/{memoryId}/delete(deleteAgentMemory)`.
-    public func deleteAgentMemory(
-        path: Operations.DeleteAgentMemory.Input.Path,
-        headers: Operations.DeleteAgentMemory.Input.Headers = .init()
-    ) async throws -> Operations.DeleteAgentMemory.Output {
-        try await deleteAgentMemory(Operations.DeleteAgentMemory.Input(
-            path: path,
-            headers: headers
-        ))
-    }
     /// - Remark: HTTP `POST /v1/agents/{id}/messages`.
     /// - Remark: Generated from `#/paths//v1/agents/{id}/messages/post(sendMessage)`.
     public func sendMessage(
@@ -1483,22 +1313,7 @@ extension APIProtocol {
             body: body
         ))
     }
-    /// What the bot's reviews changed, newest first, one entry per reviewed execution with its changes. Clients show these as notices in the bot chat, also after reconnecting.
-    ///
-    /// - Remark: HTTP `GET /v1/agents/{id}/reviews`.
-    /// - Remark: Generated from `#/paths//v1/agents/{id}/reviews/get(listAgentReviews)`.
-    public func listAgentReviews(
-        path: Operations.ListAgentReviews.Input.Path,
-        query: Operations.ListAgentReviews.Input.Query = .init(),
-        headers: Operations.ListAgentReviews.Input.Headers = .init()
-    ) async throws -> Operations.ListAgentReviews.Output {
-        try await listAgentReviews(Operations.ListAgentReviews.Input(
-            path: path,
-            query: query,
-            headers: headers
-        ))
-    }
-    /// The bot's own skill packages, including stale and archived ones. The agent's inline `skills` field lists the same skills by name and instructions.
+    /// The bot's own skill packages.
     ///
     /// - Remark: HTTP `GET /v1/agents/{id}/skills`.
     /// - Remark: Generated from `#/paths//v1/agents/{id}/skills/get(listAgentSkills)`.
@@ -1511,20 +1326,7 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// - Remark: HTTP `POST /v1/agents/{id}/skills`.
-    /// - Remark: Generated from `#/paths//v1/agents/{id}/skills/post(createAgentSkill)`.
-    public func createAgentSkill(
-        path: Operations.CreateAgentSkill.Input.Path,
-        headers: Operations.CreateAgentSkill.Input.Headers = .init(),
-        body: Operations.CreateAgentSkill.Input.Body
-    ) async throws -> Operations.CreateAgentSkill.Output {
-        try await createAgentSkill(Operations.CreateAgentSkill.Input(
-            path: path,
-            headers: headers,
-            body: body
-        ))
-    }
-    /// Changes a skill's content, restores an archived skill by setting state to active, or pins it so the curator never marks it stale or archives it.
+    /// Pins or unpins a skill so bots cannot change or delete it.
     ///
     /// - Remark: HTTP `PATCH /v1/agents/{id}/skills/{skillId}`.
     /// - Remark: Generated from `#/paths//v1/agents/{id}/skills/{skillId}/patch(updateAgentSkill)`.
@@ -1658,7 +1460,7 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// Server-sent events. Each activity event carries a ReplyEvent or ChatPreviewEvent JSON object in data. Each learned event carries a LearnedEvent: what a bot's review of one turn changed; GET /v1/agents/{id}/reviews lists them durably. Each pins event carries a PinsEvent: the account's pinned conversations after a change, which the session also returns. Current chat previews replay on connection; finished replies, learned events, and pins events are not replayed. Heartbeat events carry {} every 15 seconds. Authenticate with the Authorization header. No Last-Event-ID replay.
+    /// Server-sent events. Each activity event carries a ReplyEvent or ChatPreviewEvent JSON object in data. Each pins event carries a PinsEvent: the account's pinned conversations after a change, which the session also returns. Each bot-status event carries a BotStatusEvent: what a bot is doing or needs from the owner. Current chat previews and bot statuses replay on connection; finished replies and pins events are not replayed. Heartbeat events carry {} every 15 seconds. Authenticate with the Authorization header. No Last-Event-ID replay.
     ///
     /// - Remark: HTTP `GET /v1/events`.
     /// - Remark: Generated from `#/paths//v1/events/get(streamActivityEvents)`.
@@ -1869,190 +1671,6 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// - Remark: HTTP `GET /v1/group-chats`.
-    /// - Remark: Generated from `#/paths//v1/group-chats/get(listGroupChats)`.
-    public func listGroupChats(headers: Operations.ListGroupChats.Input.Headers = .init()) async throws -> Operations.ListGroupChats.Output {
-        try await listGroupChats(Operations.ListGroupChats.Input(headers: headers))
-    }
-    /// - Remark: HTTP `POST /v1/group-chats`.
-    /// - Remark: Generated from `#/paths//v1/group-chats/post(createGroupChat)`.
-    public func createGroupChat(
-        headers: Operations.CreateGroupChat.Input.Headers = .init(),
-        body: Operations.CreateGroupChat.Input.Body
-    ) async throws -> Operations.CreateGroupChat.Output {
-        try await createGroupChat(Operations.CreateGroupChat.Input(
-            headers: headers,
-            body: body
-        ))
-    }
-    /// - Remark: HTTP `GET /v1/group-chats/{id}`.
-    /// - Remark: Generated from `#/paths//v1/group-chats/{id}/get(getGroupChat)`.
-    public func getGroupChat(
-        path: Operations.GetGroupChat.Input.Path,
-        headers: Operations.GetGroupChat.Input.Headers = .init()
-    ) async throws -> Operations.GetGroupChat.Output {
-        try await getGroupChat(Operations.GetGroupChat.Input(
-            path: path,
-            headers: headers
-        ))
-    }
-    /// - Remark: HTTP `PATCH /v1/group-chats/{id}`.
-    /// - Remark: Generated from `#/paths//v1/group-chats/{id}/patch(updateGroupChat)`.
-    public func updateGroupChat(
-        path: Operations.UpdateGroupChat.Input.Path,
-        headers: Operations.UpdateGroupChat.Input.Headers = .init(),
-        body: Operations.UpdateGroupChat.Input.Body
-    ) async throws -> Operations.UpdateGroupChat.Output {
-        try await updateGroupChat(Operations.UpdateGroupChat.Input(
-            path: path,
-            headers: headers,
-            body: body
-        ))
-    }
-    /// - Remark: HTTP `DELETE /v1/group-chats/{id}`.
-    /// - Remark: Generated from `#/paths//v1/group-chats/{id}/delete(deleteGroupChat)`.
-    public func deleteGroupChat(
-        path: Operations.DeleteGroupChat.Input.Path,
-        headers: Operations.DeleteGroupChat.Input.Headers = .init()
-    ) async throws -> Operations.DeleteGroupChat.Output {
-        try await deleteGroupChat(Operations.DeleteGroupChat.Input(
-            path: path,
-            headers: headers
-        ))
-    }
-    /// - Remark: HTTP `GET /v1/group-chats/{id}/chat`.
-    /// - Remark: Generated from `#/paths//v1/group-chats/{id}/chat/get(getGroupChatSnapshot)`.
-    public func getGroupChatSnapshot(
-        path: Operations.GetGroupChatSnapshot.Input.Path,
-        query: Operations.GetGroupChatSnapshot.Input.Query = .init(),
-        headers: Operations.GetGroupChatSnapshot.Input.Headers = .init()
-    ) async throws -> Operations.GetGroupChatSnapshot.Output {
-        try await getGroupChatSnapshot(Operations.GetGroupChatSnapshot.Input(
-            path: path,
-            query: query,
-            headers: headers
-        ))
-    }
-    /// Server-sent events. Each snapshot event carries a GroupChatSnapshot JSON object in data, sent on connection and after every change. Heartbeat events carry {} every 15 seconds. Authenticate with the Authorization header. Reconnect by fetching the current snapshot; there is no Last-Event-ID replay.
-    ///
-    /// - Remark: HTTP `GET /v1/group-chats/{id}/events`.
-    /// - Remark: Generated from `#/paths//v1/group-chats/{id}/events/get(streamGroupChatEvents)`.
-    public func streamGroupChatEvents(
-        path: Operations.StreamGroupChatEvents.Input.Path,
-        query: Operations.StreamGroupChatEvents.Input.Query = .init(),
-        headers: Operations.StreamGroupChatEvents.Input.Headers = .init()
-    ) async throws -> Operations.StreamGroupChatEvents.Output {
-        try await streamGroupChatEvents(Operations.StreamGroupChatEvents.Input(
-            path: path,
-            query: query,
-            headers: headers
-        ))
-    }
-    /// - Remark: HTTP `GET /v1/group-chats/{id}/files`.
-    /// - Remark: Generated from `#/paths//v1/group-chats/{id}/files/get(listGroupFiles)`.
-    public func listGroupFiles(
-        path: Operations.ListGroupFiles.Input.Path,
-        query: Operations.ListGroupFiles.Input.Query = .init(),
-        headers: Operations.ListGroupFiles.Input.Headers = .init()
-    ) async throws -> Operations.ListGroupFiles.Output {
-        try await listGroupFiles(Operations.ListGroupFiles.Input(
-            path: path,
-            query: query,
-            headers: headers
-        ))
-    }
-    /// - Remark: HTTP `POST /v1/group-chats/{id}/files`.
-    /// - Remark: Generated from `#/paths//v1/group-chats/{id}/files/post(uploadGroupFile)`.
-    public func uploadGroupFile(
-        path: Operations.UploadGroupFile.Input.Path,
-        headers: Operations.UploadGroupFile.Input.Headers,
-        body: Operations.UploadGroupFile.Input.Body
-    ) async throws -> Operations.UploadGroupFile.Output {
-        try await uploadGroupFile(Operations.UploadGroupFile.Input(
-            path: path,
-            headers: headers,
-            body: body
-        ))
-    }
-    /// - Remark: HTTP `GET /v1/group-chats/{id}/files/{fileId}`.
-    /// - Remark: Generated from `#/paths//v1/group-chats/{id}/files/{fileId}/get(getGroupFile)`.
-    public func getGroupFile(
-        path: Operations.GetGroupFile.Input.Path,
-        headers: Operations.GetGroupFile.Input.Headers = .init()
-    ) async throws -> Operations.GetGroupFile.Output {
-        try await getGroupFile(Operations.GetGroupFile.Input(
-            path: path,
-            headers: headers
-        ))
-    }
-    /// - Remark: HTTP `DELETE /v1/group-chats/{id}/files/{fileId}`.
-    /// - Remark: Generated from `#/paths//v1/group-chats/{id}/files/{fileId}/delete(deleteGroupFile)`.
-    public func deleteGroupFile(
-        path: Operations.DeleteGroupFile.Input.Path,
-        headers: Operations.DeleteGroupFile.Input.Headers = .init()
-    ) async throws -> Operations.DeleteGroupFile.Output {
-        try await deleteGroupFile(Operations.DeleteGroupFile.Input(
-            path: path,
-            headers: headers
-        ))
-    }
-    /// - Remark: HTTP `GET /v1/group-chats/{id}/history`.
-    /// - Remark: Generated from `#/paths//v1/group-chats/{id}/history/get(getGroupChatHistory)`.
-    public func getGroupChatHistory(
-        path: Operations.GetGroupChatHistory.Input.Path,
-        query: Operations.GetGroupChatHistory.Input.Query = .init(),
-        headers: Operations.GetGroupChatHistory.Input.Headers = .init()
-    ) async throws -> Operations.GetGroupChatHistory.Output {
-        try await getGroupChatHistory(Operations.GetGroupChatHistory.Input(
-            path: path,
-            query: query,
-            headers: headers
-        ))
-    }
-    /// - Remark: HTTP `POST /v1/group-chats/{id}/messages`.
-    /// - Remark: Generated from `#/paths//v1/group-chats/{id}/messages/post(sendGroupMessage)`.
-    public func sendGroupMessage(
-        path: Operations.SendGroupMessage.Input.Path,
-        headers: Operations.SendGroupMessage.Input.Headers = .init(),
-        body: Operations.SendGroupMessage.Input.Body
-    ) async throws -> Operations.SendGroupMessage.Output {
-        try await sendGroupMessage(Operations.SendGroupMessage.Input(
-            path: path,
-            headers: headers,
-            body: body
-        ))
-    }
-    /// Ends every running bot turn in the group and drops the queued ones. The group is not paused; the next message starts turns again.
-    ///
-    /// - Remark: HTTP `POST /v1/group-chats/{id}/stop`.
-    /// - Remark: Generated from `#/paths//v1/group-chats/{id}/stop/post(stopGroupChat)`.
-    public func stopGroupChat(
-        path: Operations.StopGroupChat.Input.Path,
-        headers: Operations.StopGroupChat.Input.Headers = .init()
-    ) async throws -> Operations.StopGroupChat.Output {
-        try await stopGroupChat(Operations.StopGroupChat.Input(
-            path: path,
-            headers: headers
-        ))
-    }
-    /// The account's judge model for desktop jobs' intent checks, and the models the account's provider keys reach.
-    ///
-    /// - Remark: HTTP `GET /v1/judge-model`.
-    /// - Remark: Generated from `#/paths//v1/judge-model/get(getJudgeModel)`.
-    public func getJudgeModel(headers: Operations.GetJudgeModel.Input.Headers = .init()) async throws -> Operations.GetJudgeModel.Output {
-        try await getJudgeModel(Operations.GetJudgeModel.Input(headers: headers))
-    }
-    /// - Remark: HTTP `PUT /v1/judge-model`.
-    /// - Remark: Generated from `#/paths//v1/judge-model/put(updateJudgeModel)`.
-    public func updateJudgeModel(
-        headers: Operations.UpdateJudgeModel.Input.Headers = .init(),
-        body: Operations.UpdateJudgeModel.Input.Body
-    ) async throws -> Operations.UpdateJudgeModel.Output {
-        try await updateJudgeModel(Operations.UpdateJudgeModel.Input(
-            headers: headers,
-            body: body
-        ))
-    }
     /// - Remark: HTTP `GET /v1/mcp-servers`.
     /// - Remark: Generated from `#/paths//v1/mcp-servers/get(listMcpServers)`.
     public func listMcpServers(headers: Operations.ListMcpServers.Input.Headers = .init()) async throws -> Operations.ListMcpServers.Output {
@@ -2128,46 +1746,6 @@ extension APIProtocol {
             path: path,
             headers: headers,
             body: body
-        ))
-    }
-    /// - Remark: HTTP `GET /v1/memories`.
-    /// - Remark: Generated from `#/paths//v1/memories/get(listSharedMemories)`.
-    public func listSharedMemories(headers: Operations.ListSharedMemories.Input.Headers = .init()) async throws -> Operations.ListSharedMemories.Output {
-        try await listSharedMemories(Operations.ListSharedMemories.Input(headers: headers))
-    }
-    /// - Remark: HTTP `POST /v1/memories`.
-    /// - Remark: Generated from `#/paths//v1/memories/post(createSharedMemory)`.
-    public func createSharedMemory(
-        headers: Operations.CreateSharedMemory.Input.Headers = .init(),
-        body: Operations.CreateSharedMemory.Input.Body
-    ) async throws -> Operations.CreateSharedMemory.Output {
-        try await createSharedMemory(Operations.CreateSharedMemory.Input(
-            headers: headers,
-            body: body
-        ))
-    }
-    /// - Remark: HTTP `PATCH /v1/memories/{id}`.
-    /// - Remark: Generated from `#/paths//v1/memories/{id}/patch(updateSharedMemory)`.
-    public func updateSharedMemory(
-        path: Operations.UpdateSharedMemory.Input.Path,
-        headers: Operations.UpdateSharedMemory.Input.Headers = .init(),
-        body: Operations.UpdateSharedMemory.Input.Body
-    ) async throws -> Operations.UpdateSharedMemory.Output {
-        try await updateSharedMemory(Operations.UpdateSharedMemory.Input(
-            path: path,
-            headers: headers,
-            body: body
-        ))
-    }
-    /// - Remark: HTTP `DELETE /v1/memories/{id}`.
-    /// - Remark: Generated from `#/paths//v1/memories/{id}/delete(deleteSharedMemory)`.
-    public func deleteSharedMemory(
-        path: Operations.DeleteSharedMemory.Input.Path,
-        headers: Operations.DeleteSharedMemory.Input.Headers = .init()
-    ) async throws -> Operations.DeleteSharedMemory.Output {
-        try await deleteSharedMemory(Operations.DeleteSharedMemory.Input(
-            path: path,
-            headers: headers
         ))
     }
     /// - Remark: HTTP `GET /v1/message-gateways`.
@@ -2269,47 +1847,51 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// - Remark: HTTP `GET /v1/provider-logins/{id}`.
-    /// - Remark: Generated from `#/paths//v1/provider-logins/{id}/get(getProviderLogin)`.
-    public func getProviderLogin(
-        path: Operations.GetProviderLogin.Input.Path,
-        headers: Operations.GetProviderLogin.Input.Headers = .init()
-    ) async throws -> Operations.GetProviderLogin.Output {
-        try await getProviderLogin(Operations.GetProviderLogin.Input(
-            path: path,
-            headers: headers
-        ))
-    }
-    /// - Remark: HTTP `DELETE /v1/provider-logins/{id}`.
-    /// - Remark: Generated from `#/paths//v1/provider-logins/{id}/delete(cancelProviderLogin)`.
-    public func cancelProviderLogin(
-        path: Operations.CancelProviderLogin.Input.Path,
-        headers: Operations.CancelProviderLogin.Input.Headers = .init()
-    ) async throws -> Operations.CancelProviderLogin.Output {
-        try await cancelProviderLogin(Operations.CancelProviderLogin.Input(
-            path: path,
-            headers: headers
-        ))
-    }
-    /// - Remark: HTTP `POST /v1/provider-logins/{id}/responses`.
-    /// - Remark: Generated from `#/paths//v1/provider-logins/{id}/responses/post(answerProviderLogin)`.
-    public func answerProviderLogin(
-        path: Operations.AnswerProviderLogin.Input.Path,
-        headers: Operations.AnswerProviderLogin.Input.Headers = .init(),
-        body: Operations.AnswerProviderLogin.Input.Body
-    ) async throws -> Operations.AnswerProviderLogin.Output {
-        try await answerProviderLogin(Operations.AnswerProviderLogin.Input(
-            path: path,
-            headers: headers,
-            body: body
-        ))
-    }
     /// - Remark: HTTP `GET /v1/providers`.
     /// - Remark: Generated from `#/paths//v1/providers/get(listProviders)`.
     public func listProviders(headers: Operations.ListProviders.Input.Headers = .init()) async throws -> Operations.ListProviders.Output {
         try await listProviders(Operations.ListProviders.Input(headers: headers))
     }
-    /// Saves the provider's API key, or a password manager reference to read it from. A reference is read once to check it; 400 when it can't be read, keeping the previous credential.
+    /// Starts Soma device sign-in. Approve userCode at verificationUri, then poll using id. No device code or bearer token is returned.
+    ///
+    /// - Remark: HTTP `POST /v1/providers/soma/oauth`.
+    /// - Remark: Generated from `#/paths//v1/providers/soma/oauth/post(startSomaOAuth)`.
+    public func startSomaOAuth(
+        headers: Operations.StartSomaOAuth.Input.Headers = .init(),
+        body: Operations.StartSomaOAuth.Input.Body
+    ) async throws -> Operations.StartSomaOAuth.Output {
+        try await startSomaOAuth(Operations.StartSomaOAuth.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Checks Soma device sign-in and stores the approved bearer token encrypted. Returns configured=false while approval is pending. No token is returned.
+    ///
+    /// - Remark: HTTP `POST /v1/providers/soma/oauth/{id}`.
+    /// - Remark: Generated from `#/paths//v1/providers/soma/oauth/{id}/post(pollSomaOAuth)`.
+    public func pollSomaOAuth(
+        path: Operations.PollSomaOAuth.Input.Path,
+        headers: Operations.PollSomaOAuth.Input.Headers = .init()
+    ) async throws -> Operations.PollSomaOAuth.Output {
+        try await pollSomaOAuth(Operations.PollSomaOAuth.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Cancels a pending Soma device sign-in.
+    ///
+    /// - Remark: HTTP `DELETE /v1/providers/soma/oauth/{id}`.
+    /// - Remark: Generated from `#/paths//v1/providers/soma/oauth/{id}/delete(cancelSomaOAuth)`.
+    public func cancelSomaOAuth(
+        path: Operations.CancelSomaOAuth.Input.Path,
+        headers: Operations.CancelSomaOAuth.Input.Headers = .init()
+    ) async throws -> Operations.CancelSomaOAuth.Output {
+        try await cancelSomaOAuth(Operations.CancelSomaOAuth.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Saves the provider's API key, or a password manager reference to read it from, plus an optional server URL for providers that require one. A reference is read once to check it; 400 when it can't be read, keeping the previous credential.
     ///
     /// - Remark: HTTP `PUT /v1/providers/{provider}`.
     /// - Remark: Generated from `#/paths//v1/providers/{provider}/put(putProviderKey)`.
@@ -2324,7 +1906,7 @@ extension APIProtocol {
             body: body
         ))
     }
-    /// Remove the provider's saved credential. 409 for a provider that signs in outside Crumble; the message names its sign-out command.
+    /// Remove the provider's saved credential.
     ///
     /// - Remark: HTTP `DELETE /v1/providers/{provider}`.
     /// - Remark: Generated from `#/paths//v1/providers/{provider}/delete(deleteProviderKey)`.
@@ -2335,19 +1917,6 @@ extension APIProtocol {
         try await deleteProviderKey(Operations.DeleteProviderKey.Input(
             path: path,
             headers: headers
-        ))
-    }
-    /// - Remark: HTTP `POST /v1/providers/{provider}/login`.
-    /// - Remark: Generated from `#/paths//v1/providers/{provider}/login/post(startProviderLogin)`.
-    public func startProviderLogin(
-        path: Operations.StartProviderLogin.Input.Path,
-        headers: Operations.StartProviderLogin.Input.Headers = .init(),
-        body: Operations.StartProviderLogin.Input.Body
-    ) async throws -> Operations.StartProviderLogin.Output {
-        try await startProviderLogin(Operations.StartProviderLogin.Input(
-            path: path,
-            headers: headers,
-            body: body
         ))
     }
     /// - Remark: HTTP `GET /v1/push`.
@@ -2390,6 +1959,237 @@ extension APIProtocol {
             body: body
         ))
     }
+    /// Returns the account's active rescue connections. connectionId and issuedAt describe the newest one.
+    ///
+    /// - Remark: HTTP `GET /v1/rescue-connection`.
+    /// - Remark: Generated from `#/paths//v1/rescue-connection/get(getRescueConnection)`.
+    public func getRescueConnection(headers: Operations.GetRescueConnection.Input.Headers = .init()) async throws -> Operations.GetRescueConnection.Output {
+        try await getRescueConnection(Operations.GetRescueConnection.Input(headers: headers))
+    }
+    /// Revokes every active rescue connection while preserving saved rescue tasks and artifacts.
+    ///
+    /// - Remark: HTTP `DELETE /v1/rescue-connection`.
+    /// - Remark: Generated from `#/paths//v1/rescue-connection/delete(revokeRescueConnection)`.
+    public func revokeRescueConnection(headers: Operations.RevokeRescueConnection.Input.Headers = .init()) async throws -> Operations.RevokeRescueConnection.Output {
+        try await revokeRescueConnection(Operations.RevokeRescueConnection.Input(headers: headers))
+    }
+    /// Issues a rescue connection token for Glia on one computer, with an optional label such as its host name. Earlier connections stay active.
+    ///
+    /// - Remark: HTTP `POST /v1/rescue-connection/token`.
+    /// - Remark: Generated from `#/paths//v1/rescue-connection/token/post(issueRescueConnectionToken)`.
+    public func issueRescueConnectionToken(
+        headers: Operations.IssueRescueConnectionToken.Input.Headers = .init(),
+        body: Operations.IssueRescueConnectionToken.Input.Body? = nil
+    ) async throws -> Operations.IssueRescueConnectionToken.Output {
+        try await issueRescueConnectionToken(Operations.IssueRescueConnectionToken.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Revokes one rescue connection and leaves the account's other connections active.
+    ///
+    /// - Remark: HTTP `DELETE /v1/rescue-connection/{id}`.
+    /// - Remark: Generated from `#/paths//v1/rescue-connection/{id}/delete(revokeOneRescueConnection)`.
+    public func revokeOneRescueConnection(
+        path: Operations.RevokeOneRescueConnection.Input.Path,
+        headers: Operations.RevokeOneRescueConnection.Input.Headers = .init()
+    ) async throws -> Operations.RevokeOneRescueConnection.Output {
+        try await revokeOneRescueConnection(Operations.RevokeOneRescueConnection.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Lists rescued tasks for this account.
+    ///
+    /// - Remark: HTTP `GET /v1/rescue-tasks`.
+    /// - Remark: Generated from `#/paths//v1/rescue-tasks/get(listRescueTasks)`.
+    public func listRescueTasks(headers: Operations.ListRescueTasks.Input.Headers = .init()) async throws -> Operations.ListRescueTasks.Output {
+        try await listRescueTasks(Operations.ListRescueTasks.Input(headers: headers))
+    }
+    /// Moves execution of a rescued task to a bot workspace at a safe boundary without changing the driver or control epoch.
+    ///
+    /// - Remark: HTTP `POST /v1/rescue-tasks/{id}/continue-in-workspace`.
+    /// - Remark: Generated from `#/paths//v1/rescue-tasks/{id}/continue-in-workspace/post(continueRescueTaskInWorkspace)`.
+    public func continueRescueTaskInWorkspace(
+        path: Operations.ContinueRescueTaskInWorkspace.Input.Path,
+        headers: Operations.ContinueRescueTaskInWorkspace.Input.Headers = .init(),
+        body: Operations.ContinueRescueTaskInWorkspace.Input.Body
+    ) async throws -> Operations.ContinueRescueTaskInWorkspace.Output {
+        try await continueRescueTaskInWorkspace(Operations.ContinueRescueTaskInWorkspace.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Transfers control of a rescued task to a bot using CAS.
+    ///
+    /// - Remark: HTTP `POST /v1/rescue-tasks/{id}/delegate`.
+    /// - Remark: Generated from `#/paths//v1/rescue-tasks/{id}/delegate/post(delegateRescueTask)`.
+    public func delegateRescueTask(
+        path: Operations.DelegateRescueTask.Input.Path,
+        headers: Operations.DelegateRescueTask.Input.Headers = .init(),
+        body: Operations.DelegateRescueTask.Input.Body
+    ) async throws -> Operations.DelegateRescueTask.Output {
+        try await delegateRescueTask(Operations.DelegateRescueTask.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Returns live control tunnel status and current snapshot for a rescued task.
+    ///
+    /// - Remark: HTTP `GET /v1/rescue-tasks/{id}/live`.
+    /// - Remark: Generated from `#/paths//v1/rescue-tasks/{id}/live/get(getRescueTaskLive)`.
+    public func getRescueTaskLive(
+        path: Operations.GetRescueTaskLive.Input.Path,
+        headers: Operations.GetRescueTaskLive.Input.Headers = .init()
+    ) async throws -> Operations.GetRescueTaskLive.Output {
+        try await getRescueTaskLive(Operations.GetRescueTaskLive.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Takes control of a rescued task back for the user using CAS.
+    ///
+    /// - Remark: HTTP `POST /v1/rescue-tasks/{id}/take-control`.
+    /// - Remark: Generated from `#/paths//v1/rescue-tasks/{id}/take-control/post(takeControlRescueTask)`.
+    public func takeControlRescueTask(
+        path: Operations.TakeControlRescueTask.Input.Path,
+        headers: Operations.TakeControlRescueTask.Input.Headers = .init(),
+        body: Operations.TakeControlRescueTask.Input.Body
+    ) async throws -> Operations.TakeControlRescueTask.Output {
+        try await takeControlRescueTask(Operations.TakeControlRescueTask.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Lists the account's bots by ID and name for a connection token.
+    ///
+    /// - Remark: HTTP `GET /v1/rescue/bots`.
+    /// - Remark: Generated from `#/paths//v1/rescue/bots/get(listRescueBots)`.
+    public func listRescueBots(headers: Operations.ListRescueBots.Input.Headers = .init()) async throws -> Operations.ListRescueBots.Output {
+        try await listRescueBots(Operations.ListRescueBots.Input(headers: headers))
+    }
+    /// Verifies the active Glia rescue connection token.
+    ///
+    /// - Remark: HTTP `GET /v1/rescue/connection`.
+    /// - Remark: Generated from `#/paths//v1/rescue/connection/get(getScopedRescueConnection)`.
+    public func getScopedRescueConnection(headers: Operations.GetScopedRescueConnection.Input.Headers = .init()) async throws -> Operations.GetScopedRescueConnection.Output {
+        try await getScopedRescueConnection(Operations.GetScopedRescueConnection.Input(headers: headers))
+    }
+    /// Registers a rescue task and mints single-task upload and control tokens.
+    ///
+    /// - Remark: HTTP `POST /v1/rescue/tasks`.
+    /// - Remark: Generated from `#/paths//v1/rescue/tasks/post(createRescueTask)`.
+    public func createRescueTask(
+        headers: Operations.CreateRescueTask.Input.Headers = .init(),
+        body: Operations.CreateRescueTask.Input.Body
+    ) async throws -> Operations.CreateRescueTask.Output {
+        try await createRescueTask(Operations.CreateRescueTask.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Reads a rescue task and its artifact summaries.
+    ///
+    /// - Remark: HTTP `GET /v1/rescue/tasks/{gliaTaskId}`.
+    /// - Remark: Generated from `#/paths//v1/rescue/tasks/{gliaTaskId}/get(getRescueTask)`.
+    public func getRescueTask(
+        path: Operations.GetRescueTask.Input.Path,
+        headers: Operations.GetRescueTask.Input.Headers = .init()
+    ) async throws -> Operations.GetRescueTask.Output {
+        try await getRescueTask(Operations.GetRescueTask.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Downloads a saved artifact blob for a rescue task.
+    ///
+    /// - Remark: HTTP `GET /v1/rescue/tasks/{gliaTaskId}/artifacts/{name}`.
+    /// - Remark: Generated from `#/paths//v1/rescue/tasks/{gliaTaskId}/artifacts/{name}/get(downloadRescueArtifact)`.
+    public func downloadRescueArtifact(
+        path: Operations.DownloadRescueArtifact.Input.Path,
+        headers: Operations.DownloadRescueArtifact.Input.Headers = .init()
+    ) async throws -> Operations.DownloadRescueArtifact.Output {
+        try await downloadRescueArtifact(Operations.DownloadRescueArtifact.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Uploads a durable binary artifact for a rescue task using a write-only upload token or active connection token.
+    ///
+    /// - Remark: HTTP `PUT /v1/rescue/tasks/{gliaTaskId}/artifacts/{name}`.
+    /// - Remark: Generated from `#/paths//v1/rescue/tasks/{gliaTaskId}/artifacts/{name}/put(uploadRescueArtifact)`.
+    public func uploadRescueArtifact(
+        path: Operations.UploadRescueArtifact.Input.Path,
+        headers: Operations.UploadRescueArtifact.Input.Headers = .init(),
+        body: Operations.UploadRescueArtifact.Input.Body
+    ) async throws -> Operations.UploadRescueArtifact.Output {
+        try await uploadRescueArtifact(Operations.UploadRescueArtifact.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Marks a finished rescue task as durably saved after verifying all recorded artifact blobs exist on disk.
+    ///
+    /// - Remark: HTTP `POST /v1/rescue/tasks/{gliaTaskId}/complete`.
+    /// - Remark: Generated from `#/paths//v1/rescue/tasks/{gliaTaskId}/complete/post(completeRescueTask)`.
+    public func completeRescueTask(
+        path: Operations.CompleteRescueTask.Input.Path,
+        headers: Operations.CompleteRescueTask.Input.Headers = .init(),
+        body: Operations.CompleteRescueTask.Input.Body? = nil
+    ) async throws -> Operations.CompleteRescueTask.Output {
+        try await completeRescueTask(Operations.CompleteRescueTask.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Transfers control of a rescued task to a bot using CAS, for a connection token.
+    ///
+    /// - Remark: HTTP `POST /v1/rescue/tasks/{gliaTaskId}/delegate`.
+    /// - Remark: Generated from `#/paths//v1/rescue/tasks/{gliaTaskId}/delegate/post(delegateRescueTaskByGliaTaskId)`.
+    public func delegateRescueTaskByGliaTaskId(
+        path: Operations.DelegateRescueTaskByGliaTaskId.Input.Path,
+        headers: Operations.DelegateRescueTaskByGliaTaskId.Input.Headers = .init(),
+        body: Operations.DelegateRescueTaskByGliaTaskId.Input.Body
+    ) async throws -> Operations.DelegateRescueTaskByGliaTaskId.Output {
+        try await delegateRescueTaskByGliaTaskId(Operations.DelegateRescueTaskByGliaTaskId.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Marks a saved rescue task as restored to the user's laptop while keeping the durable server copy intact.
+    ///
+    /// - Remark: HTTP `POST /v1/rescue/tasks/{gliaTaskId}/restored`.
+    /// - Remark: Generated from `#/paths//v1/rescue/tasks/{gliaTaskId}/restored/post(markRescueTaskRestored)`.
+    public func markRescueTaskRestored(
+        path: Operations.MarkRescueTaskRestored.Input.Path,
+        headers: Operations.MarkRescueTaskRestored.Input.Headers = .init()
+    ) async throws -> Operations.MarkRescueTaskRestored.Output {
+        try await markRescueTaskRestored(Operations.MarkRescueTaskRestored.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Takes control of a rescued task back for the user using CAS, for a connection token.
+    ///
+    /// - Remark: HTTP `POST /v1/rescue/tasks/{gliaTaskId}/take-control`.
+    /// - Remark: Generated from `#/paths//v1/rescue/tasks/{gliaTaskId}/take-control/post(takeControlRescueTaskByGliaTaskId)`.
+    public func takeControlRescueTaskByGliaTaskId(
+        path: Operations.TakeControlRescueTaskByGliaTaskId.Input.Path,
+        headers: Operations.TakeControlRescueTaskByGliaTaskId.Input.Headers = .init(),
+        body: Operations.TakeControlRescueTaskByGliaTaskId.Input.Body
+    ) async throws -> Operations.TakeControlRescueTaskByGliaTaskId.Output {
+        try await takeControlRescueTaskByGliaTaskId(Operations.TakeControlRescueTaskByGliaTaskId.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
     /// - Remark: HTTP `GET /v1/schedules`.
     /// - Remark: Generated from `#/paths//v1/schedules/get(listSchedules)`.
     public func listSchedules(
@@ -2401,28 +2201,8 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// - Remark: HTTP `POST /v1/schedules`.
-    /// - Remark: Generated from `#/paths//v1/schedules/post(createSchedule)`.
-    public func createSchedule(
-        headers: Operations.CreateSchedule.Input.Headers = .init(),
-        body: Operations.CreateSchedule.Input.Body
-    ) async throws -> Operations.CreateSchedule.Output {
-        try await createSchedule(Operations.CreateSchedule.Input(
-            headers: headers,
-            body: body
-        ))
-    }
-    /// - Remark: HTTP `POST /v1/schedules/preview`.
-    /// - Remark: Generated from `#/paths//v1/schedules/preview/post(previewSchedule)`.
-    public func previewSchedule(
-        headers: Operations.PreviewSchedule.Input.Headers = .init(),
-        body: Operations.PreviewSchedule.Input.Body
-    ) async throws -> Operations.PreviewSchedule.Output {
-        try await previewSchedule(Operations.PreviewSchedule.Input(
-            headers: headers,
-            body: body
-        ))
-    }
+    /// Pauses or resumes an automation.
+    ///
     /// - Remark: HTTP `PATCH /v1/schedules/{id}`.
     /// - Remark: Generated from `#/paths//v1/schedules/{id}/patch(updateSchedule)`.
     public func updateSchedule(
@@ -2478,280 +2258,12 @@ extension APIProtocol {
     public func listSkills(headers: Operations.ListSkills.Input.Headers = .init()) async throws -> Operations.ListSkills.Output {
         try await listSkills(Operations.ListSkills.Input(headers: headers))
     }
-    /// - Remark: HTTP `POST /v1/skills`.
-    /// - Remark: Generated from `#/paths//v1/skills/post(createSkill)`.
-    public func createSkill(
-        headers: Operations.CreateSkill.Input.Headers = .init(),
-        body: Operations.CreateSkill.Input.Body
-    ) async throws -> Operations.CreateSkill.Output {
-        try await createSkill(Operations.CreateSkill.Input(
-            headers: headers,
-            body: body
-        ))
-    }
-    /// Lists the skills in a public GitHub repository: every folder with a SKILL.md, and whether each can be installed.
+    /// Tokens and cost of each model and tool across all of the account's bots: their chats, jobs, and other conversations, since each started. Most tokens first. A deleted bot's usage is gone with it.
     ///
-    /// - Remark: HTTP `POST /v1/skills/github/browse`.
-    /// - Remark: Generated from `#/paths//v1/skills/github/browse/post(browseSkillRepository)`.
-    public func browseSkillRepository(
-        headers: Operations.BrowseSkillRepository.Input.Headers = .init(),
-        body: Operations.BrowseSkillRepository.Input.Body
-    ) async throws -> Operations.BrowseSkillRepository.Output {
-        try await browseSkillRepository(Operations.BrowseSkillRepository.Input(
-            headers: headers,
-            body: body
-        ))
-    }
-    /// Installs skills from one commit of a public GitHub repository as read-only shared skills, all or none, and turns them on for `botIds`.
-    ///
-    /// - Remark: HTTP `POST /v1/skills/github/install`.
-    /// - Remark: Generated from `#/paths//v1/skills/github/install/post(installSkills)`.
-    public func installSkills(
-        headers: Operations.InstallSkills.Input.Headers = .init(),
-        body: Operations.InstallSkills.Input.Body
-    ) async throws -> Operations.InstallSkills.Output {
-        try await installSkills(Operations.InstallSkills.Input(
-            headers: headers,
-            body: body
-        ))
-    }
-    /// Checks every installed skill's branch for changes now. The server also checks daily; GET /v1/skills shows the results as `update`.
-    ///
-    /// - Remark: HTTP `POST /v1/skills/updates/check`.
-    /// - Remark: Generated from `#/paths//v1/skills/updates/check/post(checkSkillUpdates)`.
-    public func checkSkillUpdates(headers: Operations.CheckSkillUpdates.Input.Headers = .init()) async throws -> Operations.CheckSkillUpdates.Output {
-        try await checkSkillUpdates(Operations.CheckSkillUpdates.Input(headers: headers))
-    }
-    /// One shared skill as a full package. GET /v1/skills keeps its earlier item shapes; the full records are here and in the create and update responses.
-    ///
-    /// - Remark: HTTP `GET /v1/skills/{id}`.
-    /// - Remark: Generated from `#/paths//v1/skills/{id}/get(getSkill)`.
-    public func getSkill(
-        path: Operations.GetSkill.Input.Path,
-        headers: Operations.GetSkill.Input.Headers = .init()
-    ) async throws -> Operations.GetSkill.Output {
-        try await getSkill(Operations.GetSkill.Input(
-            path: path,
-            headers: headers
-        ))
-    }
-    /// - Remark: HTTP `PATCH /v1/skills/{id}`.
-    /// - Remark: Generated from `#/paths//v1/skills/{id}/patch(updateSkill)`.
-    public func updateSkill(
-        path: Operations.UpdateSkill.Input.Path,
-        headers: Operations.UpdateSkill.Input.Headers = .init(),
-        body: Operations.UpdateSkill.Input.Body
-    ) async throws -> Operations.UpdateSkill.Output {
-        try await updateSkill(Operations.UpdateSkill.Input(
-            path: path,
-            headers: headers,
-            body: body
-        ))
-    }
-    /// - Remark: HTTP `DELETE /v1/skills/{id}`.
-    /// - Remark: Generated from `#/paths//v1/skills/{id}/delete(deleteSkill)`.
-    public func deleteSkill(
-        path: Operations.DeleteSkill.Input.Path,
-        headers: Operations.DeleteSkill.Input.Headers = .init()
-    ) async throws -> Operations.DeleteSkill.Output {
-        try await deleteSkill(Operations.DeleteSkill.Input(
-            path: path,
-            headers: headers
-        ))
-    }
-    /// Turns a shared skill on or off for one bot. For a bot-owned skill, assignment copies the full package and records its source ID; an existing linked copy is left unchanged. Removal deletes only direct linked copies, never name matches or the source. Source deletion leaves copies and their provenance intact. Default skills cannot be assigned. Each request is independent, so clients can report partial failures and retry safely.
-    ///
-    /// - Remark: HTTP `POST /v1/skills/{id}/assignment`.
-    /// - Remark: Generated from `#/paths//v1/skills/{id}/assignment/post(assignSkillBot)`.
-    public func assignSkillBot(
-        path: Operations.AssignSkillBot.Input.Path,
-        headers: Operations.AssignSkillBot.Input.Headers = .init(),
-        body: Operations.AssignSkillBot.Input.Body
-    ) async throws -> Operations.AssignSkillBot.Output {
-        try await assignSkillBot(Operations.AssignSkillBot.Input(
-            path: path,
-            headers: headers,
-            body: body
-        ))
-    }
-    /// The upstream version an installed skill would update to.
-    ///
-    /// - Remark: HTTP `GET /v1/skills/{id}/update`.
-    /// - Remark: Generated from `#/paths//v1/skills/{id}/update/get(getPendingSkillUpdate)`.
-    public func getPendingSkillUpdate(
-        path: Operations.GetPendingSkillUpdate.Input.Path,
-        headers: Operations.GetPendingSkillUpdate.Input.Headers = .init()
-    ) async throws -> Operations.GetPendingSkillUpdate.Output {
-        try await getPendingSkillUpdate(Operations.GetPendingSkillUpdate.Input(
-            path: path,
-            headers: headers
-        ))
-    }
-    /// Replaces an installed skill with its upstream version, recorded as a change the owner can revert.
-    ///
-    /// - Remark: HTTP `POST /v1/skills/{id}/update`.
-    /// - Remark: Generated from `#/paths//v1/skills/{id}/update/post(applySkillUpdate)`.
-    public func applySkillUpdate(
-        path: Operations.ApplySkillUpdate.Input.Path,
-        headers: Operations.ApplySkillUpdate.Input.Headers = .init()
-    ) async throws -> Operations.ApplySkillUpdate.Output {
-        try await applySkillUpdate(Operations.ApplySkillUpdate.Input(
-            path: path,
-            headers: headers
-        ))
-    }
-    /// The account's vision model, which describes images for bots whose model can't read them, and the models that read images the account's provider keys reach.
-    ///
-    /// - Remark: HTTP `GET /v1/vision-model`.
-    /// - Remark: Generated from `#/paths//v1/vision-model/get(getVisionModel)`.
-    public func getVisionModel(headers: Operations.GetVisionModel.Input.Headers = .init()) async throws -> Operations.GetVisionModel.Output {
-        try await getVisionModel(Operations.GetVisionModel.Input(headers: headers))
-    }
-    /// Choose the account's vision model, or turn it off with null. It must be one of the choices `getVisionModel` lists.
-    ///
-    /// - Remark: HTTP `PUT /v1/vision-model`.
-    /// - Remark: Generated from `#/paths//v1/vision-model/put(updateVisionModel)`.
-    public func updateVisionModel(
-        headers: Operations.UpdateVisionModel.Input.Headers = .init(),
-        body: Operations.UpdateVisionModel.Input.Body
-    ) async throws -> Operations.UpdateVisionModel.Output {
-        try await updateVisionModel(Operations.UpdateVisionModel.Input(
-            headers: headers,
-            body: body
-        ))
-    }
-    /// The account's voice gateway: its lines and the owner's numbers, when its token was issued, and the connection status.
-    ///
-    /// - Remark: HTTP `GET /v1/voice-gateway`.
-    /// - Remark: Generated from `#/paths//v1/voice-gateway/get(getVoiceGateway)`.
-    public func getVoiceGateway(headers: Operations.GetVoiceGateway.Input.Headers = .init()) async throws -> Operations.GetVoiceGateway.Output {
-        try await getVoiceGateway(Operations.GetVoiceGateway.Input(headers: headers))
-    }
-    /// Saves the voice gateway's lines and the owner's numbers. 400 for an unknown bot.
-    ///
-    /// - Remark: HTTP `PUT /v1/voice-gateway`.
-    /// - Remark: Generated from `#/paths//v1/voice-gateway/put(updateVoiceGateway)`.
-    public func updateVoiceGateway(
-        headers: Operations.UpdateVoiceGateway.Input.Headers = .init(),
-        body: Operations.UpdateVoiceGateway.Input.Body
-    ) async throws -> Operations.UpdateVoiceGateway.Output {
-        try await updateVoiceGateway(Operations.UpdateVoiceGateway.Input(
-            headers: headers,
-            body: body
-        ))
-    }
-    /// Issues the voice gateway token, returned only once. An earlier token stops working at once.
-    ///
-    /// - Remark: HTTP `POST /v1/voice-gateway/token`.
-    /// - Remark: Generated from `#/paths//v1/voice-gateway/token/post(issueVoiceGatewayToken)`.
-    public func issueVoiceGatewayToken(headers: Operations.IssueVoiceGatewayToken.Input.Headers = .init()) async throws -> Operations.IssueVoiceGatewayToken.Output {
-        try await issueVoiceGatewayToken(Operations.IssueVoiceGatewayToken.Input(headers: headers))
-    }
-    /// Revokes the voice gateway token. 404 when none is issued.
-    ///
-    /// - Remark: HTTP `DELETE /v1/voice-gateway/token`.
-    /// - Remark: Generated from `#/paths//v1/voice-gateway/token/delete(revokeVoiceGatewayToken)`.
-    public func revokeVoiceGatewayToken(headers: Operations.RevokeVoiceGatewayToken.Input.Headers = .init()) async throws -> Operations.RevokeVoiceGatewayToken.Output {
-        try await revokeVoiceGatewayToken(Operations.RevokeVoiceGatewayToken.Input(headers: headers))
-    }
-    /// Reports a call a bot placed: ringing as soon as dialing starts, then how it settled. A call not acknowledged within 15 seconds, or not settled within 3 minutes 30 seconds of its call event, is cancelled. 404 for a call that is neither waiting to settle nor active: hang up. ended reports that a started call ended, and answers 204 for any callId.
-    ///
-    /// - Remark: HTTP `POST /v1/voice/calls/{callId}`.
-    /// - Remark: Generated from `#/paths//v1/voice/calls/{callId}/post(reportVoiceCall)`.
-    public func reportVoiceCall(
-        path: Operations.ReportVoiceCall.Input.Path,
-        headers: Operations.ReportVoiceCall.Input.Headers = .init(),
-        body: Operations.ReportVoiceCall.Input.Body
-    ) async throws -> Operations.ReportVoiceCall.Output {
-        try await reportVoiceCall(Operations.ReportVoiceCall.Input(
-            path: path,
-            headers: headers,
-            body: body
-        ))
-    }
-    /// Server-sent events for the voice gateway. A config event comes first and after every change to lines, owner numbers, or their bots. With calls=true, call and cancel events ask the gateway to place and hang up calls to the owner. One stream is live per account: a new connection sends replaced to the older one and closes it. Revoking or replacing the token closes the stream.
-    ///
-    /// - Remark: HTTP `GET /v1/voice/events`.
-    /// - Remark: Generated from `#/paths//v1/voice/events/get(streamVoiceGatewayEvents)`.
-    public func streamVoiceGatewayEvents(
-        query: Operations.StreamVoiceGatewayEvents.Input.Query = .init(),
-        headers: Operations.StreamVoiceGatewayEvents.Input.Headers = .init()
-    ) async throws -> Operations.StreamVoiceGatewayEvents.Output {
-        try await streamVoiceGatewayEvents(Operations.StreamVoiceGatewayEvents.Input(
-            query: query,
-            headers: headers
-        ))
-    }
-    /// Reports which lines the voice gateway registered with the telephone system. Accepted only while this token's /v1/voice/events stream is live, 409 otherwise; the owner sees the report in settings until that stream closes.
-    ///
-    /// - Remark: HTTP `PUT /v1/voice/lines`.
-    /// - Remark: Generated from `#/paths//v1/voice/lines/put(reportVoiceLines)`.
-    public func reportVoiceLines(
-        headers: Operations.ReportVoiceLines.Input.Headers = .init(),
-        body: Operations.ReportVoiceLines.Input.Body
-    ) async throws -> Operations.ReportVoiceLines.Output {
-        try await reportVoiceLines(Operations.ReportVoiceLines.Input(
-            headers: headers,
-            body: body
-        ))
-    }
-    /// Reports that a call on the line started, before the greeting is spoken; send it again after every config event while the call runs. For a call a bot placed, it also settles the call as answered. A call nobody confirms within 15 seconds of a new events stream, or 60 seconds without one, ends. 409 when the call ended, another call is active on the line, or the callId is an outside call's that no longer rings: hang up.
-    ///
-    /// - Remark: HTTP `PUT /v1/voice/lines/{username}/calls/{callId}`.
-    /// - Remark: Generated from `#/paths//v1/voice/lines/{username}/calls/{callId}/put(startVoiceCall)`.
-    public func startVoiceCall(
-        path: Operations.StartVoiceCall.Input.Path,
-        headers: Operations.StartVoiceCall.Input.Headers = .init(),
-        body: Operations.StartVoiceCall.Input.Body
-    ) async throws -> Operations.StartVoiceCall.Output {
-        try await startVoiceCall(Operations.StartVoiceCall.Input(
-            path: path,
-            headers: headers,
-            body: body
-        ))
-    }
-    /// The line's bot chat as server-sent events, the same as /v1/agents/{id}/events. While the line's active call is an outside call, the snapshots are that call's conversation instead. The stream closes when the line gets another bot, is removed, or its bot is deleted or disabled.
-    ///
-    /// - Remark: HTTP `GET /v1/voice/lines/{username}/events`.
-    /// - Remark: Generated from `#/paths//v1/voice/lines/{username}/events/get(streamVoiceLineEvents)`.
-    public func streamVoiceLineEvents(
-        path: Operations.StreamVoiceLineEvents.Input.Path,
-        query: Operations.StreamVoiceLineEvents.Input.Query = .init(),
-        headers: Operations.StreamVoiceLineEvents.Input.Headers = .init()
-    ) async throws -> Operations.StreamVoiceLineEvents.Output {
-        try await streamVoiceLineEvents(Operations.StreamVoiceLineEvents.Input(
-            path: path,
-            query: query,
-            headers: headers
-        ))
-    }
-    /// A spoken message's execution, the bot's reply to it when its status is done, and whether the bot asked to hang up. Stop polling when the status is failed or cancelled: reply stays null. 404 unless the execution is a spoken message to the line's bot or a callee's message on its outside call; 409 for a callee's message whose outside call is not the line's active call.
-    ///
-    /// - Remark: HTTP `GET /v1/voice/lines/{username}/executions/{executionId}`.
-    /// - Remark: Generated from `#/paths//v1/voice/lines/{username}/executions/{executionId}/get(getSpokenExecution)`.
-    public func getSpokenExecution(
-        path: Operations.GetSpokenExecution.Input.Path,
-        headers: Operations.GetSpokenExecution.Input.Headers = .init()
-    ) async throws -> Operations.GetSpokenExecution.Output {
-        try await getSpokenExecution(Operations.GetSpokenExecution.Input(
-            path: path,
-            headers: headers
-        ))
-    }
-    /// Sends what the owner said on a call to the line's bot. On the line's active outside call, what the callee said goes to that call's conversation instead, never the bot chat, under requestId outside-call:{callId}:{requestId}. The same IDs with other content answer 409, and so do a callId whose call ended and an outside call's ID that is not the line's active call: hang up. A callId the server doesn't know is accepted.
-    ///
-    /// - Remark: HTTP `POST /v1/voice/lines/{username}/messages`.
-    /// - Remark: Generated from `#/paths//v1/voice/lines/{username}/messages/post(sendSpokenMessage)`.
-    public func sendSpokenMessage(
-        path: Operations.SendSpokenMessage.Input.Path,
-        headers: Operations.SendSpokenMessage.Input.Headers = .init(),
-        body: Operations.SendSpokenMessage.Input.Body
-    ) async throws -> Operations.SendSpokenMessage.Output {
-        try await sendSpokenMessage(Operations.SendSpokenMessage.Input(
-            path: path,
-            headers: headers,
-            body: body
-        ))
+    /// - Remark: HTTP `GET /v1/usage`.
+    /// - Remark: Generated from `#/paths//v1/usage/get(getUsage)`.
+    public func getUsage(headers: Operations.GetUsage.Input.Headers = .init()) async throws -> Operations.GetUsage.Output {
+        try await getUsage(Operations.GetUsage.Input(headers: headers))
     }
     /// - Remark: HTTP `GET /v1/web-search`.
     /// - Remark: Generated from `#/paths//v1/web-search/get(getWebSearch)`.

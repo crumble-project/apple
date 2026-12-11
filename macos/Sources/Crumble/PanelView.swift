@@ -26,8 +26,7 @@ struct PanelView: View {
                         }
                         Button("New Skill", systemImage: "plus") { model.openSkillForm("") }
                     case .automations:
-                        Button("New Automation", systemImage: "plus") { model.openNewAutomation() }.disabled(
-                            model.agents.isEmpty)
+                        EmptyView()
                     default:
                         EmptyView()
                     }
@@ -43,7 +42,7 @@ struct PanelView: View {
         case .automations: AutomationsPanel()
         case .activity: ActivityPanel()
         case .avatars: AvatarsPanel()
-        case .agent, .group: EmptyView()
+        case .agent: EmptyView()
         }
     }
 }

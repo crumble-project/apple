@@ -49,7 +49,7 @@ extension AppModel {
             guard let open = openCall, open.opening == opening else { return }
             let calling = callRequestBoard.current(open.request).status == .calling
             await loadCallTranscript(opening: opening)
-            guard calling else { return }
+            guard calling, openCall?.failed != true else { return }
             try? await Task.sleep(for: callPollInterval)
         }
     }

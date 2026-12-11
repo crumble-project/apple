@@ -16,13 +16,7 @@ extension AppModel {
         pinBoard.refresh(client: client)
         loadCapabilities()
         loadAccount()
-        loadGroupChats()
         loadConversationSummaries()
-        // An open group chat stays open; the bot list only refreshes.
-        guard selectedGroupID.isEmpty else {
-          Notifier.shared.routePendingTap()
-          return
-        }
         // A phone opens on the conversation list, so only a chat already open reloads.
         if UIDevice.current.userInterfaceIdiom == .phone, !agents.isEmpty, !isBotChatOpen {
           Notifier.shared.routePendingTap()
@@ -64,13 +58,11 @@ extension AppModel {
     switch route {
     case .agent(let id):
       // Back in the chat it just left, the stream is still following it.
-      if id == selectedAgentID, selectedGroupID.isEmpty, snapshot != nil {
+      if id == selectedAgentID, snapshot != nil {
         self.route = route
       } else {
         selectAgent(id)
       }
-    case .group(let id):
-      if id == selectedGroupID, groupSnapshot != nil { self.route = route } else { selectGroup(id) }
     default:
       openPanel(route)
     }
@@ -78,7 +70,6 @@ extension AppModel {
 
   /// Opens the bot's one continuous chat and follows its event stream.
   func selectAgent(_ id: String) {
-    leaveGroup()
     cancelStream()
     selectionVersion += 1
     let version = selectionVersion
@@ -153,7 +144,6 @@ extension AppModel {
   func suspendStreams() {
     streamsSuspended = true
     cancelStream()
-    stopGroupStream()
     activityVersion += 1
     activityTask?.cancel()
     activityTask = nil
@@ -166,8 +156,6 @@ extension AppModel {
     // Be safe when scene phase notifications arrive more than once.
     cancelStream()
     followActivity()
-    loadGroupChats()
-    reconnectGroupStream()
     guard client != nil, !selectedAgentID.isEmpty else {
       if agents.isEmpty, route == nil { refresh() }
       return
@@ -269,7 +257,6 @@ extension AppModel {
       if agents[index].lastMessage != lastMessage { noteConversationMoved(.agent(event.agentId), preview: lastMessage) }
       agents[index].lastMessage = lastMessage
     }
-    if event.type == "reply", let group = event.groupId { noteConversationMoved(.group(group), preview: event.preview) }
     refreshReplyReferences(after: event, active: attentionActive)
     let context = NotificationContext(
       appActive: UIApplication.shared.applicationState == .active, route: route)
@@ -289,7 +276,6 @@ extension AppModel {
   }
 
   func loadOlder() {
-    guard selectedGroupID.isEmpty else { return loadOlderGroupMessages() }
     guard !loadingOlder, hasMore, !oldestEntryID.isEmpty else { return }
     let id = selectedAgentID
     let before = oldestEntryID

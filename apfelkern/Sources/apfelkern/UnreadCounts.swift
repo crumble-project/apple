@@ -16,7 +16,7 @@ public struct UnreadCounts: Equatable {
   /// Call for a reply that isn't on screen; a bot's answer to a bot doesn't count.
   public mutating func add(_ event: ActivityEvent) {
     guard event.type == "reply", event.origin != "bot" else { return }
-    chats[event.groupId.map(Route.group) ?? .agent(event.agentId), default: 0] += 1
+    chats[.agent(event.agentId), default: 0] += 1
   }
 
   public mutating func markSeen(_ route: Route?) {

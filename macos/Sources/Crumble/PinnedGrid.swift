@@ -9,7 +9,7 @@ struct PinnedGrid: View {
 
     var body: some View {
         PinRows(columns: 3, spacing: 2, rowSpacing: 4) {
-            ForEach(model.pinnedConversations) { PinnedTile(conversation: $0) }
+            ForEach(model.pinnedAgents) { PinnedTile(agent: $0) }
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 6)
@@ -19,7 +19,7 @@ struct PinnedGrid: View {
 
 private struct PinnedTile: View {
     @Environment(AppModel.self) private var model
-    let conversation: Conversation
+    let agent: Agent
     @State private var hovered = false
     @State private var targeted = false
     /// The pin's menu is open, so the tile shows which pin it acts on.
@@ -27,31 +27,14 @@ private struct PinnedTile: View {
 
     private static let size: CGFloat = 60
 
-    private var route: Route { conversation.route }
+    private var route: Route { .agent(agent.id) }
     private var selected: Bool { model.route == route }
     private var unread: Bool { model.unread.count(route) > 0 }
 
-    private var name: String {
-        switch conversation {
-        case .bot(let agent): agent.name
-        case .group(let group): group.name
-        }
-    }
+    private var name: String { agent.name }
 
-    @ViewBuilder private var portrait: some View {
-        switch conversation {
-        case .bot(let agent):
-            CalmAvatar(agent: agent, size: Self.size * 0.68, state: model.botState(agent), active: hovered)
-        case .group(let group):
-            let members = group.memberIds.compactMap { id in model.agents.first { $0.id == id } }
-            ZStack(alignment: .topLeading) {
-                ForEach(Array(members.prefix(2).enumerated()), id: \.element.id) { index, agent in
-                    BotAvatarView(agent: agent, size: Self.size * 0.46, state: .idle)
-                        .offset(x: CGFloat(index) * Self.size * 0.22, y: CGFloat(index) * Self.size * 0.22)
-                }
-            }
-            .frame(width: Self.size * 0.68, height: Self.size * 0.68, alignment: .topLeading)
-        }
+    private var portrait: some View {
+        CalmAvatar(agent: agent, size: Self.size * 0.68, state: model.botState(agent), active: hovered)
     }
 
     private var circle: some View {
@@ -106,8 +89,9 @@ private struct PinnedTile: View {
         }
         .draggable(PinnedConversations.key(route) ?? "") { circle }
         .dropDestination(for: String.self) { keys, _ in
-            guard let dragged = keys.first.flatMap(PinnedConversations.route(key:)), dragged != route,
-                model.isPinned(dragged)
+            guard model.canChangePins,
+                let dragged = keys.first.flatMap(PinnedConversations.route(key:)), dragged != route,
+                model.pinnedAgents.contains(where: { .agent($0.id) == dragged })
             else { return false }
             withAnimation(.snappy) { model.movePin(dragged, to: route) }
             return true

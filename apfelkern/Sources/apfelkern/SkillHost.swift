@@ -1,7 +1,7 @@
 import Foundation
 
 /// The Skills page's actions. Shared skill assignments live on the app model's bots, so this logic
-/// runs against the app model and its boards, as `GroupChatHost` does.
+/// runs against the app model and its boards.
 @MainActor
 public protocol SkillHost: AnyObject {
   var client: APIClient? { get }

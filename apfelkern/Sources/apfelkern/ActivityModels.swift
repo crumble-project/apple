@@ -96,9 +96,6 @@ public struct ActivityEvent: Codable, Hashable, Sendable {
   public var origin: String?
   public var preview: String?
   public var lastMessage: String?
-  /// Set for a bot's answer in a group chat; open the group instead of the bot chat.
-  public var groupId: String?
-  public var groupName: String?
   /// Set for a bot's answer to a job's report (origin `coding` or `desktop`): the job's name.
   public var jobName: String?
   /// Set when the reply waits for the owner's answer: `approval`, `credential`, or `login`.
@@ -107,7 +104,7 @@ public struct ActivityEvent: Codable, Hashable, Sendable {
   public init(eventId: String? = nil, serverId: String? = nil, createdAt: String? = nil,
               type: String, agentId: String, agentName: String, entryId: String? = nil,
               origin: String? = nil, preview: String? = nil, lastMessage: String? = nil,
-              groupId: String? = nil, groupName: String? = nil, jobName: String? = nil,
+              jobName: String? = nil,
               waitingFor: String? = nil) {
     self.eventId = eventId
     self.serverId = serverId
@@ -119,8 +116,6 @@ public struct ActivityEvent: Codable, Hashable, Sendable {
     self.origin = origin
     self.preview = preview
     self.lastMessage = lastMessage
-    self.groupId = groupId
-    self.groupName = groupName
     self.jobName = jobName
     self.waitingFor = waitingFor
   }
@@ -131,7 +126,7 @@ public struct ActivityEvent: Codable, Hashable, Sendable {
       self.init(eventId: wire.eventId, serverId: wire.serverId, createdAt: wire.createdAt,
                 type: wire._type.rawValue, agentId: wire.agentId, agentName: wire.agentName,
                 entryId: wire.entryId, origin: wire.origin, preview: wire.preview,
-                groupId: wire.groupId, groupName: wire.groupName, jobName: wire.jobName,
+                jobName: wire.jobName,
                 waitingFor: wire.waitingFor?.rawValue)
     case .case2(let wire):
       self.init(type: wire._type.rawValue, agentId: wire.agentId, agentName: wire.agentName,
@@ -148,7 +143,7 @@ public struct ActivityEvent: Codable, Hashable, Sendable {
       }
       try Components.Schemas.EventActivity.case1(.init(
         agentId: agentId, agentName: agentName, createdAt: createdAt, entryId: entryId,
-        eventId: eventId, groupId: groupId, groupName: groupName, jobName: jobName, origin: origin, preview: preview,
+        eventId: eventId, jobName: jobName, origin: origin, preview: preview,
         serverId: serverId, _type: .reply,
         waitingFor: waitingFor.flatMap(Components.Schemas.EventActivity.Case1Payload.WaitingForPayload.init(rawValue:))
       )).encode(to: encoder)

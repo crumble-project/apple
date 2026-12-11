@@ -1,8 +1,43 @@
 import Foundation
 
-/// Attachments in bot and group chats: uploads before a send, and downloads by file ID for the open chat.
-extension GroupChatHost {
-  /// The file IDs a pending bot or group send carries, uploading only the attachments an earlier attempt did not.
+/// Uploads and downloads scoped to the open bot chat and connection.
+@MainActor
+public protocol BotChatHost: AnyObject, Sendable {
+  var client: APIClient? { get }
+  var generation: Int { get }
+  var selectedAgentID: String { get }
+  var messages: [Message] { get }
+  var delivery: BotChatDelivery { get set }
+  var deletedFiles: DeletedFiles { get }
+  var route: Route? { get }
+  var selectionVersion: Int { get }
+  var snapshotRevision: Int { get set }
+  var streamsSuspended: Bool { get }
+  func applySnapshot(_ incoming: ChatSnapshot)
+}
+
+extension BotChatHost {
+  public var streamsSuspended: Bool { false }
+
+  /// Reloads references for a live reply without replacing newer snapshots, selections, or drafts.
+  public func refreshReplyReferences(after event: ActivityEvent, active: Bool) {
+    guard event.type == "reply", active, !streamsSuspended, let client, let chat = route?.attentionChat,
+      chat == event.agentId
+    else { return }
+    snapshotRevision += 1
+    let revision = snapshotRevision
+    let version = selectionVersion
+    let generation = generation
+    Task {
+      guard let snapshot = try? await client.chat(chat), self.generation == generation,
+        selectionVersion == version, snapshotRevision == revision, route?.attentionChat == chat,
+        selectedAgentID == chat
+      else { return }
+      applySnapshot(snapshot)
+    }
+  }
+
+  /// The file IDs a pending bot send carries, uploading only the attachments an earlier attempt did not.
   /// Nil once the send no longer belongs to this connection or is no longer pending, so a late upload neither sends
   /// nor changes newer state. Uploads stay with their send, so no other chat or connection reuses them.
   public func uploadFiles(
@@ -29,9 +64,9 @@ extension GroupChatHost {
   /// a desktop screenshot, the entry and index. Nil when there is nothing to fetch, such as for a deleted file.
   public func attachmentKey(_ message: Message, index: Int) -> String? {
     guard let entryID = message.entryId, !entryID.hasPrefix("local:") else { return nil }
-    let chat = conversationKey
+    let chat = selectedAgentID
     guard let files = message.attachments else {
-      return selectedGroupID.isEmpty ? "\(chat)/\(entryID)/\(index)" : nil
+      return "\(chat)/\(entryID)/\(index)"
     }
     guard files.indices.contains(index) else { return nil }
     let file = files[index]
@@ -48,12 +83,10 @@ extension GroupChatHost {
     else { return nil }
     let generation = generation
     let agentID = selectedAgentID
-    let groupID = selectedGroupID
     let fileID = message.attachments.map { $0[index].id }
     let data: Data?
     if let fileID {
-      data = groupID.isEmpty
-        ? try? await client.file(agentID, fileID: fileID) : try? await client.groupFile(groupID, fileID: fileID)
+      data = try? await client.file(agentID, fileID: fileID)
     } else {
       data = try? await client.attachment(agentID, entryID: entryID, index: index)
     }

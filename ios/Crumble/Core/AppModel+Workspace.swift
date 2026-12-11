@@ -7,14 +7,13 @@ extension AppModel {
   // MARK: Workspace panels
 
   func openPanel(_ panel: Route) {
-    leaveGroup()
     route = panel
     memoryDraft = nil
     automationBoard.closeUnchangedDraft()
     skillDraft = nil
     switch panel {
     case .memory:
-      loadMemoryOverview()
+      break
     case .skills:
       reloadSkills()
     case .automations:
@@ -24,7 +23,7 @@ extension AppModel {
       if let client { changeBoard.refresh(client: client) }
     case .avatars:
       break
-    case .agent, .group:
+    case .agent:
       break
     }
   }
@@ -51,7 +50,6 @@ extension AppModel {
     guard let client else { return }
     changeBoard.revert(change, client: client) { [weak self] in
       self?.loadActivityFeed()
-      self?.loadMemoryOverview()
       self?.reloadSkills()
     }
   }
@@ -61,74 +59,13 @@ extension AppModel {
     changeBoard.loadMore(client: client)
   }
 
-  private func loadMemoryOverview() {
-    memoryLoadVersion += 1
-    let version = memoryLoadVersion
-    let mutationVersion = mutationRevision
-    request { client in
-      let bots = try await client.agents()
-      async let shared = client.memories(nil)
-      let personal = try await withThrowingTaskGroup(of: (String, [Memory]).self) { group in
-        for bot in bots {
-          group.addTask { (bot.id, try await client.memories(bot.id)) }
-        }
-        var result: [String: [Memory]] = [:]
-        for try await (id, memories) in group { result[id] = memories }
-        return result
-      }
-      let sharedItems = try await shared
-      return { [self] in
-        guard memoryLoadVersion == version, mutationRevision == mutationVersion,
-          pendingMutations.isEmpty
-        else { return }
-        agents = bots
-        sharedMemories = sharedItems
-        agentMemories = personal
-      }
-    }
-  }
-
-  /// Carries the entry's owner into the form so edits never depend on the active chat.
+  /// Rejects restored actions from versions that exposed a memory library.
   func openMemoryForm(_ id: String, agentID: String? = nil) {
-    let items = agentID.map { agentMemories[$0] ?? [] } ?? sharedMemories
-    let existing = items.first { $0.id == id }
-    memoryDraft = MemoryDraft(memoryID: id, content: existing?.content ?? "", agentID: agentID)
+    errorText = "This action is no longer supported by the server."
   }
 
   func saveMemory() {
-    guard let form = memoryDraft else { return }
-    let agent = form.agentID
-    let content = form.content.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !content.isEmpty else {
-      errorText = "Memory content is required."
-      return
-    }
-    let isNew = form.memoryID.isEmpty
-    let provisionalID = isNew ? "pending-memory-" + newRequestID() : form.memoryID
-    let provisional = Memory(id: provisionalID, content: content, createdAt: nil)
-    let old = memories(for: agent).first { $0.id == form.memoryID }
-    memoryDraft = nil
-    optimisticMutation(
-      key: "memory:\(provisionalID)",
-      update: { [self] in
-        replaceMemory(provisional, replacing: form.memoryID, for: agent)
-      },
-      rollback: { [self] in
-        var items = memories(for: agent)
-        items.removeAll { $0.id == provisionalID }
-        if let old { items.append(old) }
-        setMemories(items, for: agent)
-        if route == .memory, memoryDraft == nil { memoryDraft = form }
-      },
-      work: { client in
-        let saved =
-          isNew
-          ? try await client.addMemory(agent, content: content)
-          : try await client.updateMemory(agent, memoryID: form.memoryID, content: content)
-        return { [self] in
-          confirmMemory(saved, provisionalID: provisionalID, for: agent)
-        }
-      })
+    errorText = "This action is no longer supported by the server."
   }
 
   private func memories(for agentID: String?) -> [Memory] {
@@ -142,23 +79,6 @@ extension AppModel {
     } else {
       sharedMemories = items
     }
-  }
-
-  private func replaceMemory(_ memory: Memory, replacing id: String, for agentID: String?) {
-    var items = memories(for: agentID)
-    if let index = items.firstIndex(where: { $0.id == memory.id || $0.id == id }) {
-      items[index] = memory
-    } else {
-      items.append(memory)
-    }
-    setMemories(items, for: agentID)
-  }
-
-  private func confirmMemory(_ saved: Memory, provisionalID: String, for agentID: String?) {
-    var items = memories(for: agentID)
-    guard let index = items.firstIndex(where: { $0.id == provisionalID }) else { return }
-    items[index] = saved
-    setMemories(items, for: agentID)
   }
 
   func deleteMemory(_ id: String, agentID: String? = nil) {
@@ -185,19 +105,11 @@ extension AppModel {
       })
   }
 
-  /// Automations and memories for the details panel beside a bot's chat.
+  /// Automations for the details panel beside a bot's chat.
   func loadAgentDetails(_ agentID: String) {
     if let client {
       automationBoard.refresh(client: client)
       connectedServices.eventSources.refresh(client: client)
-    }
-    let mutationVersion = mutationRevision
-    request { client in
-      let loadedMemories = try await client.memories(agentID)
-      return { [self] in
-        guard mutationRevision == mutationVersion, pendingMutations.isEmpty else { return }
-        agentMemories[agentID] = loadedMemories
-      }
     }
   }
 }

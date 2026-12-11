@@ -71,28 +71,14 @@ final class ConversationDrag {
   }
 }
 
-/// A conversation's portrait as a pin shows it: the bot, or two members of a group, on a circle.
+/// A conversation's portrait as a pin shows it: the bot on a circle.
 struct ConversationPortrait: View {
   @Environment(AppModel.self) private var model
-  let conversation: Conversation
+  let conversation: Agent
   let size: CGFloat
 
   var body: some View {
-    Group {
-      switch conversation {
-      case .bot(let agent):
-        BotAvatarView(agent: agent, size: size * 0.66, state: model.botState(agent))
-      case .group(let group):
-        let members = group.memberIds.compactMap { id in model.agents.first { $0.id == id } }
-        ZStack(alignment: .topLeading) {
-          ForEach(Array(members.prefix(2).enumerated()), id: \.element.id) { index, agent in
-            BotAvatarView(agent: agent, size: size * 0.44, state: .idle)
-              .offset(x: CGFloat(index) * size * 0.22, y: CGFloat(index) * size * 0.22)
-          }
-        }
-        .frame(width: size * 0.66, height: size * 0.66, alignment: .topLeading)
-      }
-    }
+    BotAvatarView(agent: conversation, size: size * 0.66, state: model.botState(conversation))
     .frame(width: size, height: size)
     .background(Color(.systemGray6), in: .circle)
   }
@@ -102,7 +88,7 @@ struct ConversationPortrait: View {
 struct PinnedConversationsView: View {
   @Environment(AppModel.self) private var model
   @Environment(ConversationDrag.self) private var drag
-  let conversations: [Conversation]
+  let conversations: [Agent]
 
   var body: some View {
     // One ForEach in one layout, so a pin keeps its identity, and its drag, as it changes rows.
@@ -164,31 +150,22 @@ private struct PinGrid: Layout {
 private struct PinnedConversationButton: View {
   @Environment(AppModel.self) private var model
   @Environment(ConversationDrag.self) private var drag
-  let conversation: Conversation
+  let conversation: Agent
   @ScaledMetric(relativeTo: .body) private var size: CGFloat = 92
   @State private var showingMenu = false
 
-  private var route: Route { conversation.route }
+  private var route: Route { .agent(conversation.id) }
   private var unread: Bool { model.unread.count(route) > 0 }
   private var selected: Bool {
     model.route == route && UIDevice.current.userInterfaceIdiom != .phone
   }
 
-  private var name: String {
-    switch conversation {
-    case .bot(let agent): agent.name
-    case .group(let group): group.name
-    }
-  }
+  private var name: String { conversation.name }
 
   /// Messages shows what an unread pin last said in a bubble over its portrait.
   private var bubble: String? {
     guard unread else { return nil }
-    let text: String? =
-      switch conversation {
-      case .bot(let agent): model.conversationSummaries[route]?.preview ?? agent.lastMessage
-      case .group: model.conversationSummaries[route]?.preview
-      }
+    let text = model.conversationSummaries[route]?.preview ?? conversation.lastMessage
     return text.map(preview)?.nilIfEmpty
   }
 
@@ -252,12 +229,7 @@ private struct PinnedConversationButton: View {
       .overlay { Circle().strokeBorder(Color(.systemBackground), lineWidth: 2) }
   }
 
-  private var mutationKey: String {
-    switch conversation {
-    case .bot(let agent): "agent:\(agent.id)"
-    case .group(let group): "group:\(group.id)"
-    }
-  }
+  private var mutationKey: String { "agent:\(conversation.id)" }
 }
 
 /// The latest unread message in a small bubble over a pin.
@@ -289,7 +261,7 @@ struct ConversationDragPreview: View {
 
   var body: some View {
     let dragged = drag.route.flatMap { route in
-      (model.pinnedConversations + model.conversations).first { $0.route == route }
+      (model.pinnedConversations + model.conversations).first { .agent($0.id) == route }
     }
     if let dragged {
       ConversationPortrait(conversation: dragged, size: 80)
@@ -306,6 +278,7 @@ private struct DraggableConversation: ViewModifier {
   let route: Route
   let drag: ConversationDrag
   let model: AppModel
+  @Environment(\.isEnabled) private var isEnabled
   @GestureState private var pressing = false
 
   private var gesture: some Gesture {
@@ -315,7 +288,7 @@ private struct DraggableConversation: ViewModifier {
             if case .second(true, _) = value { state = true }
           }
       .onChanged { value in
-            guard case .second(true, let movement?) = value else { return }
+            guard isEnabled, case .second(true, let movement?) = value else { return }
             drag.move(route, to: movement.location, model: model)
           }
       .onEnded { _ in drag.end(route, model: model) }

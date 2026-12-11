@@ -14,11 +14,7 @@ extension AppModel {
     }
 
     func openNewAutomation() {
-        guard let first = agents.first else {
-            errorText = "Create an agent before adding an automation."
-            return
-        }
-        automationBoard.openNew(agentID: agents.contains { $0.id == selectedAgentID } ? selectedAgentID : first.id)
+        errorText = "Creating automations is not supported by this server version."
     }
 
     func saveAutomation() {

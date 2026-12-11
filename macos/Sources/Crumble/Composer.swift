@@ -3,29 +3,16 @@ import AppKit
 import BotAvatar
 import SwiftUI
 
-extension ComposerTarget {
-    /// A bot chat: mentions complete to every other enabled bot, and the composer sets its reasoning.
-    @MainActor static func chat(_ agent: Agent, model: AppModel) -> ComposerTarget {
-        ComposerTarget(
-            placeholder: agent.enabled
-                ? "Message \(agent.name)" : "\(agent.name) is paused. Enable it in its profile.",
-            enabled: agent.enabled,
-            mentionable: agent.mentionableBots(in: model.agents),
-            bot: agent,
-            running: model.snapshot?.isRunning == true,
-            stopHelp: "Stop the current run",
-            send: { model.sendMessage() },
-            stop: { model.abortChat() })
-    }
-}
-
 struct Composer: View {
     /// The height of the message field and the attach button beside it.
     static let height: CGFloat = 32
     @Environment(AppModel.self) private var model
     @Environment(\.controlActiveState) private var windowState
-    let target: ComposerTarget
+    let agent: Agent
     let ready: Bool
+    private var placeholder: String {
+      agent.enabled ? "Message \(agent.name)" : "\(agent.name) is paused. Enable it in its profile."
+    }
     @FocusState private var focused: Bool
     @State private var pasteMonitor: PasteMonitor?
     @State private var selection: TextSelection?
@@ -51,11 +38,11 @@ struct Composer: View {
             if case .success(let urls) = result { model.addAttachments(urls) }
         }
         .dropDestination(for: URL.self) { urls, _ in
-            guard target.enabled else { return false }
+            guard agent.enabled else { return false }
             model.addAttachments(urls)
             return true
         }
-        .onChange(of: focused && target.enabled && windowState == .key, initial: true) { _, accepts in
+        .onChange(of: focused && agent.enabled && windowState == .key, initial: true) { _, accepts in
             pasteMonitor = accepts ? PasteMonitor(model: model) : nil
         }
         .onDisappear { pasteMonitor = nil }
@@ -88,10 +75,10 @@ struct Composer: View {
                 attachButton
                 messageRow
                     .frame(minHeight: Composer.height)
-                if target.running {
+                if model.snapshot?.isRunning == true {
                     stopButton
                 }
-                if !target.running || canSend {
+                if model.snapshot?.isRunning != true || canSend {
                     sendButton
                 }
             }
@@ -102,13 +89,13 @@ struct Composer: View {
     }
 
     private var canSend: Bool {
-        target.enabled && ready
+        agent.enabled && ready
             && (!model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !model.attachments.isEmpty)
     }
 
     private var sendButton: some View {
         Button {
-            target.send()
+            model.sendMessage()
         } label: {
             Image(systemName: "arrow.up")
                 .font(.system(size: 14, weight: .semibold))
@@ -136,7 +123,7 @@ struct Composer: View {
                 .contentShape(.circle)
         }
         .buttonStyle(.plain)
-        .disabled(!target.enabled)
+        .disabled(!agent.enabled)
         .accessibilityLabel("Attach Files")
         .help("Attach images or text files")
     }
@@ -157,10 +144,8 @@ struct Composer: View {
     private var messageRow: some View {
         HStack(alignment: .lastTextBaseline, spacing: 8) {
             messageInput
-            if let bot = target.bot {
-                ReasoningControl(board: model.reasoningBoard, bot: bot, client: model.client) {
-                    model.reasoningBoard.choose($0, for: bot.id, host: model)
-                }
+            ReasoningControl(board: model.reasoningBoard, bot: agent, client: model.client) {
+                model.reasoningBoard.choose($0, for: agent.id, host: model)
             }
         }
     }
@@ -168,14 +153,14 @@ struct Composer: View {
     private var messageInput: some View {
         @Bindable var model = model
         return TextField(
-            target.placeholder,
+            placeholder,
             text: $model.draft, selection: $selection, axis: .vertical
         )
         .textFieldStyle(.plain)
         .font(Palette.messageFont)
         .lineLimit(1...8)
         .focused($focused)
-        .disabled(!target.enabled)
+        .disabled(!agent.enabled)
         .overlay(alignment: .topLeading) {
             if let completion, !dismissedMention {
                 let bot = completion.bots[min(selectedMention, completion.bots.count - 1)]
@@ -208,7 +193,7 @@ struct Composer: View {
                 model.draft = text
                 selection = TextSelection(insertionPoint: caret)
             } else if !acceptMention(), canSend {
-                target.send()
+                model.sendMessage()
             }
             return .handled
         }
@@ -216,7 +201,7 @@ struct Composer: View {
 
     private var stopButton: some View {
         Button {
-            target.stop()
+            model.abortChat()
         } label: {
             Image(systemName: "stop.fill")
                 .font(.system(size: 12, weight: .medium))
@@ -227,7 +212,7 @@ struct Composer: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Stop")
-        .help(target.stopHelp)
+        .help("Stop the current run")
     }
 
     private var completion: MentionCompletion? {
@@ -237,7 +222,7 @@ struct Composer: View {
             range.lowerBound >= text.startIndex, range.upperBound <= text.endIndex {
             caret = NSRange(range, in: text)
         }
-        return MentionCompletion.find(in: text, selection: caret, bots: target.mentionable)
+        return MentionCompletion.find(in: text, selection: caret, bots: agent.mentionableBots(in: model.agents))
     }
 
     private func acceptMention() -> Bool {

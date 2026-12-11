@@ -1,7 +1,7 @@
 import Foundation
 
 /// When a conversation last moved and what it last said, for a list like Messages.
-/// The contract's bot and group lists carry neither time, so clients read it from the chat's history.
+/// The contract's bot list carries no time, so clients read it from the chat's history.
 public struct ConversationSummary: Equatable, Sendable {
   public var date: Date?
   public var preview: String
@@ -25,7 +25,7 @@ public struct ConversationSummary: Equatable, Sendable {
   }
 }
 
-/// Bots and group chats in one list, the latest first. Conversations with no known time keep
+/// Bot chats in one list, the latest first. Conversations with no known time keep
 /// their order after the rest.
 public func orderedConversations<Item>(
   _ items: [Item], date: (Item) -> Date?
@@ -61,10 +61,14 @@ extension Calendar {
   }
 }
 
+extension Agent {
+  public var route: Route { .agent(id) }
+}
+
 extension Route {
   public var isChat: Bool {
     switch self {
-    case .agent, .group: true
+    case .agent: true
     default: false
     }
   }

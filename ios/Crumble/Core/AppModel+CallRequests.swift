@@ -55,7 +55,7 @@ extension AppModel {
     while !Task.isCancelled, openedCall?.id == id {
       let calling = openCallRequest?.status == .calling
       await loadCallTranscript()
-      guard calling else { return }
+      guard calling, openedCall?.failed != true else { return }
       try? await Task.sleep(for: delay)
     }
   }

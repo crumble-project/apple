@@ -33,7 +33,8 @@ extension APIClientTests {
         ], agentId: "a1"))
         model.hasMore = true
         model.oldestEntryID = "a1:1"
-        model.leaveBotChat()
+        model.rememberSelectedChat()
+        model.clearSelectedChat()
         let historyPath = "/v1/agents/a1/chat/history"
         await controller.hold("/v1/agents/a1/chat")
         await controller.hold(historyPath)
@@ -65,7 +66,8 @@ extension APIClientTests {
             Message(id: "a1:1:0", entryId: "a1:1", role: "user", content: .string("Earlier"))
         ], agentId: "a1"))
         model.oldestEntryID = "a1:1"
-        model.leaveBotChat()
+        model.rememberSelectedChat()
+        model.clearSelectedChat()
         await controller.hold("/v1/agents/a1/chat")
         model.selectAgent("a1")
         #expect(model.messages.first?.id == "a1:1:0")
@@ -107,7 +109,8 @@ extension APIClientTests {
         let pending = model.delivery.stage(
             .init(content: "Pending", replyTo: "", attachments: []), botID: "a1", requestID: "pending")
         model.messages.append(pending)
-        model.leaveBotChat()
+        model.rememberSelectedChat()
+        model.clearSelectedChat()
         #expect(model.chatCache["a1"]?.messages.map(\.id) == [earlier.id, recent.id])
 
         await controller.hold("/v1/agents/a1/chat")
