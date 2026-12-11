@@ -13,7 +13,7 @@ Native SwiftUI macOS client for a Crumble server. Supports bot chats, group chat
 swift run Crumble
 ```
 
-Defaults to `http://127.0.0.1:7337`. Enter the server URL, email, and password in **Settings** (`⌘,`), choose **Create an Account** to make one, or paste an invite link into **Server URL**. The app signs in and stores the account session token in the Keychain (`ng.crumbli.mac` for release bundles, `ng.crumbli.mac.dev` for `swift run` and dev bundles), or override via environment variables:
+Defaults to `http://127.0.0.1:7337`. Enter the server URL in **Settings** (`⌘,`) and select **Sign in with Authentik**, which completes sign-in in the browser. The app stores the account session token in the Keychain (`ng.crumbli.mac` for release bundles, `ng.crumbli.mac.dev` for `swift run` and dev bundles), or override via environment variables:
 
 ```bash
 CRUMBLE_URL="http://127.0.0.1:7338" CRUMBLE_TOKEN="REPLACE_WITH_TOKEN" swift run Crumble
