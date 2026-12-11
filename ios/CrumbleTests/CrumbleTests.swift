@@ -94,7 +94,7 @@ struct APIClientTests {
     #expect(body.tools == [])
   }
 
-  @Test func sharedCatalogIncludesDefaultsAndOptionalSkills() async throws {
+  @Test func sharedCatalogListsTheBundledSkills() async throws {
     let client = StubProtocol.client { request in
       #expect(request.url?.path == "/v1/skills")
       return (
@@ -102,16 +102,14 @@ struct APIClientTests {
         #"""
         [{"id":"common:tasks/SKILL.md","name":"tasks","instructions":"Complete tasks",
         "source":"bundled","path":"tasks/SKILL.md"},
-        {"id":"s1","name":"Writing","instructions":"Write plainly","source":"shared",
-        "createdAt":"2026-01-01T00:00:00.000Z","updatedAt":"2026-01-01T00:00:00.000Z"},
-        {"id":"legacy","name":"Legacy","instructions":"Existing skill","source":"shared",
-        "createdAt":"2026-01-01T00:00:00.000Z","updatedAt":"2026-01-01T00:00:00.000Z"}]
+        {"id":"common:writing/SKILL.md","name":"writing","instructions":"Write plainly",
+        "source":"bundled","path":"writing/SKILL.md"}]
         """#
       )
     }
     let skills = try await client.sharedSkills()
-    #expect(skills.map(\.isDefault) == [true, false, false])
-    #expect(skills.first?.path == "tasks/SKILL.md")
+    #expect(skills.map(\.isDefault) == [true, true])
+    #expect(skills.map(\.path) == ["tasks/SKILL.md", "writing/SKILL.md"])
   }
 
   @MainActor @Test func restoredMemoryNavigationDoesNotRequestRetiredEndpoints() {

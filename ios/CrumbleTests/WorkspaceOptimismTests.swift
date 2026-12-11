@@ -5,7 +5,7 @@ import Testing
 @testable import Crumble
 
 extension APIClientTests {
-  @MainActor @Test func savingTheEditorLeavesSkillsAndAssignmentsAlone() async throws {
+  @MainActor @Test func savingTheEditorSendsNoSkillsOrAssignments() async throws {
     let model = AppModel(
       client: StubProtocol.client { _ in (200, ContractFixtures.json(ContractFixtures.agent("a1").value1)) })
     model.agents = [Agent(id: "a1", name: "Atlas", model: "example")]
@@ -13,9 +13,7 @@ extension APIClientTests {
     draft.skills = [Skill(name: "Stale", instructions: "From when the editor opened")]
     draft.sharedSkills = ["stale"]
     model.agentDraft = draft
-    model.agents[0].sharedSkills = ["newer"]
     model.saveAgentEditor()
-    #expect(model.agents[0].sharedSkills == ["newer"])
     while model.loading { try await Task.sleep(for: .milliseconds(5)) }
     let patch = try #require(StubProtocol.requests.first { $0.httpMethod == "PATCH" })
     let body = try JSONDecoder().decode(JSONValue.self, from: try #require(patch.httpBody))
