@@ -16,7 +16,9 @@ final class AppModel: BotChatHost {
   private(set) var client: APIClient?
   private(set) var generation = 0
 
-  var agents: [Agent] = []
+  var agents: [Agent] = [] {
+    didSet { botsLoaded = true }
+  }
   var capabilities: ServerCapabilities?
   var route: Route? {
     didSet { if route != oldValue { updateChatAttention() } }
@@ -26,7 +28,11 @@ final class AppModel: BotChatHost {
   var selectionVersion = 0
 
   var conversationSummaries: [Route: ConversationSummary] = [:]
+  /// Pins are written whole, so wait until this connection's bot list has arrived.
+  private(set) var botsLoaded = false
   var composerDrafts = ComposerDrafts()
+  /// The account's pinned bot chats, which every app shares.
+  let pinBoard = PinBoard()
 
   var snapshot: ChatSnapshot?
   var messages: [Message] = []
@@ -298,6 +304,9 @@ extension AppModel {
     composerDrafts.removeAll()
     messages = []
     client = candidate
+    // Clearing the list above marks it loaded; this connection's bots haven't arrived yet.
+    botsLoaded = false
+    pinBoard.reset()
     updateChatAttention()
     Notifier.shared.connectionChanged()
     activeRequests = 0

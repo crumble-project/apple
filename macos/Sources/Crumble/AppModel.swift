@@ -14,6 +14,8 @@ final class AppModel: BotChatHost {
     private(set) var generation = 0
 
     var agents: [Agent] = []
+    /// Whether this connection's bot list has loaded, so pin changes can't drop pins for bots not yet seen.
+    var agentsLoaded = false
     var route: Route? {
         didSet { if route != oldValue { updateChatAttention() } }
     }
@@ -55,6 +57,8 @@ final class AppModel: BotChatHost {
     let serverAccountBoard = ServerAccountBoard()
     let accountBoard = AccountBoard()
     let themeBoard = ThemeBoard()
+    /// The account's pinned conversations, shown above the sidebar's sections.
+    let pinBoard = PinBoard()
     let connectedServices = ConnectedServices()
     let changeBoard = ChangeBoard()
     let automationBoard = AutomationBoard()
@@ -345,6 +349,8 @@ extension AppModel {
         skillDraft = nil
         snapshot = nil
         composerDrafts.removeAll()
+        agentsLoaded = false
+        pinBoard.reset()
         messages = []
         chatCache = [:]
         client = candidate

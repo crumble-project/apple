@@ -207,6 +207,35 @@ private let uploadedFile = #"""
   #expect(try JSONDecoder().decode(ActivityEvent.self, from: JSONEncoder().encode(event)) == event)
 }
 
+@Test func activityStreamDeliversPinsSeparately() throws {
+  let lines = ["event: pins", #"data: {"pinnedConversations":["agent:g"]}"#]
+  var parser = SSEParser(accepting: ["activity", "pins"])
+  for line in lines { #expect(try parser.feedEvent(line) == nil) }
+  let event = try #require(try parser.feedEvent(""))
+  #expect(event.event == "pins")
+  #expect(event.payload == #"{"pinnedConversations":["agent:g"]}"#)
+  var activityOnly = SSEParser(accepting: ["activity"])
+  for line in lines { _ = try activityOnly.feedEvent(line) }
+  #expect(try activityOnly.feedEvent("") == nil)
+}
+
+@Test func theActivityStreamHandsPinsToTheirOwnCallback() async throws {
+  let stream = "event: pins\ndata: {\"pinnedConversations\":[\"agent:a\"]}\n\n"
+  let pins = Mutex<[[String]]>([])
+  let activity = Mutex(0)
+  try await withClient(handler: { _ in
+    StubResponse(contentType: "text/event-stream", body: Data(stream.utf8))
+  }) { client in
+    do {
+      try await client.activityEvents(
+        onEvent: { _ in activity.withLock { $0 += 1 } },
+        onPins: { keys in pins.withLock { $0.append(keys) } })
+    } catch is SSEClosedError {}
+  }
+  #expect(pins.withLock { $0 } == [["agent:a"]])
+  #expect(activity.withLock { $0 } == 0)
+}
+
 @Test func savedMemoryDraftsPreserveTheirSource() throws {
   let memories = #"""
     [{"id":"a","agentId":"ada","content":"older","source":null,"createdAt":"now","updatedAt":"now"},
